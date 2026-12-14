@@ -160,11 +160,14 @@ if [ -d "$REPLICA_DIR/generations" ]; then
         sqlite3 /tmp/restore_temp.sqlite "REINDEX;" 2>/dev/null || true
         INTEGRITY=$(sqlite3 /tmp/restore_temp.sqlite "PRAGMA integrity_check;" 2>/dev/null || echo "error")
         if [ "$INTEGRITY" = "ok" ]; then
+            cd /home/ubuntu/livresenclasse
+            docker compose stop biblio >/dev/null 2>&1 || docker stop biblio >/dev/null 2>&1 || true
+            rm -f "${DB_TARGET}-wal" "${DB_TARGET}-shm"
             mv /tmp/restore_temp.sqlite "$DB_TARGET"
             chmod 644 "$DB_TARGET"
-            log "Restauration Litestream réussie et intégrité validée (PRAGMA integrity_check: ok)."
-            docker exec biblio kill -HUP 1 2>/dev/null || true
-            log "Gunicorn rechargé (SIGHUP) avec succès sur biblio."
+            sqlite3 "$DB_TARGET" "PRAGMA journal_mode = WAL;" >/dev/null 2>&1 || true
+            docker compose start biblio >/dev/null 2>&1 || docker start biblio >/dev/null 2>&1 || true
+            log "Restauration Litestream réussie, WAL/SHM purgés et intégrité validée (PRAGMA integrity_check: ok)."
         else
             log "ATTENTION : Erreur d'intégrité SQLite ($INTEGRITY), conservation de la base précédente."
             rm -f /tmp/restore_temp.sqlite
