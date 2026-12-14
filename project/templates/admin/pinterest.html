@@ -1,0 +1,814 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin_title %}Pinterest Auto{% endblock %}
+{% block admin_header_title %}Automatisation Pinterest (FR / EN / DE){% endblock %}
+{% block admin_header_subtitle %}Génération IA via Gemini, validation humaine et publication automatique les mercredis et dimanches.{% endblock %}
+
+{% block admin_actions %}
+<div class="buttons are-small">
+  <button type="button" class="button is-dark" onclick="togglePanel('panel-generate')">
+    <span class="icon"><i class="fas fa-magic"></i></span>
+    <span>Générer un lot IA</span>
+  </button>
+  <button type="button" class="button is-warning is-light" onclick="togglePanel('panel-rss')">
+    <span class="icon"><i class="fas fa-rss"></i></span>
+    <span>Flux RSS (FR/EN/DE)</span>
+  </button>
+  <button type="button" class="button is-light" onclick="togglePanel('panel-config')">
+    <span class="icon"><i class="fas fa-cog"></i></span>
+    <span>API &amp; Réglages</span>
+  </button>
+</div>
+{% endblock %}
+
+{% block admin_content %}
+<style>
+  .pin-preview-wrap {
+    position: relative;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 2 / 3;
+    max-height: 360px;
+    margin: 0 auto 0.85rem;
+    cursor: zoom-in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pin-preview-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pin-lang-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pin-field-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 0.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pin-batch-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+  .pin-batch-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .pin-mini-details summary {
+    cursor: pointer;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #334155;
+    padding: 0.35rem 0;
+    user-select: none;
+  }
+  .pin-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.85);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    cursor: zoom-out;
+  }
+  .pin-lightbox.is-open {
+    display: flex;
+  }
+  .pin-lightbox img {
+    max-height: 90vh;
+    max-width: 90vw;
+    border-radius: 12px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+  }
+</style>
+
+<!-- 1. Cartes KPI -->
+<div class="columns is-multiline mb-4">
+  <div class="column is-3-desktop is-6-tablet">
+    <div class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-label">Diffusion Pinterest</span>
+        {% if cfg.is_connected %}
+          <span class="stat-card-badge is-pos">API {{ 'Sandbox' if cfg.use_sandbox else 'Prod' }}</span>
+        {% else %}
+          <span class="stat-card-badge is-pos">3 Flux RSS Actifs</span>
+        {% endif %}
+      </div>
+      <div class="stat-card-value" style="font-size: 1.15rem;">
+        {% if cfg.is_connected %}
+          @{{ cfg.account_name or 'Connecté' }}
+        {% else %}
+          {{ rss_live_total }} épingle(s) RSS
+        {% endif %}
+      </div>
+      <div class="stat-card-sub">
+        Gemini : {{ 'Actif (' ~ env_status.gemini_text_model ~ ')' if env_status.gemini_configured else 'Clé GEMINI_API_KEY absente' }}
+      </div>
+    </div>
+  </div>
+
+  <div class="column is-3-desktop is-6-tablet">
+    <a href="{{ url_for('admin.pinterest', status='draft') }}" class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-label">Lots à valider</span>
+        <span class="stat-card-badge {{ 'is-neg' if draft_batches_count > 0 else 'is-neutral' }}">Validation</span>
+      </div>
+      <div class="stat-card-value">{{ draft_batches_count }}</div>
+      <div class="stat-card-sub">Aucune publication sans ton feu vert</div>
+    </a>
+  </div>
+
+  <div class="column is-3-desktop is-6-tablet">
+    <a href="{{ url_for('admin.pinterest', status='approved') }}" class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-label">Lots planifiés</span>
+        <span class="stat-card-badge is-pos">Auto Mer/Dim</span>
+      </div>
+      <div class="stat-card-value">{{ approved_batches_count }}</div>
+      <div class="stat-card-sub">Publication auto à {{ '%02d'|format(cfg.publish_hour_utc) }}h00 UTC</div>
+    </a>
+  </div>
+
+  <div class="column is-3-desktop is-6-tablet">
+    <a href="{{ url_for('admin.pinterest', status='published') }}" class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-label">Épingles publiées</span>
+        {% if failed_pins_count > 0 %}
+          <span class="stat-card-badge is-neg">{{ failed_pins_count }} erreur(s)</span>
+        {% else %}
+          <span class="stat-card-badge is-neutral">FR / EN / DE</span>
+        {% endif %}
+      </div>
+      <div class="stat-card-value">{{ published_pins_count if cfg.is_connected else rss_live_total }}</div>
+      <div class="stat-card-sub">Prochain mode mix : {{ 'IA Hybride' if cfg.next_visual_mode == 'ai_hybrid' else 'Template' }}</div>
+    </a>
+  </div>
+</div>
+
+<!-- 1bis. Panneau Flux RSS natifs Pinterest (sans validation API) -->
+<div id="panel-rss" class="admin-card" style="display: block;">
+  <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+    <div>
+      <h2 class="title is-6 mb-1"><i class="fas fa-rss mr-2 has-text-warning-dark"></i>Flux RSS natifs Pinterest (FR / EN / DE — 0 validation API)</h2>
+      <p class="is-size-7 has-text-grey">
+        Connecte ces 3 flux dans <strong>Pinterest Business → Paramètres → Importer du contenu (Flux RSS)</strong> en associant chaque flux à son tableau.
+        Seules les épingles <strong>approuvées</strong> dont la date Mercredi/Dimanche est atteinte apparaissent dans le flux.
+      </p>
+    </div>
+    <button type="button" class="delete" onclick="togglePanel('panel-rss')"></button>
+  </div>
+
+  <div class="columns is-multiline mb-1">
+    {% for feed in rss_feeds %}
+      <div class="column is-4">
+        <div class="box p-3 has-background-light" style="box-shadow: none; border: 1px solid #e2e8f0;">
+          <div class="is-flex is-justify-content-space-between is-align-items-center mb-2">
+            <span class="has-text-weight-bold is-size-7">{{ feed.flag }} {{ feed.label }}</span>
+            <span class="tag is-rounded is-small {{ 'is-success is-light' if feed.live_count > 0 else 'is-light' }}">
+              {{ feed.live_count }} en ligne
+            </span>
+          </div>
+          <div class="field has-addons mb-0">
+            <div class="control is-expanded">
+              <input class="input is-small" type="text" readonly value="{{ feed.prod_url }}" id="rss-url-{{ feed.lang }}">
+            </div>
+            <div class="control">
+              <button type="button" class="button is-small is-dark" onclick="copyRssUrl('rss-url-{{ feed.lang }}', this)" title="Copier l'URL du flux">
+                <i class="far fa-copy"></i>
+              </button>
+            </div>
+            <div class="control">
+              <a href="{{ feed.local_path }}" target="_blank" rel="noopener" class="button is-small is-light" title="Prévisualiser le XML">
+                <i class="fas fa-external-link-alt"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- 2. Panneau Génération IA -->
+<div id="panel-generate" class="admin-card" style="display: {{ 'block' if not batches else 'none' }};">
+  <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+    <div>
+      <h2 class="title is-6 mb-1"><i class="fas fa-magic mr-2 has-text-link"></i>Générer un nouveau lot IA (FR / EN / DE)</h2>
+      <p class="is-size-7 has-text-grey">Gemini rédige les 3 versions adaptées culturellement et crée les visuels 1000×1500 px en brouillon.</p>
+    </div>
+    <button type="button" class="delete" onclick="togglePanel('panel-generate')"></button>
+  </div>
+
+  {% if not env_status.gemini_configured %}
+    <div class="notification is-warning is-light is-size-7 mb-3">
+      <strong>GEMINI_API_KEY manquante :</strong> ajoute <code>GEMINI_API_KEY</code> dans ton fichier <code>.env</code> puis redémarre l'application pour activer la génération IA.
+    </div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('admin.pinterest_generate') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="columns is-multiline">
+      <div class="column is-6">
+        <label class="pin-field-label">Sujet éditorial <span class="has-text-grey-light">(laisser vide = choix auto dans le catalogue)</span></label>
+        <input class="input is-small" type="text" name="topic" placeholder="Ex : Passeport de lecture imprimable pour motiver les élèves de cycle 2...">
+      </div>
+      <div class="column is-3">
+        <label class="pin-field-label">Page cible du site</label>
+        <div class="select is-small is-fullwidth">
+          <select name="target_path">
+            <option value="">Auto (selon le sujet)</option>
+            {% for path, label in target_paths %}
+              <option value="{{ path }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="column is-3">
+        <label class="pin-field-label">Pilier éditorial</label>
+        <div class="select is-small is-fullwidth">
+          <select name="pillar">
+            <option value="ressource">Ressource imprimable</option>
+            <option value="fonctionnalite">Fonctionnalité app</option>
+            <option value="conseil_classe">Conseil classe / lecture</option>
+            <option value="saisonnier">Temps fort scolaire</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="column is-4">
+        <label class="pin-field-label">Mode visuel (Mix)</label>
+        <div class="select is-small is-fullwidth">
+          <select name="visual_mode">
+            <option value="auto" selected>Auto (alterne Template ↔ IA Hybride)</option>
+            <option value="template">Template graphique / Mockup (Pillow)</option>
+            <option value="ai_hybrid">IA Hybride (Gemini Imagen + Overlay texte)</option>
+          </select>
+        </div>
+      </div>
+      <div class="column is-4">
+        <label class="pin-field-label">Style de mise en page</label>
+        <div class="select is-small is-fullwidth">
+          <select name="template_style">
+            <option value="auto" selected>Auto (varié)</option>
+            <optgroup label="Templates Graphiques">
+              <option value="editorial_card">Carte éditoriale (3 points clés)</option>
+              <option value="app_mockup">Mockup capture d'écran app</option>
+              <option value="checklist">Papeterie Checklist</option>
+            </optgroup>
+            <optgroup label="IA Hybride (Fond Gemini)">
+              <option value="ai_editorial">Plein cadre IA + voile lisible</option>
+              <option value="ai_split">Split éditorial + illustration IA</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="column is-4">
+        <label class="pin-field-label">Créneau de publication (Mercredi / Dimanche UTC)</label>
+        <div class="select is-small is-fullwidth">
+          <select name="scheduled_for">
+            <option value="">Prochain créneau libre</option>
+            {% for slot in next_slots %}
+              {% set day_fr = 'Mercredi' if slot.weekday() == 2 else 'Dimanche' %}
+              <option value="{{ slot.isoformat() }}">{{ day_fr }} {{ slot.strftime('%d/%m/%Y à %H:%M UTC') }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="is-flex is-justify-content-flex-end">
+      <button type="submit" class="button is-dark is-small" {% if not env_status.gemini_configured %}disabled{% endif %}>
+        <span class="icon"><i class="fas fa-sparkles"></i></span>
+        <span>Lancer la génération Gemini (FR + EN + DE)</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- 3. Panneau Configuration & OAuth Pinterest -->
+<div id="panel-config" class="admin-card" style="display: none;">
+  <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+    <div>
+      <h2 class="title is-6 mb-1"><i class="fab fa-pinterest mr-2 has-text-danger"></i>Connexion Pinterest Business &amp; Automatisation</h2>
+      <p class="is-size-7 has-text-grey">1 seul compte Pinterest Business avec 3 tableaux dédiés (FR / EN / DE). Les tokens OAuth2 sont chiffrés en base et rafraîchis automatiquement.</p>
+    </div>
+    <button type="button" class="delete" onclick="togglePanel('panel-config')"></button>
+  </div>
+
+  <!-- Bloc OAuth -->
+  <div class="box has-background-light p-3 mb-4" style="box-shadow: none; border: 1px solid #e2e8f0;">
+    <div class="columns is-vcentered">
+      <div class="column is-7 is-size-7">
+        <p class="mb-1">
+          <strong>Statut OAuth2 :</strong>
+          {% if cfg.is_connected %}
+            <span class="tag is-success is-light">Connecté (@{{ cfg.account_name or 'Pinterest' }})</span>
+            {% if cfg.token_expires_at %}
+              <span class="has-text-grey ml-2">Token expire le {{ cfg.token_expires_at.strftime('%d/%m/%Y') }} (auto-refresh actif)</span>
+            {% endif %}
+          {% else %}
+            <span class="tag is-warning is-light">Non connecté</span>
+          {% endif %}
+        </p>
+        <p class="has-text-grey">
+          <strong>Redirect URI à déclarer sur developers.pinterest.com :</strong><br>
+          <code>{{ env_status.redirect_uri }}</code>
+        </p>
+      </div>
+      <div class="column is-5 has-text-right">
+        <div class="buttons is-right are-small">
+          {% if env_status.pinterest_oauth_configured %}
+            <a href="{{ url_for('admin.pinterest_oauth_start') }}" class="button is-danger">
+              <span class="icon"><i class="fab fa-pinterest"></i></span>
+              <span>{{ 'Reconnecter Pinterest' if cfg.is_connected else 'Connecter mon compte Pinterest' }}</span>
+            </a>
+          {% else %}
+            <span class="tag is-warning is-light">Configure PINTEREST_CLIENT_ID &amp; SECRET dans .env</span>
+          {% endif %}
+
+          {% if cfg.is_connected %}
+            <form method="POST" action="{{ url_for('admin.pinterest_sync_boards') }}" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="button is-link is-light">
+                <span class="icon"><i class="fas fa-sync-alt"></i></span>
+                <span>Sync tableaux</span>
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.pinterest_oauth_disconnect') }}" style="display:inline;" onsubmit="return confirm('Déconnecter le compte Pinterest ?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="button is-light">Déconnecter</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire réglages tableaux & planification -->
+  <form method="POST" action="{{ url_for('admin.pinterest_config') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="columns is-multiline">
+      {% for lang_code, flag, label, current_val in [
+        ('fr', '🇫🇷', 'Tableau Français (FR)', cfg.board_id_fr),
+        ('en', '🇬🇧', 'Tableau Anglais (EN)', cfg.board_id_en),
+        ('de', '🇩🇪', 'Tableau Allemand (DE)', cfg.board_id_de)
+      ] %}
+      <div class="column is-4">
+        <label class="pin-field-label">{{ flag }} {{ label }}</label>
+        {% if boards %}
+          <div class="select is-small is-fullwidth">
+            <select name="board_id_{{ lang_code }}">
+              <option value="">-- Sélectionner un tableau --</option>
+              {% for b in boards %}
+                <option value="{{ b.id }}" {% if current_val == b.id %}selected{% endif %}>
+                  {{ b.name }} ({{ b.privacy }})
+                </option>
+              {% endfor %}
+              {% if current_val and not (boards | selectattr('id', 'equalto', current_val) | list) %}
+                <option value="{{ current_val }}" selected>ID manuel : {{ current_val }}</option>
+              {% endif %}
+            </select>
+          </div>
+        {% else %}
+          <input class="input is-small" type="text" name="board_id_{{ lang_code }}" value="{{ current_val or '' }}" placeholder="ID du tableau Pinterest (ou synchronise ci-dessus)">
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <div class="column is-3">
+        <label class="pin-field-label">Environnement API Pinterest</label>
+        <label class="checkbox is-size-7">
+          <input type="checkbox" name="use_sandbox" value="1" {% if cfg.use_sandbox %}checked{% endif %}>
+          Mode Sandbox (<code>api-sandbox.pinterest.com</code>)
+        </label>
+        <p class="help is-size-7">Décoche uniquement après validation <em>Standard Access</em> par Pinterest.</p>
+      </div>
+
+      <div class="column is-3">
+        <label class="pin-field-label">Automatisations Scheduler</label>
+        <label class="checkbox is-size-7 is-block mb-1">
+          <input type="checkbox" name="auto_generate_enabled" value="1" {% if cfg.auto_generate_enabled %}checked{% endif %}>
+          Auto-générer brouillons (48h avant)
+        </label>
+        <label class="checkbox is-size-7 is-block">
+          <input type="checkbox" name="auto_publish_enabled" value="1" {% if cfg.auto_publish_enabled %}checked{% endif %}>
+          Auto-publier Mercredi &amp; Dimanche
+        </label>
+      </div>
+
+      <div class="column is-2">
+        <label class="pin-field-label">Heure publication (UTC)</label>
+        <input class="input is-small" type="number" name="publish_hour_utc" min="0" max="23" value="{{ cfg.publish_hour_utc }}">
+        <p class="help is-size-7">16h UTC = 17h/18h Paris</p>
+      </div>
+
+      <div class="column is-2">
+        <label class="pin-field-label">Avance brouillon (h)</label>
+        <input class="input is-small" type="number" name="lead_time_hours" min="1" max="168" value="{{ cfg.lead_time_hours }}">
+        <p class="help is-size-7">48h = Lun &amp; Ven</p>
+      </div>
+
+      <div class="column is-2">
+        <label class="pin-field-label">Prochain mode mix</label>
+        <div class="select is-small is-fullwidth">
+          <select name="next_visual_mode">
+            <option value="template" {% if cfg.next_visual_mode == 'template' %}selected{% endif %}>Template</option>
+            <option value="ai_hybrid" {% if cfg.next_visual_mode == 'ai_hybrid' %}selected{% endif %}>IA Hybride</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="is-flex is-justify-content-flex-end">
+      <button type="submit" class="button is-dark is-small">
+        <span class="icon"><i class="fas fa-save"></i></span>
+        <span>Enregistrer la configuration</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- 4. Onglets de filtrage -->
+<div class="tabs is-boxed is-small mb-4">
+  <ul>
+    <li class="{% if status_filter == 'all' %}is-active{% endif %}">
+      <a href="{{ url_for('admin.pinterest', status='all') }}">Tous les lots</a>
+    </li>
+    <li class="{% if status_filter == 'draft' %}is-active{% endif %}">
+      <a href="{{ url_for('admin.pinterest', status='draft') }}">
+        À valider {% if draft_batches_count %}<span class="tag is-warning is-rounded ml-1">{{ draft_batches_count }}</span>{% endif %}
+      </a>
+    </li>
+    <li class="{% if status_filter == 'approved' %}is-active{% endif %}">
+      <a href="{{ url_for('admin.pinterest', status='approved') }}">
+        Planifiés {% if approved_batches_count %}<span class="tag is-success is-rounded ml-1">{{ approved_batches_count }}</span>{% endif %}
+      </a>
+    </li>
+    <li class="{% if status_filter == 'published' %}is-active{% endif %}">
+      <a href="{{ url_for('admin.pinterest', status='published') }}">Publiés</a>
+    </li>
+    <li class="{% if status_filter == 'failed' %}is-active{% endif %}">
+      <a href="{{ url_for('admin.pinterest', status='failed') }}">Erreurs</a>
+    </li>
+  </ul>
+</div>
+
+<!-- 5. File des lots (FR / EN / DE côte à côte) -->
+{% if not batches %}
+  <div class="admin-card has-text-centered py-6">
+    <span class="icon is-large has-text-grey-light mb-2"><i class="fab fa-pinterest fa-3x"></i></span>
+    <p class="has-text-weight-semibold mb-1">Aucun lot Pinterest dans cet onglet</p>
+    <p class="is-size-7 has-text-grey mb-4">Clique sur « Générer un lot IA » pour créer tes 3 premières épingles (FR / EN / DE) avec Gemini.</p>
+    <button type="button" class="button is-dark is-small" onclick="togglePanel('panel-generate', true)">
+      <span class="icon"><i class="fas fa-magic"></i></span>
+      <span>Générer mon premier lot</span>
+    </button>
+  </div>
+{% endif %}
+
+{% for batch in batches %}
+  {% set status_meta = {
+    'draft': ('is-warning', 'À valider'),
+    'approved': ('is-info', 'Approuvé · Planifié'),
+    'partial': ('is-link', 'Partiellement publié'),
+    'published': ('is-success', 'Publié'),
+    'failed': ('is-danger', 'Erreur'),
+    'archived': ('is-light', 'Archivé')
+  }.get(batch.status, ('is-light', batch.status)) %}
+
+  <div class="pin-batch-card" id="batch-{{ batch.id }}">
+    <div class="pin-batch-header">
+      <div>
+        <div class="tags mb-1">
+          <span class="tag {{ status_meta[0] }} is-light has-text-weight-semibold">{{ status_meta[1] }}</span>
+          {% if batch.status in ('approved', 'published') and batch.scheduled_for <= now_utc_naive %}
+            <span class="tag is-success is-light has-text-weight-semibold"><i class="fas fa-rss mr-1"></i>En ligne dans le RSS</span>
+          {% endif %}
+          <span class="tag is-light">Lot #{{ batch.id }}</span>
+          <span class="tag is-light">
+            {% if batch.visual_mode == 'ai_hybrid' %}
+              <i class="fas fa-wand-magic-sparkles mr-1"></i> IA Hybride ({{ batch.template_style }})
+            {% else %}
+              <i class="fas fa-layer-group mr-1"></i> Template ({{ batch.template_style }})
+            {% endif %}
+          </span>
+          <span class="tag is-light">{{ batch.pillar }}</span>
+        </div>
+        <h3 class="title is-6 mb-1">{{ batch.topic }}</h3>
+        <form method="POST" action="{{ url_for('admin.pinterest_batch_schedule', batch_id=batch.id) }}" class="is-flex is-align-items-center" style="gap: 0.4rem;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <span class="is-size-7 has-text-grey"><i class="far fa-calendar-alt mr-1"></i>Prévu (UTC) :</span>
+          <input class="input is-small" style="width: 195px;" type="datetime-local" name="scheduled_for" value="{{ batch.scheduled_for.strftime('%Y-%m-%dT%H:%M') }}">
+          <button type="submit" class="button is-small is-light" title="Mettre à jour la date">OK</button>
+        </form>
+      </div>
+
+      <div class="buttons are-small">
+        {% if batch.status in ('draft', 'failed', 'partial') %}
+          <form method="POST" action="{{ url_for('admin.pinterest_batch_approve', batch_id=batch.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="button is-success">
+              <span class="icon"><i class="fas fa-check-double"></i></span>
+              <span>Tout approuver &amp; planifier</span>
+            </button>
+          </form>
+        {% endif %}
+
+        {% if batch.status in ('approved', 'partial', 'failed') %}
+          <form method="POST" action="{{ url_for('admin.pinterest_batch_publish', batch_id=batch.id) }}" onsubmit="return confirm('Publier maintenant les épingles approuvées de ce lot sur Pinterest ?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="button is-danger is-light" {% if not cfg.is_connected %}disabled title="Connecte d'abord ton compte Pinterest"{% endif %}>
+              <span class="icon"><i class="fas fa-paper-plane"></i></span>
+              <span>Publier maintenant</span>
+            </button>
+          </form>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('admin.pinterest_batch_delete', batch_id=batch.id) }}" onsubmit="return confirm('Supprimer définitivement le lot #{{ batch.id }} et ses visuels ?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="button is-light has-text-danger" title="Supprimer ce lot">
+            <span class="icon"><i class="fas fa-trash-alt"></i></span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3 colonnes FR / EN / DE -->
+    <div class="columns is-multiline">
+      {% set ordered_pins = (batch.pins | selectattr('lang', 'equalto', 'fr') | list) + (batch.pins | selectattr('lang', 'equalto', 'en') | list) + (batch.pins | selectattr('lang', 'equalto', 'de') | list) %}
+      {% for pin in ordered_pins %}
+        {% set lang_flag = '🇫🇷' if pin.lang == 'fr' else ('🇬🇧' if pin.lang == 'en' else '🇩🇪') %}
+        {% set lang_name = 'Français' if pin.lang == 'fr' else ('English' if pin.lang == 'en' else 'Deutsch') %}
+        {% set pin_badge = {
+          'draft': ('is-warning', 'Brouillon'),
+          'approved': ('is-info', 'Approuvé'),
+          'published': ('is-success', 'Publié'),
+          'failed': ('is-danger', 'Erreur'),
+          'skipped': ('is-light', 'Ignoré')
+        }.get(pin.status, ('is-light', pin.status)) %}
+
+        <div class="column is-4-desktop is-12-tablet">
+          <div class="pin-lang-card">
+            <div>
+              <!-- En-tête langue -->
+              <div class="is-flex is-justify-content-space-between is-align-items-center mb-2">
+                <span class="has-text-weight-bold is-size-6">{{ lang_flag }} {{ lang_name }}</span>
+                <span class="tag {{ pin_badge[0] }} is-light is-small">{{ pin_badge[1] }}</span>
+              </div>
+
+              {% if pin.error_message %}
+                <div class="notification is-danger is-light p-2 mb-2 is-size-7">
+                  <strong>Erreur :</strong> {{ pin.error_message }}
+                </div>
+              {% endif %}
+
+              {% if pin.pinterest_pin_url %}
+                <div class="notification is-success is-light p-2 mb-2 is-size-7">
+                  Publiée le {{ pin.published_at.strftime('%d/%m/%Y %H:%M') if pin.published_at else '' }} —
+                  <a href="{{ pin.pinterest_pin_url }}" target="_blank" rel="noopener">Voir sur Pinterest →</a>
+                </div>
+              {% endif %}
+
+              <!-- Aperçu 1000x1500 -->
+              {% if pin.image_filename %}
+                <div class="pin-preview-wrap" onclick="openPinLightbox('{{ url_for('admin.pinterest_media', filename=pin.image_filename) }}')">
+                  <img src="{{ url_for('admin.pinterest_media', filename=pin.image_filename) }}?v={{ pin.updated_at.timestamp() | int }}" alt="{{ pin.alt_text or pin.title }}" loading="lazy">
+                </div>
+              {% else %}
+                <div class="pin-preview-wrap has-text-grey is-size-7">Aucun visuel</div>
+              {% endif %}
+
+              <!-- Formulaire d'édition de l'épingle -->
+              <form method="POST" action="{{ url_for('admin.pinterest_pin_update', pin_id=pin.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="field mb-2">
+                  <label class="pin-field-label">
+                    <span>Titre Pinterest</span>
+                    <span class="has-text-grey-light">{{ pin.title|length }}/100</span>
+                  </label>
+                  <input class="input is-small" type="text" name="title" maxlength="100" value="{{ pin.title }}" required>
+                </div>
+
+                <div class="field mb-2">
+                  <label class="pin-field-label">
+                    <span>Description SEO</span>
+                    <span class="has-text-grey-light">{{ pin.description|length }}/500</span>
+                  </label>
+                  <textarea class="textarea is-small" name="description" rows="4" maxlength="500" required>{{ pin.description }}</textarea>
+                </div>
+
+                <div class="field mb-2">
+                  <label class="pin-field-label">URL de destination</label>
+                  <input class="input is-small" type="url" name="destination_url" value="{{ pin.destination_url }}" required>
+                </div>
+
+                <div class="columns is-mobile is-variable is-1 mb-2">
+                  <div class="column is-7">
+                    <label class="pin-field-label">Tableau cible</label>
+                    {% if boards %}
+                      <div class="select is-small is-fullwidth">
+                        <select name="board_id">
+                          <option value="">Défaut ({{ pin.lang.upper() }})</option>
+                          {% for b in boards %}
+                            <option value="{{ b.id }}" {% if (pin.board_id or cfg.get_board_id(pin.lang)) == b.id %}selected{% endif %}>{{ b.name }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                    {% else %}
+                      <input class="input is-small" type="text" name="board_id" value="{{ pin.board_id or '' }}" placeholder="ID tableau">
+                    {% endif %}
+                  </div>
+                  <div class="column is-5">
+                    <label class="pin-field-label">Statut</label>
+                    <div class="select is-small is-fullwidth">
+                      <select name="status" {% if pin.status == 'published' %}disabled{% endif %}>
+                        <option value="draft" {% if pin.status == 'draft' %}selected{% endif %}>Brouillon</option>
+                        <option value="approved" {% if pin.status == 'approved' %}selected{% endif %}>Approuvé</option>
+                        <option value="skipped" {% if pin.status == 'skipped' %}selected{% endif %}>Ignorer</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Détails d'overlay visuel (dépliable) -->
+                <details class="pin-mini-details mb-2">
+                  <summary><i class="fas fa-font mr-1"></i>Textes sur le visuel &amp; Alt-Text</summary>
+                  <div class="pt-2">
+                    <div class="field mb-2">
+                      <label class="pin-field-label">Badge (haut)</label>
+                      <input class="input is-small" type="text" name="overlay_badge" maxlength="80" value="{{ pin.overlay_badge or '' }}">
+                    </div>
+                    <div class="field mb-2">
+                      <label class="pin-field-label">Titre sur l'image</label>
+                      <input class="input is-small" type="text" name="overlay_headline" maxlength="140" value="{{ pin.overlay_headline or '' }}">
+                    </div>
+                    <div class="field mb-2">
+                      <label class="pin-field-label">Sous-titre sur l'image</label>
+                      <input class="input is-small" type="text" name="overlay_subheadline" maxlength="220" value="{{ pin.overlay_subheadline or '' }}">
+                    </div>
+                    <div class="field mb-2">
+                      <label class="pin-field-label">3 points clés (1 par ligne)</label>
+                      <textarea class="textarea is-small" name="overlay_bullets" rows="3">{{ pin_bullets.get(pin.id, '') }}</textarea>
+                    </div>
+                    <div class="field mb-2">
+                      <label class="pin-field-label">Alt-text (accessibilité)</label>
+                      <input class="input is-small" type="text" name="alt_text" maxlength="500" value="{{ pin.alt_text or '' }}">
+                    </div>
+                  </div>
+                </details>
+
+                <button type="submit" class="button is-dark is-small is-fullwidth mb-2">
+                  <span class="icon"><i class="fas fa-save"></i></span>
+                  <span>Enregistrer</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Outils visuels & Gemini par épingle -->
+            <div class="pt-2" style="border-top: 1px solid #f1f5f9;">
+              <details class="pin-mini-details">
+                <summary><i class="fas fa-tools mr-1"></i>Régénérer visuel / texte / image perso</summary>
+                <div class="pt-2">
+                  <!-- Changer style ou régénérer fond IA -->
+                  <form method="POST" action="{{ url_for('admin.pinterest_pin_regenerate_visual', pin_id=pin.id) }}" class="mb-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field has-addons mb-1">
+                      <div class="control is-expanded">
+                        <div class="select is-small is-fullwidth">
+                          <select name="template_style">
+                            <option value="editorial_card">Template : Carte éditoriale</option>
+                            <option value="app_mockup">Template : Mockup App</option>
+                            <option value="checklist">Template : Checklist</option>
+                            <option value="ai_editorial">IA Hybride : Plein cadre</option>
+                            <option value="ai_split">IA Hybride : Split éditorial</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="control">
+                        <button type="submit" class="button is-small is-link is-light">Rendre</button>
+                      </div>
+                    </div>
+                    <label class="checkbox is-size-7">
+                      <input type="checkbox" name="regenerate_ai_bg" value="1">
+                      Générer un nouveau fond IA (Gemini Imagen)
+                    </label>
+                  </form>
+
+                  <!-- Régénérer copie Gemini -->
+                  <form method="POST" action="{{ url_for('admin.pinterest_pin_regenerate_copy', pin_id=pin.id) }}" class="mb-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field has-addons">
+                      <div class="control is-expanded">
+                        <input class="input is-small" type="text" name="feedback" placeholder="Consigne Gemini (optionnel)">
+                      </div>
+                      <div class="control">
+                        <button type="submit" class="button is-small is-info is-light" {% if not env_status.gemini_configured %}disabled{% endif %}>
+                          <i class="fas fa-redo-alt mr-1"></i>IA
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+
+                  <!-- Upload image perso -->
+                  <form method="POST" action="{{ url_for('admin.pinterest_pin_upload_image', pin_id=pin.id) }}" enctype="multipart/form-data" class="mb-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field has-addons">
+                      <div class="control is-expanded">
+                        <input class="input is-small" type="file" name="custom_image" accept="image/png,image/jpeg,image/webp" required>
+                      </div>
+                      <div class="control">
+                        <button type="submit" class="button is-small is-light">Upload</button>
+                      </div>
+                    </div>
+                  </form>
+
+                  <!-- Publier cette seule épingle -->
+                  {% if pin.status != 'published' %}
+                    <form method="POST" action="{{ url_for('admin.pinterest_pin_publish', pin_id=pin.id) }}" onsubmit="return confirm('Publier cette épingle {{ pin.lang.upper() }} immédiatement sur Pinterest ?');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="button is-small is-danger is-outlined is-fullwidth" {% if not cfg.is_connected %}disabled{% endif %}>
+                        <span class="icon"><i class="fab fa-pinterest"></i></span>
+                        <span>Publier cette épingle maintenant</span>
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endfor %}
+
+<!-- Lightbox plein écran pour inspecter le visuel 1000x1500 -->
+<div id="pin-lightbox" class="pin-lightbox" onclick="closePinLightbox()">
+  <img id="pin-lightbox-img" src="" alt="Aperçu épingle Pinterest">
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  function togglePanel(id, forceOpen) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (forceOpen === true) {
+      el.style.display = 'block';
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+  }
+  function openPinLightbox(src) {
+    var box = document.getElementById('pin-lightbox');
+    var img = document.getElementById('pin-lightbox-img');
+    img.src = src;
+    box.classList.add('is-open');
+  }
+  function closePinLightbox() {
+    document.getElementById('pin-lightbox').classList.remove('is-open');
+  }
+  function copyRssUrl(inputId, btn) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    navigator.clipboard.writeText(input.value).then(function() {
+      var orig = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-check"></i>';
+      setTimeout(function() { btn.innerHTML = orig; }, 1400);
+    });
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closePinLightbox();
+  });
+</script>
+{% endblock %}

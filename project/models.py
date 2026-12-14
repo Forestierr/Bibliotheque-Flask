@@ -815,3 +815,168 @@ class SchoolInvoice(db.Model):
             else self.due_at
         )
         return datetime.now(UTC) > due
+
+
+class PinterestConfig(db.Model):
+    """Configuration singleton (id=1) pour le compte Pinterest Business unique (FR/EN/DE)."""
+
+    __tablename__ = "pinterest_config"
+    id = db.Column(db.Integer, primary_key=True)
+    account_name = db.Column(db.String(120), nullable=True)
+    access_token_enc = db.Column(db.Text, nullable=True)
+    refresh_token_enc = db.Column(db.Text, nullable=True)
+    token_expires_at = db.Column(db.DateTime, nullable=True)
+    use_sandbox = db.Column(
+        db.Boolean, default=True, server_default="1", nullable=False
+    )
+    board_id_fr = db.Column(db.String(120), nullable=True)
+    board_id_en = db.Column(db.String(120), nullable=True)
+    board_id_de = db.Column(db.String(120), nullable=True)
+    boards_cache_json = db.Column(db.Text, nullable=True)
+    auto_generate_enabled = db.Column(
+        db.Boolean, default=True, server_default="1", nullable=False
+    )
+    auto_publish_enabled = db.Column(
+        db.Boolean, default=True, server_default="1", nullable=False
+    )
+    publish_hour_utc = db.Column(
+        db.Integer, default=16, server_default="16", nullable=False
+    )
+    lead_time_hours = db.Column(
+        db.Integer, default=48, server_default="48", nullable=False
+    )
+    next_visual_mode = db.Column(
+        db.String(20), default="template", server_default="template", nullable=False
+    )
+    updated_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+
+    @property
+    def is_connected(self) -> bool:
+        return bool(self.access_token_enc)
+
+    def get_board_id(self, lang: str) -> str | None:
+        return {
+            "fr": self.board_id_fr,
+            "en": self.board_id_en,
+            "de": self.board_id_de,
+        }.get(lang)
+
+
+class PinterestBatch(db.Model):
+    """Un créneau éditorial (Mercredi ou Dimanche) regroupant les 3 épingles FR / EN / DE."""
+
+    __tablename__ = "pinterest_batch"
+    id = db.Column(db.Integer, primary_key=True)
+    topic = db.Column(db.String(255), nullable=False)
+    pillar = db.Column(
+        db.String(80), default="ressource", server_default="ressource", nullable=False
+    )
+    visual_mode = db.Column(
+        db.String(20), default="template", server_default="template", nullable=False
+    )  # "template" | "ai_hybrid"
+    template_style = db.Column(
+        db.String(40),
+        default="editorial_card",
+        server_default="editorial_card",
+        nullable=False,
+    )
+    target_path = db.Column(
+        db.String(255), default="/", server_default="/", nullable=False
+    )
+    scheduled_for = db.Column(db.DateTime, nullable=False, index=True)
+    status = db.Column(
+        db.String(30), default="draft", server_default="draft", nullable=False
+    )  # "draft" | "approved" | "partial" | "published" | "failed" | "archived"
+    notified_for_review_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(
+        db.DateTime, default=lambda: datetime.now(UTC), nullable=False
+    )
+    updated_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+
+    pins = relationship(
+        "PinterestPin",
+        backref="batch",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="PinterestPin.lang",
+    )
+
+    def sync_status(self) -> str:
+        """Recalcule le statut global du lot à partir des statuts de ses 3 épingles."""
+        if not self.pins:
+            self.status = "draft"
+            return self.status
+
+        active_pins = [p for p in self.pins if p.status != "skipped"]
+        if not active_pins:
+            self.status = "archived"
+            return self.status
+
+        statuses = {p.status for p in active_pins}
+        if statuses == {"published"}:
+            self.status = "published"
+        elif "published" in statuses:
+            self.status = "partial"
+        elif statuses == {"approved"}:
+            self.status = "approved"
+        elif (
+            statuses == {"failed"}
+            or "failed" in statuses
+            and "approved" not in statuses
+        ):
+            self.status = "failed"
+        else:
+            self.status = "draft"
+        return self.status
+
+
+class PinterestPin(db.Model):
+    """Épingle Pinterest individuelle dans une langue cible (fr, en, de)."""
+
+    __tablename__ = "pinterest_pin"
+    id = db.Column(db.Integer, primary_key=True)
+    batch_id = db.Column(
+        db.Integer,
+        ForeignKey("pinterest_batch.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    lang = db.Column(db.String(5), nullable=False)  # "fr", "en", "de"
+    board_id = db.Column(db.String(120), nullable=True)
+    title = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    alt_text = db.Column(db.String(500), nullable=True)
+    overlay_badge = db.Column(db.String(80), nullable=True)
+    overlay_headline = db.Column(db.String(140), nullable=True)
+    overlay_subheadline = db.Column(db.String(220), nullable=True)
+    overlay_bullets_json = db.Column(db.Text, nullable=True)
+    image_prompt = db.Column(db.Text, nullable=True)
+    destination_url = db.Column(db.String(500), nullable=False)
+    image_filename = db.Column(db.String(255), nullable=True)
+    bg_image_filename = db.Column(db.String(255), nullable=True)
+    status = db.Column(
+        db.String(30), default="draft", server_default="draft", nullable=False
+    )  # "draft" | "approved" | "published" | "failed" | "skipped"
+    pinterest_pin_id = db.Column(db.String(120), nullable=True)
+    pinterest_pin_url = db.Column(db.String(500), nullable=True)
+    published_at = db.Column(db.DateTime, nullable=True)
+    error_message = db.Column(db.Text, nullable=True)
+    created_at = db.Column(
+        db.DateTime, default=lambda: datetime.now(UTC), nullable=False
+    )
+    updated_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )

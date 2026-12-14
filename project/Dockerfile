@@ -1,9 +1,11 @@
 FROM python:3.12
 
 # Installer les dépendances système nécessaires
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     locales \
-    && locale-gen fr_FR.UTF-8
+    fonts-dejavu-core \
+    && locale-gen fr_FR.UTF-8 \
+    && rm -rf /var/lib/apt/lists/*
 
 # Définir la locale par défaut
 ENV LANG fr_FR.UTF-8
