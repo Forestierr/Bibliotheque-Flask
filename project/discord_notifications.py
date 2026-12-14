@@ -134,3 +134,92 @@ def notify_app_exception(error_name, route, method="GET", user_email=None):
         ],
     }
     _send_discord_payload_async(WEBHOOK_APP_ERRORS, payload)
+
+
+def _get_pinterest_webhook_url() -> str:
+    return (
+        os.getenv("DISCORD_WEBHOOK_PINTEREST")
+        or os.getenv("DISCORD_WEBHOOK_APP_EVENTS")
+        or WEBHOOK_APP_EVENTS
+        or ""
+    ).strip()
+
+
+def notify_pinterest_drafts_ready(
+    batch, admin_url="https://livresenclasse.com/fr/admin/pinterest"
+):
+    """Notifie sur Discord qu'un nouveau lot Pinterest (FR/EN/DE) attend validation."""
+    webhook_url = _get_pinterest_webhook_url()
+    if not webhook_url:
+        return
+    mention = f"<@&{DISCORD_ROLE_INFO}>" if DISCORD_ROLE_INFO else ""
+    sched_str = (
+        batch.scheduled_for.strftime("%d/%m/%Y à %H:%M UTC")
+        if getattr(batch, "scheduled_for", None)
+        else "À définir"
+    )
+    mode_label = (
+        "IA Hybride (Gemini Imagen)"
+        if getattr(batch, "visual_mode", "") == "ai_hybrid"
+        else "Template Graphique"
+    )
+    payload = {
+        "username": "Livres en Classe (Pinterest)",
+        "avatar_url": "https://livresenclasse.com/static/image/icons/logo-w-512x512.png",
+        "content": mention,
+        "embeds": [
+            {
+                "title": "📌 Nouveaux brouillons Pinterest prêts à valider (FR / EN / DE)",
+                "description": (
+                    f"**Sujet :** {batch.topic}\n\n"
+                    f"Valide ou corrige les 3 épingles avant publication automatique : {admin_url}"
+                ),
+                "color": 15105570,  # Ambre
+                "fields": [
+                    {"name": "Créneau prévu", "value": sched_str, "inline": True},
+                    {"name": "Mode visuel", "value": mode_label, "inline": True},
+                    {
+                        "name": "Langues",
+                        "value": "🇫🇷 FR · 🇬🇧 EN · 🇩🇪 DE",
+                        "inline": True,
+                    },
+                ],
+                "footer": {
+                    "text": f"Lot #{batch.id} · Validation requise avant publication"
+                },
+            }
+        ],
+    }
+    _send_discord_payload_async(webhook_url, payload)
+
+
+def notify_pinterest_published(batch, published_count: int, failed_count: int):
+    """Notifie sur Discord du résultat de la publication automatique Pinterest."""
+    webhook_url = _get_pinterest_webhook_url()
+    if not webhook_url:
+        return
+    is_error = failed_count > 0
+    color = (
+        15158332
+        if (is_error and published_count == 0)
+        else (15105570 if is_error else 5763719)
+    )
+    icon = "✅" if not is_error else ("⚠️" if published_count > 0 else "❌")
+    payload = {
+        "username": "Livres en Classe (Pinterest)",
+        "avatar_url": "https://livresenclasse.com/static/image/icons/logo-w-512x512.png",
+        "embeds": [
+            {
+                "title": f"{icon} Publication Pinterest — Lot #{batch.id}",
+                "description": f"**Sujet :** {batch.topic}",
+                "color": color,
+                "fields": [
+                    {"name": "Publiées", "value": str(published_count), "inline": True},
+                    {"name": "Erreurs", "value": str(failed_count), "inline": True},
+                    {"name": "Statut lot", "value": batch.status, "inline": True},
+                ],
+                "footer": {"text": "Pinterest API v5 · Livres en Classe"},
+            }
+        ],
+    }
+    _send_discord_payload_async(webhook_url, payload)

@@ -213,11 +213,20 @@ def run_maintenance_tasks(app, min_interval_seconds: int = 600) -> dict:
     downgraded = downgrade_expired_subscriptions(app)
     renewals_sent = send_renewal_reminders(app)
 
+    pinterest_result = {}
+    try:
+        from .pinterest.workflow import run_pinterest_automation_tick
+
+        pinterest_result = run_pinterest_automation_tick(app)
+    except Exception as e:  # noqa: BLE001
+        logger.error("Scheduler: Erreur lors du cycle Pinterest : %s", e)
+
     return {
         "executed": True,
         "scans_reset": scans_reset,
         "downgraded_subscriptions": downgraded,
         "renewals_sent": renewals_sent,
+        "pinterest": pinterest_result,
     }
 
 

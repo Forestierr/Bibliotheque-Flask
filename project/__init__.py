@@ -292,6 +292,10 @@ def create_app(test_config=None):
         Loan,
         NewsletterCampaign,
         NewsletterDelivery,
+        PinterestBatch,
+        PinterestConfig,
+        PinterestPin,
+        SchoolInvoice,
         Student,
         User,
     )
@@ -378,7 +382,7 @@ def create_app(test_config=None):
             values["lang_code"] = lang
 
     INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "744d589148a54a93bfd6c066fce258a6")
-    EXEMPT_PREFIXES = ("/static", "/api", "/webhook", "/email/track")
+    EXEMPT_PREFIXES = ("/static", "/api", "/webhook", "/email/track", "/pinterest")
     EXEMPT_PATHS = {
         "/sitemap.xml",
         "/sitemap",
@@ -472,6 +476,7 @@ def create_app(test_config=None):
     from .livre import livre as livre_blueprint
     from .main import core as core_blueprint
     from .main import main as main_blueprint
+    from .pinterest.rss import pinterest_public as pinterest_public_blueprint
     from .ressource import ressource as ressource_blueprint
     from .subscription import (
         subscription as subscription_blueprint,
@@ -483,6 +488,7 @@ def create_app(test_config=None):
     # Register root / un-prefixed technical blueprints
     app.register_blueprint(core_blueprint)
     app.register_blueprint(webhook_blueprint)
+    app.register_blueprint(pinterest_public_blueprint)
 
     localized_blueprints = [
         archive_blueprint,

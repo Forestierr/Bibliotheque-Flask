@@ -371,6 +371,16 @@
           </div>
         </a>
 
+        <a href="{{ url_for('admin.pinterest') }}" class="admin-nav-item {% if active_page == 'pinterest' %}is-active{% endif %}">
+          <div class="nav-left">
+            <span class="icon is-small"><i class="fab fa-pinterest"></i></span>
+            <span>Pinterest Auto</span>
+          </div>
+          {% if pending_pinterest_count is defined and pending_pinterest_count > 0 %}
+            <span class="tag is-warning is-rounded is-small has-text-weight-bold" style="font-size: 0.65rem; padding: 2px 6px;">{{ pending_pinterest_count }}</span>
+          {% endif %}
+        </a>
+
         <a href="{{ url_for('admin.feedbacks') }}" class="admin-nav-item {% if active_page == 'feedbacks' %}is-active{% endif %}">
           <div class="nav-left">
             <span class="icon is-small"><i class="fas fa-comment-dots"></i></span>

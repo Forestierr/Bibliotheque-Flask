@@ -79,18 +79,23 @@ def require_authelia_auth():
 
 @admin.context_processor
 def inject_admin_globals():
+    from .models import PinterestBatch
+
     try:
         new_feedbacks = Feedback.query.filter_by(status="nouveau").count()
         total_users = User.query.count()
         pending_invoices = SchoolInvoice.query.filter_by(status="pending").count()
+        pending_pinterest = PinterestBatch.query.filter_by(status="draft").count()
     except SQLAlchemyError:
         new_feedbacks = 0
         total_users = 0
         pending_invoices = 0
+        pending_pinterest = 0
     return {
         "new_feedbacks_count": new_feedbacks,
         "total_users_count": total_users,
         "pending_school_invoices_count": pending_invoices,
+        "pending_pinterest_count": pending_pinterest,
     }
 
 
@@ -2158,3 +2163,9 @@ def delete_feedback(feedback_id):
     db.session.commit()
     flash("Retour supprimé avec succès.", "success")
     return redirect(url_for("admin.feedbacks"))
+
+
+# Enregistrement des routes d'automatisation Pinterest (/admin/pinterest*)
+from .pinterest.routes import register_pinterest_admin_routes
+
+register_pinterest_admin_routes(admin)
