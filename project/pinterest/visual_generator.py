@@ -40,6 +40,7 @@ ALL_STYLES = TEMPLATE_STYLES + AI_HYBRID_STYLES
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 FONTS_DIR = PROJECT_DIR / "static" / "fonts"
 SCREENSHOTS_DIR = PROJECT_DIR / "static" / "image" / "store" / "play_store"
+TRANSPARENT_PHONES_DIR = PROJECT_DIR / "static" / "image" / "screenshots"
 CURATED_BGS_DIR = PROJECT_DIR / "static" / "image" / "pinterest_bgs"
 LOGO_PATH = PROJECT_DIR / "static" / "image" / "icons" / "logo-w-512x512.png"
 
@@ -101,9 +102,9 @@ PASTEL_RIBBONS = (
 )
 
 DESKTOP_TO_MOBILE = {
-    "1_dashboard_desktop.png": "1_dashboard_mobile.png",
-    "2_livres_desktop.png": "2_livres_mobile.png",
-    "3_eleves_desktop.png": "3_eleves_mobile.png",
+    "1_dashboard_desktop.png": "dashboard_phone.webp",
+    "2_livres_desktop.png": "livre_phone.webp",
+    "3_eleves_desktop.png": "eleve_phone.webp",
 }
 
 
@@ -360,10 +361,15 @@ def _paste_tilted_sticker(
     t1 = top_text.upper().strip()[:14]
     t2 = bottom_text.upper().strip()[:16]
     w1, h1 = _text_size(f_top, t1)
-    w2, _ = _text_size(f_sub, t2)
+    w2, h2 = _text_size(f_sub, t2)
     cx = 20 + sw // 2
-    d.text((cx - w1 // 2, 34), t1, fill=(*highlight_rgb, 255), font=f_top)
-    d.text((cx - w2 // 2, 34 + h1 + 12), t2, fill=(255, 255, 255, 255), font=f_sub)
+    gap = 10
+    total_h = h1 + gap + h2
+    start_y = 18 + (sh - total_h) // 2 - 2
+    d.text((cx - w1 // 2, start_y), t1, fill=(*highlight_rgb, 255), font=f_top)
+    d.text(
+        (cx - w2 // 2, start_y + h1 + gap), t2, fill=(255, 255, 255, 255), font=f_sub
+    )
 
     rotated = sticker.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
     img.alpha_composite(rotated, pos)
@@ -404,14 +410,25 @@ def _paste_circular_seal(
         width=2,
     )
 
-    f1 = get_font(30, bold=True)
-    f2 = get_font(20, bold=True)
     t1 = line1.upper().strip()[:12]
     t2 = line2.upper().strip()[:14]
+    max_inner_w = int(radius * 1.56)
+
+    def _fit_seal_font(txt: str, start_sz: int, min_sz: int):
+        for sz in range(start_sz, min_sz - 1, -2):
+            f = get_font(sz, bold=True)
+            if _text_size(f, txt)[0] <= max_inner_w:
+                return f
+        return get_font(min_sz, bold=True)
+
+    f1 = _fit_seal_font(t1, 30, 17)
+    f2 = _fit_seal_font(t2, 20, 13)
     w1, h1 = _text_size(f1, t1)
-    w2, _ = _text_size(f2, t2)
-    d.text((cx - w1 // 2, cy - h1 - 4), t1, fill=(255, 255, 255, 255), font=f1)
-    d.text((cx - w2 // 2, cy + 6), t2, fill=(254, 243, 199, 255), font=f2)
+    w2, h2 = _text_size(f2, t2)
+    total_h = h1 + 8 + h2
+    top_y = cy - total_h // 2 - 2
+    d.text((cx - w1 // 2, top_y), t1, fill=(255, 255, 255, 255), font=f1)
+    d.text((cx - w2 // 2, top_y + h1 + 8), t2, fill=(254, 243, 199, 255), font=f2)
 
     rot = canvas.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
     img.alpha_composite(rot, (center[0] - rot.width // 2, center[1] - rot.height // 2))
@@ -754,7 +771,7 @@ def _render_editorial_card(
 
 
 # ---------------------------------------------------------------------------
-# 2. Template `app_mockup` : En-tête Color-Block + Desktop + Smartphone flottant
+# 2. Template `app_mockup` : En-tête Color-Block + Desktop + Smartphone 3D + Cartes
 # ---------------------------------------------------------------------------
 def _render_app_mockup(
     lang: str,
@@ -765,59 +782,77 @@ def _render_app_mockup(
     screenshot_name: str | None = None,
 ) -> Image.Image:
     pal = PALETTES.get(lang, PALETTES["fr"])
-    img = _draw_vertical_gradient(PIN_WIDTH, PIN_HEIGHT, pal["paper"], (236, 240, 245))
-    draw = ImageDraw.Draw(img)
+    img = _draw_vertical_gradient(PIN_WIDTH, PIN_HEIGHT, pal["paper"], (236, 241, 247))
 
-    header_h = 540
+    # Calcul dynamique de l'en-tête pour éliminer tout espace vide et éviter toute collision avec le tampon
+    title_font, title_lines = _fit_headline_font(
+        headline,
+        max_width=PIN_WIDTH - 160,
+        max_lines=3,
+        start_size=68,
+        min_size=46,
+        serif=True,
+    )
+    sub_font = get_font(30, bold=False)
+    sub_lines = (
+        _wrap_text(subheadline, sub_font, PIN_WIDTH - 150, max_lines=2)
+        if subheadline
+        else []
+    )
+
+    title_start_y = 148
+    calc_y = title_start_y
+    for ln in title_lines:
+        calc_y += _text_size(title_font, ln)[1] + 14
+    if sub_lines:
+        calc_y += 14
+        for ln in sub_lines:
+            calc_y += _text_size(sub_font, ln)[1] + 8
+    header_h = min(max(calc_y + 92, 445), 515)
+
+    draw = ImageDraw.Draw(img)
     draw.rectangle([0, 0, PIN_WIDTH, header_h], fill=(*pal["primary"], 255))
     decor = Image.new("RGBA", (PIN_WIDTH, PIN_HEIGHT), (0, 0, 0, 0))
     dd = ImageDraw.Draw(decor)
-    dd.ellipse([PIN_WIDTH - 280, -120, PIN_WIDTH + 140, 300], fill=(*pal["accent"], 42))
-    dd.ellipse([-140, 260, 240, 620], fill=(255, 255, 255, 22))
+    dd.ellipse([PIN_WIDTH - 260, -110, PIN_WIDTH + 140, 290], fill=(*pal["accent"], 42))
+    dd.ellipse([-140, header_h - 240, 230, header_h + 100], fill=(255, 255, 255, 20))
     img.alpha_composite(decor)
     draw = ImageDraw.Draw(img)
 
-    bf = get_font(22, bold=True)
+    bf = get_font(23, bold=True)
     b_clean = (badge or "LIVRES EN CLASSE").upper().strip()[:32]
     bw, bh = _text_size(bf, b_clean)
     draw.rounded_rectangle(
-        [(PIN_WIDTH - bw) // 2 - 28, 54, (PIN_WIDTH + bw) // 2 + 28, 54 + bh + 22],
+        [(PIN_WIDTH - bw) // 2 - 28, 52, (PIN_WIDTH + bw) // 2 + 28, 52 + bh + 22],
         radius=999,
         fill=(*pal["accent"], 255),
     )
-    draw.text(((PIN_WIDTH - bw) // 2, 63), b_clean, fill=(255, 255, 255, 255), font=bf)
+    draw.text(((PIN_WIDTH - bw) // 2, 61), b_clean, fill=(255, 255, 255, 255), font=bf)
 
-    title_font, title_lines = _fit_headline_font(
-        headline,
-        max_width=PIN_WIDTH - 130,
-        max_lines=3,
-        start_size=72,
-        min_size=48,
-        serif=True,
-    )
     ty = _draw_centered_lines(
-        draw, title_lines, title_font, 134, (255, 255, 255, 255), line_gap=16
+        draw, title_lines, title_font, title_start_y, (255, 255, 255, 255), line_gap=14
     )
 
-    if subheadline:
-        sub_font = get_font(29, bold=False)
-        sub_lines = _wrap_text(subheadline, sub_font, PIN_WIDTH - 160, max_lines=2)
+    if sub_lines:
         _draw_centered_lines(
-            draw, sub_lines, sub_font, ty + 16, (226, 232, 240, 255), line_gap=8
+            draw, sub_lines, sub_font, ty + 14, (236, 242, 248, 255), line_gap=8
         )
 
-    desk_box = (52, 468, PIN_WIDTH - 115, 1020)
+    # Fenêtre navigateur Desktop
+    desk_top = header_h - 62
+    desk_bottom = desk_top + 485
+    desk_box = (46, desk_top, PIN_WIDTH - 120, desk_bottom)
     _draw_shadowed_box(
         img,
         desk_box,
         radius=24,
         fill=(255, 255, 255, 255),
         outline=(203, 213, 225, 255),
-        shadow_alpha=80,
-        blur=30,
+        shadow_alpha=85,
+        blur=28,
     )
     draw = ImageDraw.Draw(img)
-    bar_h = 44
+    bar_h = 42
     draw.rounded_rectangle(
         [desk_box[0], desk_box[1], desk_box[2], desk_box[1] + bar_h + 14],
         radius=24,
@@ -828,11 +863,11 @@ def _render_app_mockup(
         fill=(30, 41, 59, 255),
     )
     for i, col in enumerate(((248, 113, 113), (251, 191, 36), (52, 211, 153))):
-        dx = desk_box[0] + 28 + i * 24
-        dy = desk_box[1] + 22
+        dx = desk_box[0] + 26 + i * 24
+        dy = desk_box[1] + 21
         draw.ellipse([dx - 7, dy - 7, dx + 7, dy + 7], fill=(*col, 255))
     draw.text(
-        (desk_box[0] + 115, desk_box[1] + 11),
+        (desk_box[0] + 112, desk_box[1] + 10),
         f"livresenclasse.com/{lang}",
         fill=(148, 163, 184, 255),
         font=get_font(18),
@@ -846,87 +881,114 @@ def _render_app_mockup(
     if (SCREENSHOTS_DIR / chosen_desktop).exists():
         try:
             shot = Image.open(SCREENSHOTS_DIR / chosen_desktop).convert("RGBA")
-            ix0, iy0 = desk_box[0] + 10, desk_box[1] + bar_h + 10
-            iw = (desk_box[2] - 10) - ix0
-            ih = (desk_box[3] - 10) - iy0
+            ix0, iy0 = desk_box[0] + 6, desk_box[1] + bar_h + 4
+            iw = (desk_box[2] - 6) - ix0
+            ih = (desk_box[3] - 6) - iy0
             fitted = ImageOps.fit(
                 shot, (iw, ih), method=Image.Resampling.LANCZOS, centering=(0.5, 0.0)
             )
-            img.alpha_composite(fitted, (ix0, iy0))
+            # Masque arrondi en bas pour épouser parfaitement la fenêtre
+            shot_mask = Image.new("L", (iw, ih), 0)
+            smd = ImageDraw.Draw(shot_mask)
+            smd.rounded_rectangle([0, 0, iw, ih], radius=18, fill=255)
+            smd.rectangle([0, 0, iw, 20], fill=255)
+            rounded_shot = Image.new("RGBA", (iw, ih), (0, 0, 0, 0))
+            rounded_shot.paste(fitted, (0, 0), shot_mask)
+            img.alpha_composite(rounded_shot, (ix0, iy0))
         except OSError:
             pass
 
-    mobile_name = DESKTOP_TO_MOBILE.get(chosen_desktop, "1_dashboard_mobile.png")
-    mobile_path = SCREENSHOTS_DIR / mobile_name
+    # Smartphone 3D natif (les captures *_phone.webp possèdent un vrai fond transparent RGBA)
+    mockup_bottom = desk_bottom
+    mobile_name = DESKTOP_TO_MOBILE.get(chosen_desktop, "dashboard_phone.webp")
+    mobile_path = TRANSPARENT_PHONES_DIR / mobile_name
+    if not mobile_path.exists():
+        mobile_path = SCREENSHOTS_DIR / mobile_name
     if mobile_path.exists():
         try:
-            pw, ph = 290, 565
-            phone = Image.new("RGBA", (pw + 40, ph + 40), (0, 0, 0, 0))
-            psh = Image.new("RGBA", phone.size, (0, 0, 0, 0))
-            ImageDraw.Draw(psh).rounded_rectangle(
-                [20, 28, 20 + pw, 28 + ph], radius=42, fill=(15, 23, 42, 115)
-            )
-            psh = psh.filter(ImageFilter.GaussianBlur(18))
-            phone.alpha_composite(psh)
-
-            pd = ImageDraw.Draw(phone)
-            pd.rounded_rectangle(
-                [20, 16, 20 + pw, 16 + ph],
-                radius=42,
-                fill=(15, 23, 42, 255),
-                outline=(71, 85, 105, 255),
-                width=4,
-            )
-            scr_w, scr_h = pw - 22, ph - 26
             mshot = Image.open(mobile_path).convert("RGBA")
-            mfitted = ImageOps.fit(
-                mshot,
-                (scr_w, scr_h),
-                method=Image.Resampling.LANCZOS,
-                centering=(0.5, 0.0),
+            bbox = mshot.getbbox()
+            if bbox:
+                mshot = mshot.crop(bbox)
+            mshot.thumbnail((355, 515), Image.Resampling.LANCZOS)
+
+            # Ombre douce calquée sur le canal alpha du smartphone 3D (zéro boîte blanche, zéro double cadre)
+            pad = 28
+            phone_layer = Image.new(
+                "RGBA", (mshot.width + pad * 2, mshot.height + pad * 2), (0, 0, 0, 0)
             )
-            mask = Image.new("L", (scr_w, scr_h), 0)
-            ImageDraw.Draw(mask).rounded_rectangle(
-                [0, 0, scr_w, scr_h], radius=32, fill=255
-            )
-            rounded_scr = Image.new("RGBA", (scr_w, scr_h), (0, 0, 0, 0))
-            rounded_scr.paste(mfitted, (0, 0), mask)
-            phone.alpha_composite(rounded_scr, (31, 29))
-            ImageDraw.Draw(phone).rounded_rectangle(
-                [20 + pw // 2 - 42, 34, 20 + pw // 2 + 42, 50],
-                radius=8,
-                fill=(15, 23, 42, 255),
-            )
-            rot_phone = phone.rotate(
-                -3.0, resample=Image.Resampling.BICUBIC, expand=True
-            )
-            img.alpha_composite(rot_phone, (PIN_WIDTH - rot_phone.width - 18, 560))
+            alpha_mask = mshot.getchannel("A")
+            shadow_alpha = alpha_mask.point(lambda p: int(p * 0.42))
+            shadow_img = Image.new("RGBA", mshot.size, (15, 23, 42, 0))
+            shadow_img.putalpha(shadow_alpha)
+            shadow_canvas = Image.new("RGBA", phone_layer.size, (0, 0, 0, 0))
+            shadow_canvas.paste(shadow_img, (pad - 4, pad + 14))
+            shadow_canvas = shadow_canvas.filter(ImageFilter.GaussianBlur(14))
+            phone_layer.alpha_composite(shadow_canvas)
+            phone_layer.alpha_composite(mshot, (pad, pad))
+
+            px = PIN_WIDTH - mshot.width - 26 - pad
+            py = desk_top + 36 - pad
+            img.alpha_composite(phone_layer, (px, py))
+            mockup_bottom = max(mockup_bottom, py + pad + mshot.height)
         except OSError:
             pass
 
-    draw = ImageDraw.Draw(img)
-    by = 1074
-    b_font = get_font(27, bold=True)
-    for b in (bullets or [])[:3]:
-        lines = _wrap_text(b, b_font, 540, max_lines=1)
-        if not lines:
-            continue
-        draw.rounded_rectangle(
-            [54, by + 2, 88, by + 36], radius=10, fill=(*pal["accent"], 255)
-        )
-        _draw_vector_check(
-            draw, 71, by + 19, size=18, color=(255, 255, 255, 255), width=4
-        )
-        draw.text((104, by + 4), lines[0], fill=(*pal["ink"], 255), font=b_font)
-        by += 60
+    # 3 cartes pleine largeur bien aérées et très lisibles entre les mockups et le pied de page
+    display_bullets = [b for b in (bullets or []) if b][:3]
+    if display_bullets:
+        footer_top = PIN_HEIGHT - 88
+        avail_top = mockup_bottom + 24
+        avail_h = footer_top - avail_top - 22
+        n_items = len(display_bullets)
+        gap = 16
+        card_h = min(104, max(82, (avail_h - gap * (n_items - 1)) // n_items))
+        total_block_h = n_items * card_h + (n_items - 1) * gap
+        by = avail_top + max(0, (avail_h - total_block_h) // 2)
 
+        b_font = get_font(30, bold=True)
+        for idx, b in enumerate(display_bullets):
+            pill_bg, pill_fg = PASTEL_RIBBONS[idx % len(PASTEL_RIBBONS)]
+            _draw_shadowed_box(
+                img,
+                (52, by, PIN_WIDTH - 52, by + card_h),
+                radius=22,
+                fill=(255, 255, 255, 250),
+                outline=(226, 232, 240, 255),
+                outline_width=2,
+                shadow_alpha=35,
+                blur=14,
+                offset_y=6,
+            )
+            draw = ImageDraw.Draw(img)
+            # Pastille d'icône à gauche
+            badge_r = 26
+            cx = 98
+            cy = by + card_h // 2
+            draw.ellipse(
+                [cx - badge_r, cy - badge_r, cx + badge_r, cy + badge_r],
+                fill=(*pill_bg, 255),
+            )
+            _draw_vector_check(draw, cx, cy, size=24, color=(*pill_fg, 255), width=5)
+
+            lines = _wrap_text(b, b_font, PIN_WIDTH - 225, max_lines=2)
+            if lines:
+                line_h = _text_size(b_font, lines[0])[1]
+                text_block_h = len(lines) * line_h + (len(lines) - 1) * 6
+                ly = by + (card_h - text_block_h) // 2 - 2
+                for ln in lines:
+                    draw.text((146, ly), ln, fill=(*pal["ink"], 255), font=b_font)
+                    ly += line_h + 6
+            by += card_h + gap
+
+    # Tampon circulaire discret dans l'angle supérieur droit de l'en-tête (au-dessus du titre, zéro collision)
     _paste_circular_seal(
         img,
         line1=pal["sticker_top"],
         line2="WEB & APP",
-        center=(PIN_WIDTH - 108, 458),
+        center=(PIN_WIDTH - 88, 76),
         bg_rgb=pal["accent_alt"],
-        radius=78,
+        radius=64,
         angle=10.0,
     )
 
@@ -1220,7 +1282,7 @@ def _render_ai_split(
         calc_y += 22
         for ln in sub_lines:
             calc_y += _text_size(sub_font, ln)[1] + 10
-    split_y = min(max(calc_y + 52, 460), 615)
+    split_y = min(max(calc_y + 64, 470), 625)
 
     img = Image.new("RGBA", (PIN_WIDTH, PIN_HEIGHT), (255, 255, 255, 255))
 
@@ -1279,9 +1341,9 @@ def _render_ai_split(
         img,
         line1=pal["sticker_top"],
         line2=pal["sticker_sub"],
-        center=(PIN_WIDTH - 122, split_y),
+        center=(PIN_WIDTH - 118, split_y + 72),
         bg_rgb=pal["accent_alt"],
-        radius=86,
+        radius=82,
         angle=10.0,
     )
 

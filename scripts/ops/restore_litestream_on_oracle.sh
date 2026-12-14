@@ -12,18 +12,29 @@ if [ ! -d "$REPLICA_DIR" ]; then
     exit 1
 fi
 
-echo "Restauration de la base SQLite depuis $REPLICA_DIR vers $DB_TARGET..."
-/usr/local/bin/litestream restore -if-replica-exists -o "$DB_TARGET" "$REPLICA_DIR"
+TMP_RESTORE="/tmp/restore_litestream_manual.sqlite"
+rm -f "$TMP_RESTORE"
 
-if [ -f "$DB_TARGET" ]; then
+echo "Restauration de la base SQLite depuis $REPLICA_DIR vers $TMP_RESTORE..."
+/usr/local/bin/litestream restore -if-replica-exists -o "$TMP_RESTORE" "file://$REPLICA_DIR"
+
+if [ -f "$TMP_RESTORE" ]; then
     echo "Vérification d'intégrité SQLite..."
-    INTEGRITY=$(sqlite3 "$DB_TARGET" "PRAGMA integrity_check;")
+    sqlite3 "$TMP_RESTORE" "REINDEX;" 2>/dev/null || true
+    INTEGRITY=$(sqlite3 "$TMP_RESTORE" "PRAGMA integrity_check;")
     if [ "$INTEGRITY" = "ok" ]; then
-        echo "Intégrité OK. Rechargement gracieux de Gunicorn..."
-        docker exec biblio kill -HUP 1 2>/dev/null || true
+        echo "Intégrité OK. Arrêt de biblio, purge WAL/SHM et remplacement propre..."
+        cd /home/ubuntu/livresenclasse
+        docker compose stop biblio >/dev/null 2>&1 || docker stop biblio >/dev/null 2>&1 || true
+        rm -f "${DB_TARGET}-wal" "${DB_TARGET}-shm"
+        mv "$TMP_RESTORE" "$DB_TARGET"
+        chmod 644 "$DB_TARGET"
+        sqlite3 "$DB_TARGET" "PRAGMA journal_mode = WAL;" >/dev/null 2>&1 || true
+        docker compose start biblio >/dev/null 2>&1 || docker start biblio >/dev/null 2>&1 || true
         echo "Base prête et active sur Oracle !"
     else
         echo "ERREUR d'intégrité SQLite: $INTEGRITY"
+        rm -f "$TMP_RESTORE"
         exit 1
     fi
 fi
