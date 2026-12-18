@@ -59,11 +59,19 @@ def get_or_create_config() -> PinterestConfig:
     return cfg
 
 
-def _pick_template_style(visual_mode: str, preferred_style: str | None = None) -> str:
+def _pick_template_style(
+    visual_mode: str,
+    preferred_style: str | None = None,
+    pillar: str | None = None,
+) -> str:
     if preferred_style and preferred_style != "auto":
         return preferred_style
     if visual_mode == "ai_hybrid":
         return random.choice(AI_HYBRID_STYLES)
+    if pillar == "ressource":
+        return random.choice(("editorial_card", "checklist"))
+    if pillar == "fonctionnalite":
+        return random.choice(("app_mockup", "editorial_card"))
     return random.choice(TEMPLATE_STYLES)
 
 
@@ -145,7 +153,9 @@ def create_batch_with_ai(
             visual_mode if visual_mode in ("template", "ai_hybrid") else "template"
         )
 
-    effective_style = _pick_template_style(effective_mode, template_style)
+    effective_style = _pick_template_style(
+        effective_mode, template_style, pillar=final_pillar
+    )
 
     # 3. Créneau de publication Mercredi / Dimanche
     slot_dt = scheduled_for or _next_unscheduled_slot(
@@ -184,7 +194,7 @@ def create_batch_with_ai(
                     exc,
                 )
                 effective_mode = "template"
-                effective_style = _pick_template_style("template")
+                effective_style = _pick_template_style("template", pillar=final_pillar)
 
     batch = PinterestBatch(
         topic=final_topic,

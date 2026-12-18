@@ -98,23 +98,38 @@ log "================================================================="
 
 # 1. Vérifier la connectivité avec le Cloud
 log "1. Vérification de la connectivité avec Oracle Cloud..."
-if ! ssh -o BatchMode=yes -o ConnectTimeout=5 "$REMOTE_HOST" "echo ok" >/dev/null 2>&1; then
+if ! ssh -n -o BatchMode=yes -o ConnectTimeout=5 "$REMOTE_HOST" "echo ok" >/dev/null 2>&1; then
     log "ERREUR: Impossible de joindre Oracle Cloud ($REMOTE_HOST) via SSH" >&2
     exit 1
 fi
 
-# 2. Restauration de la dernière réplique Litestream sur Oracle
+# 2. Restauration de la dernière réplique Litestream sur Oracle (avec purge WAL/SHM)
 log "2. Application de la dernière transaction SQLite sur Oracle Cloud..."
-ssh -o BatchMode=yes "$REMOTE_HOST" "
-REPLICA_DIR='/home/ubuntu/livresenclasse/litestream_replica'
-DB_TARGET='/home/ubuntu/livresenclasse/instance/db.sqlite'
-if [ -d \"\$REPLICA_DIR/generations\" ]; then
+ssh -n -o BatchMode=yes "$REMOTE_HOST" '
+set -euo pipefail
+REPLICA_DIR="/home/ubuntu/livresenclasse/litestream_replica"
+DB_TARGET="/home/ubuntu/livresenclasse/instance/db.sqlite"
+if [ -d "$REPLICA_DIR/generations" ]; then
     rm -f /tmp/restore_temp.sqlite
-    if /usr/local/bin/litestream restore -if-replica-exists -o /tmp/restore_temp.sqlite \"file://\$REPLICA_DIR\" && mv /tmp/restore_temp.sqlite \"\$DB_TARGET\"; then
-        docker exec biblio kill -HUP 1 2>/dev/null || docker restart biblio 2>/dev/null || true
+    if /usr/local/bin/litestream restore -if-replica-exists -o /tmp/restore_temp.sqlite "file://$REPLICA_DIR"; then
+        sqlite3 /tmp/restore_temp.sqlite "REINDEX;" 2>/dev/null || true
+        INTEGRITY=$(sqlite3 /tmp/restore_temp.sqlite "PRAGMA integrity_check;" 2>/dev/null || echo "error")
+        if [ "$INTEGRITY" = "ok" ]; then
+            cd /home/ubuntu/livresenclasse
+            docker compose stop biblio >/dev/null 2>&1 || docker stop biblio >/dev/null 2>&1 || true
+            rm -f "${DB_TARGET}-wal" "${DB_TARGET}-shm"
+            mv /tmp/restore_temp.sqlite "$DB_TARGET"
+            chmod 644 "$DB_TARGET"
+            sqlite3 "$DB_TARGET" "PRAGMA journal_mode = WAL;" >/dev/null 2>&1 || true
+            docker compose start biblio >/dev/null 2>&1 || docker start biblio >/dev/null 2>&1 || true
+            echo "[ORACLE] Restauration Litestream OK (WAL/SHM purgés, biblio redémarré)."
+        else
+            echo "[ORACLE] ATTENTION: Erreur intégrité SQLite ($INTEGRITY), conservation de la base précédente." >&2
+            rm -f /tmp/restore_temp.sqlite
+        fi
     fi
 fi
-"
+'
 
 # 3. Basculement DNS Cloudflare vers le tunnel Oracle
 log "3. Basculement DNS Cloudflare vers le tunnel Oracle..."
@@ -123,10 +138,8 @@ cf_update_record "$CF_RECORD_ID_AUTH" "auth.livresenclasse.com" "$TUNNEL_ORACLE_
 
 # 4. Poser le verrou de failover actif sur Oracle
 log "4. Pose du verrou FAILOVER_ACTIVE sur Oracle Cloud..."
-ssh -o BatchMode=yes "$REMOTE_HOST" "
-touch '$REMOTE_LOCK'
-echo 'FAILOVER_ACTIVATED_AT=$(date \"+%Y-%m-%d %H:%M:%S\") (Bascule Manuelle)' > '$REMOTE_LOCK'
-"
+NOW_TS="$(date '+%Y-%m-%d %H:%M:%S')"
+ssh -n -o BatchMode=yes "$REMOTE_HOST" "printf 'FAILOVER_ACTIVATED_AT=%s (Bascule Manuelle)\n' '$NOW_TS' > '$REMOTE_LOCK'"
 
 # 5. Envoi des alertes
 send_alert "🚨 BASCULE VERS LE CLOUD ORACLE EFFECTUÉE" "Le trafic de livresenclasse.com a été basculé manuellement vers le serveur de secours Oracle Cloud Zurich." "error"
