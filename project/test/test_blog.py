@@ -215,3 +215,71 @@ def test_enseignants_and_blog_links_integrity(client):
         art_html = client.get(f"/{lang}/blog/donner-envie-lire").get_data(as_text=True)
         assert 'id="rallye"' in art_html
         assert "/ressources/diplome-de-lecture-a-imprimer" in art_html
+
+
+def test_blog_index_has_bilan_2026_card(client):
+    """Vérifie que l'index du blog affiche la carte du Récap 2026 dans les 3 langues."""
+    res_fr = client.get("/fr/blog")
+    assert res_fr.status_code == 200
+    html_fr = res_fr.get_data(as_text=True)
+    assert "/blog/bilan-2026-livres-en-classe" in html_fr
+    assert "Récap 2026 de Livres en classe" in html_fr
+
+    res_en = client.get("/en/blog")
+    assert res_en.status_code == 200
+    html_en = res_en.get_data(as_text=True)
+    assert "/blog/bilan-2026-livres-en-classe" in html_en
+    assert "2026 Year in Review" in html_en
+
+    res_de = client.get("/de/blog")
+    assert res_de.status_code == 200
+    html_de = res_de.get_data(as_text=True)
+    assert "/blog/bilan-2026-livres-en-classe" in html_de
+    assert "Jahresrückblick 2026" in html_de
+
+
+def test_bilan_2026_article_all_languages(client):
+    """Vérifie le contenu, les statistiques 2026 et le JSON-LD en FR / EN / DE."""
+    res_fr = client.get("/fr/blog/bilan-2026-livres-en-classe")
+    assert res_fr.status_code == 200
+    html_fr = res_fr.get_data(as_text=True)
+    assert "Récap 2026 de Livres en classe" in html_fr
+    assert "154" in html_fr
+    assert "3 130" in html_fr
+    assert "13 235" in html_fr
+    assert "1 401" in html_fr
+    assert "Nouvelles histoires drôles" in html_fr
+    assert "Max et Lili ont peur des images violentes" in html_fr
+    assert "Les Dinosaures" in html_fr
+    assert "Robin Forestier" in html_fr
+    assert '"@type": "BlogPosting"' in html_fr
+
+    res_en = client.get("/en/blog/bilan-2026-livres-en-classe")
+    assert res_en.status_code == 200
+    html_en = res_en.get_data(as_text=True)
+    assert "2026 Year in Review" in html_en
+    assert "3,130" in html_en
+    assert "13,235" in html_en
+    assert "1,401" in html_en
+    assert '"@type": "BlogPosting"' in html_en
+
+    res_de = client.get("/de/blog/bilan-2026-livres-en-classe")
+    assert res_de.status_code == 200
+    html_de = res_de.get_data(as_text=True)
+    assert "Jahresrückblick 2026" in html_de
+    assert "3.130" in html_de
+    assert "13.235" in html_de
+    assert "1.401" in html_de
+    assert '"@type": "BlogPosting"' in html_de
+
+
+def test_sitemap_contains_bilan_2026(client):
+    """Vérifie que le sitemap liste le Récap 2026 pour les 3 langues avec hreflang."""
+    res = client.get("/sitemap.xml")
+    assert res.status_code == 200
+    xml = res.get_data(as_text=True)
+
+    for lang in ("fr", "en", "de"):
+        url = f"https://livresenclasse.com/{lang}/blog/bilan-2026-livres-en-classe"
+        assert url in xml
+        assert f'hreflang="{lang}" href="{url}"' in xml

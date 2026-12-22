@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-27 22:41+0100\n"
+"POT-Creation-Date: 2026-12-22 17:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,45 +17,45 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: project/admin.py:1244 project/admin.py:1285 project/subscription.py:677
+#: project/admin.py:1249 project/admin.py:1290 project/subscription.py:677
 msgid "Facture école introuvable."
 msgstr ""
 
-#: project/admin.py:1249
+#: project/admin.py:1254
 msgid "Clé Stripe non configurée."
 msgstr ""
 
-#: project/admin.py:1261
+#: project/admin.py:1266
 msgid "Facture synchronisée : marquée comme payée et compte prolongé."
 msgstr ""
 
-#: project/admin.py:1266
+#: project/admin.py:1271
 msgid "Facture synchronisée : annulée dans Stripe."
 msgstr ""
 
-#: project/admin.py:1270
+#: project/admin.py:1275
 #, python-format
 msgid "Facture toujours en attente sur Stripe (statut: %(status)s)."
 msgstr ""
 
-#: project/admin.py:1276
+#: project/admin.py:1281
 #, python-format
 msgid "Erreur synchronisation Stripe : %(err)s"
 msgstr ""
 
-#: project/admin.py:1306
+#: project/admin.py:1311
 msgid "Facture école validée et compte utilisateur prolongé pour 365 jours !"
 msgstr ""
 
-#: project/admin.py:1539
+#: project/admin.py:1544
 msgid "Pour vous désabonner :"
 msgstr ""
 
-#: project/admin.py:1540
+#: project/admin.py:1545
 msgid "Donner votre avis :"
 msgstr ""
 
-#: project/admin.py:1541
+#: project/admin.py:1546
 msgid "Signaler un problème :"
 msgstr ""
 
@@ -121,12 +121,12 @@ msgid ""
 "été réactivés dans votre classe."
 msgstr ""
 
-#: project/auth.py:78 project/auth.py:149 project/main.py:452
+#: project/auth.py:78 project/auth.py:149 project/main.py:483
 #: project/templates/auth/login.html:161 project/templates/auth/signup.html:272
 msgid "Veuillez compléter le CAPTCHA."
 msgstr ""
 
-#: project/auth.py:87 project/auth.py:159 project/main.py:461
+#: project/auth.py:87 project/auth.py:159 project/main.py:492
 msgid "CAPTCHA invalide. Veuillez réessayer."
 msgstr ""
 
@@ -228,7 +228,7 @@ msgid ""
 "ou supprimez un élève existant."
 msgstr ""
 
-#: project/eleve.py:62 project/main.py:467
+#: project/eleve.py:62 project/main.py:498
 msgid "Veuillez remplir tous les champs."
 msgstr ""
 
@@ -360,25 +360,25 @@ msgstr ""
 msgid "Tous les livres ont été supprimés."
 msgstr ""
 
-#: project/main.py:489
+#: project/main.py:520
 msgid ""
 "Votre message a été envoyé avec succès. Vous avez reçu un email de "
 "confirmation."
 msgstr ""
 
-#: project/main.py:555
+#: project/main.py:586
 msgid "Veuillez renseigner l'objet et la description de votre retour."
 msgstr ""
 
-#: project/main.py:592
+#: project/main.py:623
 msgid "Votre retour a été transmis avec succès. Merci pour votre aide précieuse !"
 msgstr ""
 
-#: project/main.py:652
+#: project/main.py:683
 msgid "Article non trouvé"
 msgstr ""
 
-#: project/main.py:666
+#: project/main.py:697
 msgid "Guide non trouvé"
 msgstr ""
 
@@ -542,10 +542,12 @@ msgstr ""
 #: project/templates/auth/signup.html:14
 #: project/templates/blog/application-scan-code-barre-livre.html:76
 #: project/templates/blog/archivage-classe-fin-annee.html:43
+#: project/templates/blog/bilan-2026-livres-en-classe.html:43
 #: project/templates/blog/cap-100-classes.html:43
 #: project/templates/blog/comment-classer-livres.html:43
 #: project/templates/blog/de/application-scan-code-barre-livre.html:68
 #: project/templates/blog/de/archivage-classe-fin-annee.html:43
+#: project/templates/blog/de/bilan-2026-livres-en-classe.html:43
 #: project/templates/blog/de/cap-100-classes.html:43
 #: project/templates/blog/de/comment-classer-livres.html:43
 #: project/templates/blog/de/donner-envie-lire.html:43
@@ -556,6 +558,7 @@ msgstr ""
 #: project/templates/blog/donner-envie-lire.html:43
 #: project/templates/blog/en/application-scan-code-barre-livre.html:68
 #: project/templates/blog/en/archivage-classe-fin-annee.html:43
+#: project/templates/blog/en/bilan-2026-livres-en-classe.html:43
 #: project/templates/blog/en/cap-100-classes.html:43
 #: project/templates/blog/en/comment-classer-livres.html:43
 #: project/templates/blog/en/donner-envie-lire.html:43
@@ -3112,7 +3115,7 @@ msgstr ""
 
 #: project/templates/blog/archivage-classe-fin-annee.html:7
 #: project/templates/blog/archivage-classe-fin-annee.html:19
-#: project/templates/blog/index.html:194
+#: project/templates/blog/index.html:209
 msgid ""
 "Archiver sa classe en fin d'année : pourquoi c'est bien mieux que de tout"
 " supprimer"
@@ -3129,13 +3132,34 @@ msgstr ""
 #: project/templates/blog/archivage-classe-fin-annee.html:80
 #: project/templates/blog/de/archivage-classe-fin-annee.html:80
 #: project/templates/blog/en/archivage-classe-fin-annee.html:80
-#: project/templates/blog/index.html:193
+#: project/templates/blog/index.html:208
 msgid "Organisation de classe"
+msgstr ""
+
+#: project/templates/blog/bilan-2026-livres-en-classe.html:7
+#: project/templates/blog/bilan-2026-livres-en-classe.html:19
+#: project/templates/blog/index.html:194
+msgid ""
+"Récap 2026 de Livres en classe : 3 130 lectures, 154 classes et un "
+"immense merci !"
+msgstr ""
+
+#: project/templates/blog/bilan-2026-livres-en-classe.html:8
+#: project/templates/blog/bilan-2026-livres-en-classe.html:20
+msgid ""
+"Bilan 2026 de Livres en classe : 154 enseignants, 3 130 livres empruntés,"
+" 13 235 ouvrages répertoriés, le top 3 des livres les plus lus en classe "
+"et nos vœux pour 2027."
+msgstr ""
+
+#: project/templates/blog/bilan-2026-livres-en-classe.html:80
+#: project/templates/blog/index.html:193
+msgid "Rétrospective 2026"
 msgstr ""
 
 #: project/templates/blog/cap-100-classes.html:7
 #: project/templates/blog/cap-100-classes.html:19
-#: project/templates/blog/index.html:209
+#: project/templates/blog/index.html:224
 msgid "Cap des 100 classes franchi : merci pour votre confiance !"
 msgstr ""
 
@@ -3229,8 +3253,8 @@ msgstr ""
 msgid "Gestion & Outils"
 msgstr ""
 
-#: project/templates/blog/index.html:161 project/templates/blog/index.html:198
-#: project/templates/blog/index.html:238
+#: project/templates/blog/index.html:161 project/templates/blog/index.html:213
+#: project/templates/blog/index.html:253
 msgid "Organisation"
 msgstr ""
 
@@ -3271,177 +3295,185 @@ msgstr ""
 
 #: project/templates/blog/index.html:195
 msgid ""
-"Préserver les statistiques de lecture, libérer votre quota d'élèves et "
-"valoriser les réussites : découvrez pourquoi l'archivage annuel surpasse "
-"la suppression."
+"Retour sur une année 2026 mémorable : 154 enseignants, 3 130 livres "
+"empruntés, le top 3 des lectures préférées des élèves et nos "
+"remerciements avant 2027."
 msgstr ""
 
-#: project/templates/blog/index.html:197
+#: project/templates/blog/index.html:197 project/templates/blog/index.html:212
 msgid "4 min"
+msgstr ""
+
+#: project/templates/blog/index.html:198 project/templates/blog/index.html:228
+msgid "Actualités"
 msgstr ""
 
 #: project/templates/blog/index.html:200 project/templates/blog/index.html:215
 #: project/templates/blog/index.html:230 project/templates/blog/index.html:245
 #: project/templates/blog/index.html:260 project/templates/blog/index.html:275
 #: project/templates/blog/index.html:290 project/templates/blog/index.html:305
+#: project/templates/blog/index.html:320
 msgid "Lire"
 msgstr ""
 
-#: project/templates/blog/index.html:208
+#: project/templates/blog/index.html:210
+msgid ""
+"Préserver les statistiques de lecture, libérer votre quota d'élèves et "
+"valoriser les réussites : découvrez pourquoi l'archivage annuel surpasse "
+"la suppression."
+msgstr ""
+
+#: project/templates/blog/index.html:223
 msgid "Communauté"
 msgstr ""
 
-#: project/templates/blog/index.html:210
+#: project/templates/blog/index.html:225
 msgid ""
 "Plus de 100 enseignants utilisent désormais Livres en classe. Retour sur "
 "cette étape symbolique, nos chiffres clés et notre feuille de route."
 msgstr ""
 
-#: project/templates/blog/index.html:212 project/templates/blog/index.html:242
+#: project/templates/blog/index.html:227 project/templates/blog/index.html:257
 msgid "3 min"
 msgstr ""
 
-#: project/templates/blog/index.html:213
-msgid "Actualités"
-msgstr ""
-
-#: project/templates/blog/index.html:223
+#: project/templates/blog/index.html:238
 msgid "Sélection Littéraire"
 msgstr ""
 
-#: project/templates/blog/index.html:224
+#: project/templates/blog/index.html:239
 msgid "Les meilleurs livres pour le CP"
 msgstr ""
 
-#: project/templates/blog/index.html:225
+#: project/templates/blog/index.html:240
 msgid ""
 "Notre sélection de romans et d'albums parfaitement adaptés pour les "
 "lecteurs débutants en cycle 2. Des titres choisis pour leur accessibilité"
 " et leur pouvoir d'accroche."
 msgstr ""
 
-#: project/templates/blog/index.html:227 project/templates/blog/index.html:302
+#: project/templates/blog/index.html:242 project/templates/blog/index.html:317
 msgid "8 min"
 msgstr ""
 
-#: project/templates/blog/index.html:228
+#: project/templates/blog/index.html:243
 msgid "Cycle 2"
 msgstr ""
 
-#: project/templates/blog/index.html:239
+#: project/templates/blog/index.html:254
 msgid "Comment classer les livres de sa classe ?"
 msgstr ""
 
-#: project/templates/blog/index.html:240
+#: project/templates/blog/index.html:255
 msgid ""
 "Code couleur, par auteur, par niveau ou par genre littéraire ? Découvrez "
 "les différentes méthodes de classement et leurs avantages selon l'âge de "
 "vos élèves."
 msgstr ""
 
-#: project/templates/blog/index.html:243
+#: project/templates/blog/index.html:258
 #: project/templates/enseignants/index.html:150
 msgid "Méthodologie"
 msgstr ""
 
-#: project/templates/blog/index.html:253
+#: project/templates/blog/index.html:268
 #: project/templates/enseignants/index.html:197
 msgid "Pédagogie"
 msgstr ""
 
-#: project/templates/blog/index.html:254
+#: project/templates/blog/index.html:269
 msgid "Comment donner envie de lire à ses élèves ?"
 msgstr ""
 
-#: project/templates/blog/index.html:255
+#: project/templates/blog/index.html:270
 msgid ""
 "Rituels quotidiens, rallye lecture, présentations de livres entre "
 "élèves... Des stratégies concrètes pour ancrer le plaisir de lire dans le"
 " quotidien de votre classe."
 msgstr ""
 
-#: project/templates/blog/index.html:257 project/templates/blog/index.html:287
+#: project/templates/blog/index.html:272 project/templates/blog/index.html:302
 msgid "6 min"
 msgstr ""
 
-#: project/templates/blog/index.html:258
+#: project/templates/blog/index.html:273
 msgid "Motivation"
 msgstr ""
 
-#: project/templates/blog/index.html:268
+#: project/templates/blog/index.html:283
 msgid "Logiciel BCD"
 msgstr ""
 
-#: project/templates/blog/index.html:269
+#: project/templates/blog/index.html:284
 msgid "Logiciel BCD pour école primaire : comment choisir et équiper sa classe"
 msgstr ""
 
-#: project/templates/blog/index.html:270
+#: project/templates/blog/index.html:285
 msgid ""
 "Comparatif complet des logiciels BCD pour écoles primaires. Découvrez les"
 " critères essentiels : catalogage ISBN, scan code-barres, suivi des prêts"
 " et prise en main par les élèves."
 msgstr ""
 
-#: project/templates/blog/index.html:272
+#: project/templates/blog/index.html:287
 msgid "7 min"
 msgstr ""
 
-#: project/templates/blog/index.html:273
+#: project/templates/blog/index.html:288
 msgid "Guide BCD"
 msgstr ""
 
-#: project/templates/blog/index.html:283
+#: project/templates/blog/index.html:298
 msgid "Scan & Inventaire"
 msgstr ""
 
-#: project/templates/blog/index.html:284
+#: project/templates/blog/index.html:299
 msgid "Application scan code-barre pour livre d'école : cataloguer sans douchette"
 msgstr ""
 
-#: project/templates/blog/index.html:285
+#: project/templates/blog/index.html:300
 msgid ""
 "Comment scanner et inventorier les livres de votre classe en quelques "
 "secondes grâce à l'appareil photo de votre smartphone ou tablette, sans "
 "douchette ni saisie manuelle."
 msgstr ""
 
-#: project/templates/blog/index.html:288
+#: project/templates/blog/index.html:303
 msgid "Outils"
 msgstr ""
 
-#: project/templates/blog/index.html:298
+#: project/templates/blog/index.html:313
 msgid "Suivi des Prêts"
 msgstr ""
 
-#: project/templates/blog/index.html:299
+#: project/templates/blog/index.html:314
 msgid ""
 "Suivi des emprunts de livres par les élèves : méthodes, fiches et "
 "application"
 msgstr ""
 
-#: project/templates/blog/index.html:300
+#: project/templates/blog/index.html:315
 msgid ""
 "Comment organiser le prêt de livres de classe sans perdre d'ouvrages : "
 "comparez fiches bristol, tableaux Excel et gestion numérique en 1 clic."
 msgstr ""
 
-#: project/templates/blog/index.html:303
+#: project/templates/blog/index.html:318
 msgid "Pratique"
 msgstr ""
 
-#: project/templates/blog/index.html:316
+#: project/templates/blog/index.html:331
 msgid "Outils gratuits à imprimer pour votre classe"
 msgstr ""
 
-#: project/templates/blog/index.html:318
+#: project/templates/blog/index.html:333
 msgid ""
 "Passeports de lecture A5, diplômes personnalisés, bingos, charte du coin "
 "lecture et convertisseur PDF en livret prêts en 1 minute sans compte "
 "requis."
 msgstr ""
 
-#: project/templates/blog/index.html:323
+#: project/templates/blog/index.html:338
 msgid "Voir les ressources"
 msgstr ""
 
