@@ -187,6 +187,21 @@
         <!-- Grille articles -->
         <div class="columns is-multiline">
 
+            <div class="column is-6 blog-item" data-blog-cat="communaute">
+                <div class="blog-card">
+                    <div class="blog-card-body">
+                        <span class="blog-tag tag-communaute">{{ _("Rétrospective 2026") }}</span>
+                        <a href="{{ url_for('main.blog_article', article_slug='bilan-2026-livres-en-classe') }}" class="blog-title-link">{{ _("Récap 2026 de Livres en classe : 3 130 lectures, 154 classes et un immense merci !") }}</a>
+                        <p class="blog-excerpt">{{ _("Retour sur une année 2026 mémorable : 154 enseignants, 3 130 livres empruntés, le top 3 des lectures préférées des élèves et nos remerciements avant 2027.") }}</p>
+                        <div class="blog-meta">
+                            <span><i class="fas fa-clock"></i> {{ _("4 min") }}</span>
+                            <span><i class="fas fa-folder"></i> {{ _("Actualités") }}</span>
+                        </div>
+                        <a href="{{ url_for('main.blog_article', article_slug='bilan-2026-livres-en-classe') }}" class="blog-read-link">{{ _("Lire") }} <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
             <div class="column is-6 blog-item" data-blog-cat="organisation">
                 <div class="blog-card">
                     <div class="blog-card-body">

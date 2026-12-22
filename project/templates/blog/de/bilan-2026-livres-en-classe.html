@@ -1,0 +1,282 @@
+<!-- templates/blog/de/bilan-2026-livres-en-classe.html -->
+
+{% from "utils/navbar.html" import navbar %}
+
+{% extends "base.html" %}
+
+{% block title %}Jahresrückblick 2026: 3.130 gelesene Bücher, 154 Klassen & ein riesiges Dankeschön!{% endblock %}
+{% block meta_description %}Jahresrückblick 2026 von Livres en classe: 154 Lehrpersonen und Klassen, 3.130 Buchausleihen 2026, 13.235 erfasste Bücher, die Top 3 der meistgelesenen Bücher und unser Dank für 2027.{% endblock %}
+
+{% block head_extra %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "{{ lang_url('de', external=True) }}"
+  },
+  "headline": "Jahresrückblick 2026: 3.130 gelesene Bücher, 154 Klassen & ein riesiges Dankeschön!",
+  "description": "Jahresrückblick 2026 von Livres en classe: 154 Lehrpersonen und Klassen, 3.130 Buchausleihen 2026, 13.235 erfasste Bücher, die Top 3 der meistgelesenen Bücher und unser Dank für 2027.",
+  "image": "https://livresenclasse.com/static/image/icons/logo-w-512x512.png",
+  "author": {
+    "@type": "Person",
+    "name": "Robin Forestier",
+    "jobTitle": "Gründer von Livres en classe"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Livres en Classe",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://livresenclasse.com/static/image/icons/logo-w-512x512.png"
+    }
+  },
+  "inLanguage": "de",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22"
+}
+</script>
+{% endblock %}
+
+{% block navbar %}
+    {{ navbar(current_user, _("Ma Bibliothèque")) }}
+{% endblock %}
+
+{% block content %}
+
+    <section class="section">
+        <div class="container">
+            <div class="columns is-centered">
+
+                <!-- Inhaltsverzeichnis (Desktop: Left) -->
+                <div class="column is-3 is-hidden-touch">
+                    <div style="position: sticky; top: 100px;">
+                        <div class="box has-background-white-bis" style="border: 1px solid #f0f0f0; box-shadow: none;">
+                            <p class="menu-label" style="font-size: 0.8rem; font-weight: 700; color: #8892b0; letter-spacing: 1px; text-transform: uppercase;">Inhaltsverzeichnis</p>
+                            <ul class="menu-list" style="font-size: 0.95rem;">
+                                <li><a href="#section-1" style="color: #4a4a4a;">1. 2026 in Zahlen</a></li>
+                                <li><a href="#section-2" style="color: #4a4a4a;">2. Top 3 der meistgelesenen Bücher</a></li>
+                                <li><a href="#section-3" style="color: #4a4a4a;">3. Die Klassiker in Ihren Regalen</a></li>
+                                <li><a href="#section-4" style="color: #4a4a4a;">4. Highlights &amp; Neuerungen 2026</a></li>
+                                <li><a href="#section-5" style="color: #4a4a4a;">5. Danke &amp; Ausblick auf 2027</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="column is-7">
+
+                    <nav class="breadcrumb" aria-label="breadcrumbs">
+                      <ul>
+                        <li><a href="{{ url_for('main.index') }}">Startseite</a></li>
+                        <li><a href="{{ url_for('main.blog_index') }}">Blog</a></li>
+                        <li class="is-active"><a href="#" aria-current="page">Jahresrückblick 2026</a></li>
+                      </ul>
+                    </nav>
+
+                    <span class="tag is-info is-light is-rounded mb-3" style="font-weight: 600; letter-spacing: 0.5px;">
+                        <i class="fas fa-star mr-2" style="color: #f59e0b;"></i> Jahresrückblick 2026
+                    </span>
+
+                    <h1 class="title is-1 mb-5">Jahresrückblick 2026: 3.130 gelesene Bücher, 154 Klassen &amp; ein riesiges Dankeschön!</h1>
+                    <p class="subtitle is-5 has-text-grey">Lesezeit: 4 Min. | Veröffentlicht am 22. Dezember 2026 von Robin Forestier</p>
+
+                    <div class="content is-medium mt-6">
+
+                        <p class="is-size-5" style="line-height: 1.8; color: #2c3e50;">
+                            Das Jahr 2026 neigt sich dem Ende zu – bevor die wohlverdienten Winterferien beginnen, möchte ich mir ein paar Minuten Zeit nehmen, um gemeinsam mit Ihnen auf ein ganz besonderes Jahr zurückzublicken.
+                        </p>
+
+                        <p class="is-size-5" style="line-height: 1.8; color: #2c3e50;">
+                            Erst im Oktober haben wir gemeinsam den <a href="{{ url_for('main.blog_article', article_slug='cap-100-classes') }}">Meilenstein von 100 Klassen</a> gefeiert. Nur zwei Monate später nutzen bereits <strong>154 Lehrpersonen und Klassen</strong> <strong>Livres en classe</strong>, und Ihre Schülerinnen und Schüler haben allein 2026 unglaubliche <strong>3.130 Buchausleihen</strong> getätigt!
+                        </p>
+
+                        <hr class="my-6">
+
+                        <!-- Mobile Inhaltsverzeichnis -->
+                        <div class="box has-background-white-bis is-hidden-desktop mb-6" style="border: 1px solid #f0f0f0; box-shadow: none;">
+                            <p class="menu-label" style="font-size: 0.8rem; font-weight: 700; color: #8892b0; letter-spacing: 1px; text-transform: uppercase;">Inhaltsverzeichnis</p>
+                            <ul class="menu-list" style="font-size: 0.95rem;">
+                                <li><a href="#section-1" style="color: #4a4a4a;">1. 2026 in Zahlen</a></li>
+                                <li><a href="#section-2" style="color: #4a4a4a;">2. Top 3 der meistgelesenen Bücher</a></li>
+                                <li><a href="#section-3" style="color: #4a4a4a;">3. Die Klassiker in Ihren Regalen</a></li>
+                                <li><a href="#section-4" style="color: #4a4a4a;">4. Highlights &amp; Neuerungen 2026</a></li>
+                                <li><a href="#section-5" style="color: #4a4a4a;">5. Danke &amp; Ausblick auf 2027</a></li>
+                            </ul>
+                        </div>
+
+                        <h2 id="section-1">1. 2026 in beeindruckenden Zahlen</h2>
+                        <p>
+                            Hinter jeder Zahl stecken lebendige Leseecken, Bücher, die in Schultaschen wandern, und Kinder, die selbstständig die Freude am Lesen entdecken:
+                        </p>
+
+                        <!-- Kennzahlen -->
+                        <div class="columns is-multiline my-4">
+                            <div class="column is-6">
+                                <div class="box has-text-centered p-4" style="background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%); border: 1px solid #d0e4ff; border-radius: 12px; height: 100%;">
+                                    <div class="is-size-2 has-text-link mb-2"><i class="fas fa-chalkboard-teacher"></i></div>
+                                    <div class="title is-2 has-text-link mb-1">154</div>
+                                    <p class="is-size-6 has-text-grey-dark mb-0"><strong>Lehrpersonen &amp; Klassen</strong> im Jahr 2026 (147 französischsprachige sowie unsere allerersten 7 deutsch- und englischsprachigen Klassen!)</p>
+                                </div>
+                            </div>
+                            <div class="column is-6">
+                                <div class="box has-text-centered p-4" style="background: linear-gradient(135deg, #fdf4ff 0%, #ffffff 100%); border: 1px solid #f3d9fa; border-radius: 12px; height: 100%;">
+                                    <div class="is-size-2 mb-2" style="color: #9b51e0;"><i class="fas fa-book-reader"></i></div>
+                                    <div class="title is-2 mb-1" style="color: #9b51e0;">3.130</div>
+                                    <p class="is-size-6 has-text-grey-dark mb-0"><strong>Ausgeliehene &amp; gelesene Bücher 2026</strong> (von insgesamt 3.242 Ausleihen seit dem Start)</p>
+                                </div>
+                            </div>
+                            <div class="column is-6">
+                                <div class="box has-text-centered p-4" style="background: linear-gradient(135deg, #f0fff4 0%, #ffffff 100%); border: 1px solid #c6f6d5; border-radius: 12px; height: 100%;">
+                                    <div class="is-size-2 has-text-success mb-2"><i class="fas fa-book"></i></div>
+                                    <div class="title is-2 has-text-success mb-1">13.235</div>
+                                    <p class="is-size-6 has-text-grey-dark mb-0"><strong>Erfasste Bücher</strong> in Ihren Klassenbibliotheken (davon <strong>1.706</strong> neue Titel im Jahr 2026)</p>
+                                </div>
+                            </div>
+                            <div class="column is-6">
+                                <div class="box has-text-centered p-4" style="background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); border: 1px solid #fde68a; border-radius: 12px; height: 100%;">
+                                    <div class="is-size-2 mb-2" style="color: #d97706;"><i class="fas fa-user-graduate"></i></div>
+                                    <div class="title is-2 mb-1" style="color: #d97706;">1.401</div>
+                                    <p class="is-size-6 has-text-grey-dark mb-0"><strong>Lesende Schülerinnen &amp; Schüler</strong> in Ihren Klassen (davon <strong>281</strong> neu hinzugekommene Kinder)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h2 id="section-2" class="mt-6">2. Top 3 der meistgelesenen Bücher 2026</h2>
+                        <p>
+                            Welche Bücher haben die Kinder dieses Jahr besonders begeistert? Humor, Alltagsgeschichten, Spannung und große Abenteuer stehen ganz oben auf der Beliebtheitsskala! Hier ist das Podium 2026:
+                        </p>
+
+                        <!-- Podium Top 3 -->
+                        <div class="my-5">
+                            <div class="box p-4 mb-3" style="background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); border: 1px solid #fcd34d; border-left: 5px solid #f59e0b; border-radius: 12px;">
+                                <div class="is-flex is-align-items-center is-justify-content-space-between" style="flex-wrap: wrap; gap: 0.75rem;">
+                                    <div>
+                                        <span class="tag is-warning is-light mb-2" style="font-weight: 700;">🥇 1. Platz</span>
+                                        <h3 class="title is-5 mb-1" style="color: #1f2937;">Nouvelles histoires drôles</h3>
+                                        <p class="is-size-6 has-text-grey mb-0">Der beste Beweis, dass Lachen und Humor noch immer der schönste Einstieg in die Leselust sind!</p>
+                                    </div>
+                                    <span class="tag is-warning is-medium is-rounded" style="font-weight: 700;">16 Ausleihen</span>
+                                </div>
+                            </div>
+
+                            <div class="box p-4 mb-3" style="background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%); border: 1px solid #cbd5e1; border-left: 5px solid #94a3b8; border-radius: 12px;">
+                                <div class="is-flex is-align-items-center is-justify-content-space-between" style="flex-wrap: wrap; gap: 0.75rem;">
+                                    <div>
+                                        <span class="tag is-light mb-2" style="font-weight: 700; background: #e2e8f0; color: #334155;">🥈 2. Platz (punktgleich)</span>
+                                        <h3 class="title is-5 mb-1" style="color: #1f2937;">Max et Lili ont peur des images violentes <span class="has-text-weight-normal has-text-grey">— Dominique de Saint Mars</span></h3>
+                                        <h3 class="title is-5 mb-1" style="color: #1f2937;">Le Jeu qui voulait ma peau <span class="has-text-weight-normal has-text-grey">— Magali Laurent</span></h3>
+                                        <p class="is-size-6 has-text-grey mb-0">Ein geschätzter Klassiker für Gespräche über Medien und ein spannender Kinderkrimi – beide waren kaum im Regal anzutreffen.</p>
+                                    </div>
+                                    <span class="tag is-medium is-rounded" style="font-weight: 700; background: #e2e8f0; color: #334155;">12 Ausleihen</span>
+                                </div>
+                            </div>
+
+                            <div class="box p-4 mb-3" style="background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%); border: 1px solid #fdba74; border-left: 5px solid #ea580c; border-radius: 12px;">
+                                <div class="is-flex is-align-items-center is-justify-content-space-between" style="flex-wrap: wrap; gap: 0.75rem;">
+                                    <div>
+                                        <span class="tag is-light mb-2" style="font-weight: 700; background: #ffedd5; color: #9a3412;">🥉 3. Platz (punktgleich)</span>
+                                        <h3 class="title is-5 mb-1" style="color: #1f2937;">Wings of Fire: Die Prophezeiung (Comic, Band 1) <span class="has-text-weight-normal has-text-grey">— Tui T. Sutherland</span></h3>
+                                        <h3 class="title is-5 mb-1" style="color: #1f2937;">Das magische Baumhaus: Abenteuer auf dem Mond <span class="has-text-weight-normal has-text-grey">— Mary Pope Osborne</span></h3>
+                                        <p class="is-size-6 has-text-grey mb-0">Drachen-Comics und die Zeitreisen von <em>Das magische Baumhaus</em> bleiben absolute Dauerbrenner in den Grundschulklassen.</p>
+                                    </div>
+                                    <span class="tag is-medium is-rounded" style="font-weight: 700; background: #ffedd5; color: #9a3412;">11 Ausleihen</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="is-size-6 has-text-grey" style="font-style: italic;">
+                            Eine besondere Erwähnung verdienen auch die kleinen Erstlesehefte (wie <em>Val</em>, <em>Jad #6</em>, <em>Dédé #15</em>, <em>Dana #4</em> und <em>Chani #11</em>), die jeweils 11- bis 12-mal ausgeliehen wurden – ein wunderbares Zeichen für eifrige Leseanfängerinnen und Leseanfänger!
+                        </p>
+
+                        <h2 id="section-3" class="mt-6">3. Bonus: Die beliebtesten Bücher in Ihren Bücherregalen</h2>
+                        <p>
+                            Wir haben auch nachgesehen, welche Titel am häufigsten in verschiedenen Klassenbibliotheken vorhanden sind. Das Ergebnis ist eindeutig: <strong>Dinosaurier sind die unangefochtenen Stars der Leseecke!</strong>
+                        </p>
+
+                        <div class="box has-background-white-bis p-5 my-4" style="border: 1px solid #eef0f5; border-radius: 12px;">
+                            <ul class="mb-0" style="list-style: none; margin-left: 0;">
+                                <li class="mb-3">🦕 <strong>#1 — <em>Les Dinosaures</em></strong> (Claude Delafosse &amp; Donald Grant, Gallimard Jeunesse) — in <strong>9 Klassen</strong></li>
+                                <li class="mb-3">🦖 <strong>#2 — <em>Im Tal der Dinosaurier</em> (<em>La Vallée des dinosaures</em>)</strong> (Mary Pope Osborne) — in <strong>8 Klassen</strong></li>
+                                <li class="mb-0">📚 <strong>#3 punktgleich (jeweils 7 Klassen)</strong>: <em>Der kleine Prinz</em> (Antoine de Saint-Exupéry), <em>Pinocchio</em> (Carlo Collodi), <em>Tagebuch einer Killerkatze</em> (Anne Fine), <em>Joker</em> (Susie Morgenstern), <em>Aschenputtel</em> (Charles Perrault) und <em>Der menschliche Körper</em> (Linda Calabresi).</li>
+                            </ul>
+                        </div>
+
+                        <h2 id="section-4" class="mt-6">4. Die großen Neuerungen im Jahr 2026</h2>
+                        <p>
+                            Auch bei den Funktionen war 2026 das bisher intensivste Jahr. Dank Ihrer Rückmeldungen aus dem Schulalltag konnten wir unter anderem umsetzen:
+                        </p>
+                        <ul>
+                            <li><strong>Dreisprachigkeit (FR / EN / DE)</strong>: Livres en classe heißt nun auch unsere ersten deutsch- und englischsprachigen Lehrkräfte willkommen.</li>
+                            <li><strong><a href="{{ url_for('main.blog_article', article_slug='archivage-classe-fin-annee') }}">Jährliche Klassenarchivierung</a></strong>: Schließen Sie das Schuljahr sauber ab, bewahren Sie den druckbaren Lesebilanz-Bericht auf und starten Sie entspannt ins neue Schuljahr.</li>
+                            <li><strong><a href="{{ url_for('ressource.index') }}">Kostenlose Druckvorlagen</a></strong>: Lesepass, Leseurkunden, Lesebingo, Buchbewertungskarten, Lesezeichen, Leseecken-Regeln und A5-Heft-Konverter.</li>
+                            <li><strong>Übersicht über überfällige Ausleihen</strong>: Klare Hinweise direkt im Dashboard, damit kein Buch verloren geht.</li>
+                            <li><strong>Nachhaltiges Modell &amp; Schulfinanzierung</strong>: Ein großzügiger kostenloser Tarif, direkte Rechnungsstellung für Schulen sowie lebenslanger unbegrenzter Zugang für unsere treuen <strong>Gründungsmitglieder</strong>.</li>
+                        </ul>
+
+                        <h2 id="section-5" class="mt-6">5. Ein herzliches Dankeschön – und auf ins Jahr 2027!</h2>
+                        <p>
+                            Ich möchte diesen Jahresrückblick 2026 mit einem <strong>riesigen Dankeschön</strong> abschließen. Danke an jede Lehrperson, die Livres en classe nutzt, danke fürs Weiterempfehlen im Lehrerzimmer und danke für all die freundlichen Nachrichten und wertvollen Verbesserungsvorschläge.
+                        </p>
+                        <p>
+                            Zu wissen, dass dieses Projekt über 1.400 Kindern hilft, ein Buch aufzuschlagen, über lustige Geschichten zu lachen oder in ein Abenteuer einzutauchen, ist die schönste Motivation für 2027.
+                        </p>
+                        <p>
+                            Ich wünsche Ihnen wunderbare Feiertage, wohlverdiente Erholung und ein großartiges Jahr 2027 voller Lesefreude in Ihren Klassen!
+                        </p>
+
+                        <!-- Signatur Robin -->
+                        <div class="box mt-5 p-5" style="border-left: 4px solid #3273dc; background: #fafbfc;">
+                            <div class="media">
+                                <div class="media-left">
+                                    <figure class="image is-48x48">
+                                        <div style="width: 48px; height: 48px; border-radius: 50%; background: #3273dc; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem;">
+                                            RF
+                                        </div>
+                                    </figure>
+                                </div>
+                                <div class="media-content">
+                                    <p class="title is-5 mb-1" style="color: #2c3e50;">Robin Forestier</p>
+                                    <p class="subtitle is-6 has-text-grey">Gründer von Livres en classe</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CTA Box -->
+                        <div class="box has-background-white-bis has-text-centered p-5 my-6" style="border: 1px solid #eef0f5; border-radius: 12px;">
+                            <h3 class="title is-4">Bereit für Ihre Klassenbibliothek im Jahr 2027?</h3>
+                            <p class="mb-4">Schließen Sie sich 154 Lehrkräften an: Erstellen Sie in 2 Minuten Ihr kostenloses Konto und scannen Sie Ihre ersten Bücher direkt mit dem Smartphone.</p>
+                            <a href="{{ url_for('auth.signup') }}" class="button is-link is-medium is-rounded">Livres en classe kostenlos testen</a>
+                        </div>
+
+                        <!-- Empfohlene Artikel -->
+                        <hr class="my-6">
+                        <div class="box mt-6" style="border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-radius: 12px; background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);">
+                            <h3 class="title is-4 mb-4">📚 Das könnte Ihnen auch gefallen...</h3>
+                            <div class="columns">
+                                <div class="column">
+                                    <a href="{{ url_for('main.blog_article', article_slug='cap-100-classes') }}" class="box is-shadowless is-clickable has-background-white" style="border: 1px solid #eef0f5; height: 100%; transition: all 0.3s ease;">
+                                        <p class="is-size-7 has-text-grey mb-2">COMMUNITY</p>
+                                        <p class="has-text-weight-bold has-text-dark">Meilenstein von 100 Klassen erreicht: Danke für Ihr Vertrauen!</p>
+                                        <span class="icon has-text-link mt-2"><i class="fas fa-arrow-right"></i></span>
+                                    </a>
+                                </div>
+                                <div class="column">
+                                    <a href="{{ url_for('main.blog_article', article_slug='donner-envie-lire') }}" class="box is-shadowless is-clickable has-background-white" style="border: 1px solid #eef0f5; height: 100%; transition: all 0.3s ease;">
+                                        <p class="is-size-7 has-text-grey mb-2">PÄDAGOGIK</p>
+                                        <p class="has-text-weight-bold has-text-dark">Wie weckt man Leselust bei Kindern? Tipps und Rituale</p>
+                                        <span class="icon has-text-link mt-2"><i class="fas fa-arrow-right"></i></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div> <!-- End content -->
+                </div> <!-- End column is-7 -->
+            </div> <!-- End columns -->
+        </div> <!-- End container -->
+    </section>
+
+{% endblock %}
