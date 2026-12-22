@@ -723,11 +723,21 @@ def test_pinterest_rss_feeds_privacy_xml_and_signed_media(app, client):
         assert item.findtext("guid") == f"livresenclasse-pin-{pin_id}"
         assert f"/{lang}/" in (item.findtext("link") or "")
 
-        enclosure = item.find("enclosure")
-        assert enclosure is not None
-        assert enclosure.attrib["type"] == "image/png"
-        media_url = enclosure.attrib["url"]
+        # Vérifie qu'il n'y a PAS de doublon <enclosure> + <media:content> (source de doublons Pinterest)
+        assert item.find("enclosure") is None
+        media_el = item.find("{http://search.yahoo.com/mrss/}content")
+        assert media_el is not None
+        assert media_el.attrib["type"] == "image/png"
+        media_url = media_el.attrib["url"]
         assert f"/pinterest/media/{pin_id}/" in media_url
+
+        # Vérifie que lastBuildDate et ETag restent strictement stables entre deux crawls
+        etag = resp.headers.get("ETag")
+        assert etag
+        resp_cached = client.get(
+            f"/pinterest/feed/{lang}.xml", headers={"If-None-Match": etag}
+        )
+        assert resp_cached.status_code == 304
 
         # Le média public signé retourne bien le PNG
         path_only = media_url[media_url.index("/pinterest/media/") :]

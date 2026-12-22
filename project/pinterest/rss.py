@@ -147,20 +147,27 @@ def build_rss_xml(
         {"href": feed_url, "rel": "self", "type": "application/rss+xml"},
     )
 
-    build_dt = now_utc or datetime.now(UTC)
-    if build_dt.tzinfo is None:
-        build_dt = build_dt.replace(tzinfo=UTC)
-    ET.SubElement(channel, "lastBuildDate").text = format_datetime(build_dt)
-
+    # Collecter les épingles ayant effectivement leur fichier image présent
+    valid_pins: list[tuple[PinterestPin, str]] = []
     for pin in pins:
         clean_img = os.path.basename(pin.image_filename or "")
         img_path = media_dir / clean_img
-        if not clean_img or not img_path.exists():
-            continue
+        if clean_img and img_path.exists():
+            valid_pins.append((pin, clean_img))
 
+    # lastBuildDate strictement statique (date du dernier item publié) afin que
+    # Pinterest ne croie pas que le flux a changé à chaque crawl !
+    if valid_pins:
+        latest_dt = valid_pins[0][0].batch.scheduled_for
+        if latest_dt.tzinfo is None:
+            latest_dt = latest_dt.replace(tzinfo=UTC)
+    else:
+        latest_dt = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
+    ET.SubElement(channel, "lastBuildDate").text = format_datetime(latest_dt)
+
+    for pin, clean_img in valid_pins:
         token = compute_media_token(pin.id, clean_img, secret_key=secret_key)
         image_url = f"{base_url}/pinterest/media/{pin.id}/{token}.png"
-        file_size = str(img_path.stat().st_size)
 
         item = ET.SubElement(channel, "item")
         ET.SubElement(item, "title").text = pin.title
@@ -175,15 +182,9 @@ def build_rss_xml(
         ET.SubElement(item, "pubDate").text = format_datetime(pub_dt)
         ET.SubElement(item, "description").text = pin.description
 
-        ET.SubElement(
-            item,
-            "enclosure",
-            {
-                "url": image_url,
-                "length": file_size,
-                "type": "image/png",
-            },
-        )
+        # Une SEULE balise média par item (<media:content>) : déclarer à la fois
+        # <enclosure> ET <media:content> peut amener Pinterest à créer 2 épingles
+        # pour le même article.
         ET.SubElement(
             item,
             f"{{{media_ns}}}content",
@@ -216,9 +217,11 @@ def pinterest_rss_feed(lang: str):
         base_url=_resolve_public_base_url(),
         secret_key=current_app.config.get("SECRET_KEY"),
     )
+    etag = hashlib.sha256(xml_bytes).hexdigest()[:24]
     resp = Response(xml_bytes, mimetype="application/rss+xml; charset=utf-8")
     resp.headers["Cache-Control"] = "public, max-age=300"
-    return resp
+    resp.set_etag(etag)
+    return resp.make_conditional(request)
 
 
 @pinterest_public.route(
