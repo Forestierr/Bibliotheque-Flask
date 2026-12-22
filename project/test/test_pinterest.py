@@ -778,3 +778,201 @@ def test_pinterest_rss_exempt_from_language_redirect(tmp_path):
     r = c.get("/pinterest/feed/fr.xml", follow_redirects=False)
     assert r.status_code == 200
     assert "application/rss+xml" in r.content_type
+
+
+# ---------------------------------------------------------------------------
+# 9. Résilience Gemini (fallback complet, thinkingConfig, backoff, anti-spam)
+# ---------------------------------------------------------------------------
+def test_gemini_fallback_reports_all_models_and_classifies_transient():
+    import requests as req
+
+    from project.pinterest.gemini_client import (
+        FALLBACK_TEXT_MODELS,
+        GeminiError,
+        _post_text_generate_content,
+    )
+
+    resp_404 = MagicMock(status_code=404, text='{"error":{"message":"not found"}}')
+    resp_503 = MagicMock(status_code=503, text='{"error":{"message":"high demand"}}')
+
+    def fake_post(url, **kwargs):
+        if "gemini-3.5-flash-lite" in url:
+            return resp_404
+        if "gemini-3.1-flash-lite" in url:
+            return resp_503
+        raise req.ReadTimeout("Read timed out. (read timeout=90)")
+
+    with (
+        patch("project.pinterest.gemini_client.requests.post", side_effect=fake_post),
+        patch("project.pinterest.gemini_client.time.sleep"),
+        pytest.raises(GeminiError) as exc_info,
+    ):
+        _post_text_generate_content(
+            payload={"contents": [], "generationConfig": {}},
+            primary_model="gemini-3.5-flash-lite",
+            api_key="fake-key",
+            timeout=90,
+            retry_backoff_seconds=0.1,
+        )
+
+    err = exc_info.value
+    assert err.is_transient is True
+    for model_name in FALLBACK_TEXT_MODELS:
+        assert model_name in str(err)
+    assert "HTTP 404" in str(err)
+    assert "HTTP 503" in str(err)
+    assert "Read timed out" in str(err)
+
+
+def test_gemini_thinking_config_per_generation_and_400_fallback():
+    from project.pinterest.gemini_client import (
+        _build_payload_for_model,
+        _post_text_generate_content,
+    )
+
+    p3, inj3 = _build_payload_for_model(
+        {"contents": [], "generationConfig": {"temperature": 0.7}},
+        "gemini-3.5-flash-lite",
+    )
+    assert inj3 is True
+    assert p3["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "LOW"}
+
+    p25, inj25 = _build_payload_for_model(
+        {"contents": [], "generationConfig": {"temperature": 0.7}},
+        "gemini-2.5-flash-lite",
+    )
+    assert inj25 is True
+    assert p25["generationConfig"]["thinkingConfig"] == {"thinkingBudget": 0}
+
+    platest, inj_latest = _build_payload_for_model(
+        {"contents": [], "generationConfig": {"temperature": 0.7}},
+        "gemini-flash-latest",
+    )
+    assert inj_latest is False
+    assert "thinkingConfig" not in platest["generationConfig"]
+
+    # Si un modèle rejette thinkingConfig en HTTP 400, nouvelle tentative immédiate sans thinkingConfig
+    resp_400 = MagicMock(
+        status_code=400, text='{"error":"Unknown field thinkingConfig"}'
+    )
+    resp_200 = MagicMock(status_code=200)
+    resp_200.json.return_value = {"candidates": []}
+
+    seen_payloads = []
+
+    def fake_post(url, **kwargs):
+        seen_payloads.append(kwargs["json"])
+        return resp_400 if len(seen_payloads) == 1 else resp_200
+
+    with patch("project.pinterest.gemini_client.requests.post", side_effect=fake_post):
+        out = _post_text_generate_content(
+            payload={"contents": [], "generationConfig": {}},
+            primary_model="gemini-3.5-flash-lite",
+            api_key="fake-key",
+        )
+
+    assert out == {"candidates": []}
+    assert len(seen_payloads) == 2
+    assert "thinkingConfig" in seen_payloads[0]["generationConfig"]
+    assert "thinkingConfig" not in seen_payloads[1]["generationConfig"]
+
+
+def test_gemini_second_pass_recovers_after_transient_503():
+    from project.pinterest.gemini_client import (
+        FALLBACK_TEXT_MODELS,
+        _post_text_generate_content,
+    )
+
+    resp_503 = MagicMock(status_code=503, text="overloaded")
+    resp_200 = MagicMock(status_code=200)
+    resp_200.json.return_value = {"candidates": [{"ok": True}]}
+
+    calls = 0
+
+    def fake_post(url, **kwargs):
+        nonlocal calls
+        calls += 1
+        # Passe 1 complète en 503, puis Passe 2 réussit sur le 1er appel retry
+        if calls <= len(FALLBACK_TEXT_MODELS):
+            return resp_503
+        return resp_200
+
+    with (
+        patch("project.pinterest.gemini_client.requests.post", side_effect=fake_post),
+        patch("project.pinterest.gemini_client.time.sleep") as m_sleep,
+    ):
+        res = _post_text_generate_content(
+            payload={"contents": [], "generationConfig": {}},
+            primary_model="gemini-3.5-flash-lite",
+            api_key="fake-key",
+            retry_backoff_seconds=2.0,
+        )
+
+    assert res == {"candidates": [{"ok": True}]}
+    assert calls == len(FALLBACK_TEXT_MODELS) + 1
+    assert any(c.args == (2.0,) for c in m_sleep.call_args_list)
+
+
+def test_gemini_list_available_models():
+    from project.pinterest.gemini_client import list_available_models
+
+    mock_resp = MagicMock(status_code=200)
+    mock_resp.json.return_value = {
+        "models": [
+            {
+                "name": "models/gemini-3.5-flash-lite",
+                "displayName": "Gemini 3.5 Flash-Lite",
+                "supportedGenerationMethods": ["generateContent"],
+            },
+            {
+                "name": "models/text-embedding-004",
+                "displayName": "Embedding",
+                "supportedGenerationMethods": ["embedContent"],
+            },
+        ]
+    }
+    with patch("project.pinterest.gemini_client.requests.get", return_value=mock_resp):
+        models = list_available_models(api_key="fake-key")
+
+    assert len(models) == 1
+    assert models[0]["id"] == "gemini-3.5-flash-lite"
+
+
+def test_scheduler_throttles_transient_gemini_error_alerts(app, monkeypatch, caplog):
+    import logging
+
+    from project.pinterest.gemini_client import GeminiError
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-gemini-key")
+    monday_evening = datetime(2026, 12, 14, 18, 0, tzinfo=UTC)
+
+    # 3 premiers échecs transitoires -> WARNING uniquement (pas de spam mail ERROR)
+    with (
+        caplog.at_level(logging.WARNING, logger="project.pinterest.workflow"),
+        patch(
+            "project.pinterest.workflow.create_batch_with_ai",
+            side_effect=GeminiError("HTTP 503 overload", is_transient=True),
+        ),
+    ):
+        for _ in range(3):
+            run_pinterest_automation_tick(app, now=monday_evening)
+        assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
+        assert len([r for r in caplog.records if r.levelno == logging.WARNING]) == 3
+
+        # 4e échec consécutif -> escalade en ERROR
+        run_pinterest_automation_tick(app, now=monday_evening)
+        errors = [r for r in caplog.records if r.levelno >= logging.ERROR]
+        assert len(errors) == 1
+        assert "4 tentatives consécutives" in errors[0].message
+
+    # Une erreur non transitoire (ex: clé invalide) alerte immédiatement en ERROR
+    caplog.clear()
+    with (
+        caplog.at_level(logging.WARNING, logger="project.pinterest.workflow"),
+        patch(
+            "project.pinterest.workflow.create_batch_with_ai",
+            side_effect=GeminiError("HTTP 403 API key invalid", is_transient=False),
+        ),
+    ):
+        run_pinterest_automation_tick(app, now=monday_evening)
+    assert len([r for r in caplog.records if r.levelno >= logging.ERROR]) == 1

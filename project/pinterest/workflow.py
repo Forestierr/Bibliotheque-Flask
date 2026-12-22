@@ -48,6 +48,66 @@ from .visual_generator import (
 
 logger = logging.getLogger(__name__)
 
+# Nombre d'échecs transitoires (503/timeout) consécutifs du scheduler avant d'émettre
+# un `logger.error` (qui déclenche MailCriticalHandler), puis rappel toutes les 6 tentatives (~1h).
+TRANSIENT_FAILURE_ALERT_THRESHOLD = 4
+TRANSIENT_FAILURE_REMINDER_STEP = 6
+
+
+def _failure_state_path(instance_path: str | Path) -> Path:
+    return Path(instance_path) / ".pinterest_gen_failures.json"
+
+
+def _record_transient_gen_failure(instance_path: str | Path) -> int:
+    """Incrémente et persiste le compteur d'échecs transitoires (partagé entre workers Gunicorn)."""
+    state_file = _failure_state_path(instance_path)
+    count = 0
+    try:
+        if state_file.exists():
+            data = json.loads(state_file.read_text(encoding="utf-8"))
+            count = int(data.get("consecutive_transient_failures", 0))
+    except Exception:  # noqa: BLE001
+        count = 0
+
+    count += 1
+    try:
+        state_file.parent.mkdir(parents=True, exist_ok=True)
+        state_file.write_text(
+            json.dumps(
+                {
+                    "consecutive_transient_failures": count,
+                    "updated_at": datetime.now(UTC).isoformat(),
+                }
+            ),
+            encoding="utf-8",
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.debug(
+            "Pinterest Scheduler: impossible d'écrire %s : %s", state_file, exc
+        )
+    return count
+
+
+def _reset_transient_gen_failures(instance_path: str | Path) -> None:
+    """Réinitialise le compteur d'échecs transitoires dès qu'un lot est généré."""
+    state_file = _failure_state_path(instance_path)
+    try:
+        if state_file.exists():
+            state_file.unlink()
+    except Exception:  # noqa: BLE001, S110
+        pass
+
+
+def _should_alert_transient_failure(consecutive_count: int) -> bool:
+    if consecutive_count < TRANSIENT_FAILURE_ALERT_THRESHOLD:
+        return False
+    return (
+        consecutive_count == TRANSIENT_FAILURE_ALERT_THRESHOLD
+        or (consecutive_count - TRANSIENT_FAILURE_ALERT_THRESHOLD)
+        % TRANSIENT_FAILURE_REMINDER_STEP
+        == 0
+    )
+
 
 def get_or_create_config() -> PinterestConfig:
     """Retourne la configuration singleton (id=1), en la créant si nécessaire."""
@@ -514,12 +574,35 @@ def run_pinterest_automation_tick(app, now: datetime | None = None) -> dict[str,
                             scheduled_for=slot,
                             notify_discord=True,
                         )
+                        _reset_transient_gen_failures(app.instance_path)
                         summary["generated_batch_id"] = batch.id
                         logger.info(
                             "Pinterest Scheduler: lot #%s généré en brouillon pour le %s.",
                             batch.id,
                             slot.isoformat(),
                         )
+                    except GeminiError as exc:
+                        if exc.is_transient:
+                            failures = _record_transient_gen_failure(app.instance_path)
+                            if _should_alert_transient_failure(failures):
+                                logger.error(
+                                    "Pinterest Scheduler: échec génération automatique persistant "
+                                    "(%d tentatives consécutives) : %s",
+                                    failures,
+                                    exc,
+                                )
+                            else:
+                                logger.warning(
+                                    "Pinterest Scheduler: surcharge/timeout Gemini temporaire "
+                                    "(tentative #%d, nouvelle tentative au prochain cycle) : %s",
+                                    failures,
+                                    exc,
+                                )
+                        else:
+                            logger.error(
+                                "Pinterest Scheduler: échec génération automatique : %s",
+                                exc,
+                            )
                     except Exception as exc:  # noqa: BLE001
                         logger.error(
                             "Pinterest Scheduler: échec génération automatique : %s",

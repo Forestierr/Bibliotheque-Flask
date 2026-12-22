@@ -24,15 +24,24 @@ DEFAULT_TEXT_MODEL = "gemini-3.5-flash-lite"
 FALLBACK_TEXT_MODELS = (
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-2.5-flash-lite",
     "gemini-flash-latest",
 )
 DEFAULT_IMAGE_MODEL = "gemini-3.1-flash-image"
+
+TRANSIENT_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
+FALLBACK_HTTP_STATUSES = frozenset({404, 429, 500, 502, 503, 504})
 
 SUPPORTED_LANGS = ("fr", "en", "de")
 
 
 class GeminiError(RuntimeError):
     """Erreur levée lors d'un appel à l'API Gemini."""
+
+    def __init__(self, message: str, *, is_transient: bool = False):
+        super().__init__(message)
+        self.is_transient = is_transient
 
 
 def _get_api_key(api_key: str | None = None) -> str:
@@ -137,7 +146,7 @@ def generate_multilingual_pin_copy(
     *,
     api_key: str | None = None,
     model: str | None = None,
-    timeout: int = 45,
+    timeout: int = 90,
 ) -> dict[str, Any]:
     """
     Génère en un seul appel Gemini les contenus Pinterest adaptés culturellement
@@ -239,26 +248,80 @@ Format JSON exact attendu :
     return result
 
 
+def _build_payload_for_model(
+    base_payload: dict[str, Any],
+    model_name: str,
+    *,
+    include_thinking_config: bool = True,
+) -> tuple[dict[str, Any], bool]:
+    """
+    Adapte `generationConfig.thinkingConfig` selon la génération du modèle afin
+    de limiter la latence (et éviter les timeouts sur une tâche JSON marketing)
+    sans provoquer d'erreur 400 de paramètre incompatible.
+
+    Retourne `(payload_adapté, thinking_config_injecté)`.
+    """
+    payload = dict(base_payload)
+    gen_cfg = dict(base_payload.get("generationConfig") or {})
+    payload["generationConfig"] = gen_cfg
+
+    if not include_thinking_config or "thinkingConfig" in gen_cfg:
+        return payload, False
+
+    lower = model_name.lower()
+    if lower.startswith(("gemini-3.", "gemini-4")):
+        gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW"}
+        return payload, True
+    if lower.startswith("gemini-2.5-"):
+        gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+        return payload, True
+
+    # Alias dynamiques (ex: gemini-flash-latest, gemini-flash-lite-latest) :
+    # ne pas injecter de paramètre spécifique à une génération pour éviter un HTTP 400.
+    return payload, False
+
+
+def _compact_error_detail(text: str, limit: int = 180) -> str:
+    """Nettoie un extrait de réponse HTTP Gemini pour un résumé lisible sur une ligne."""
+    cleaned = re.sub(r"\s+", " ", (text or "").strip())
+    return cleaned[:limit]
+
+
 def _post_text_generate_content(
     *,
     payload: dict[str, Any],
     primary_model: str,
     api_key: str,
-    timeout: int = 45,
+    timeout: int = 90,
+    retry_backoff_seconds: float = 4.0,
 ) -> dict[str, Any]:
     """
     Appelle `:generateContent` avec tolérance aux pannes transitoires :
-    si le modèle principal renvoie 503 (forte charge), 500 ou 404 (modèle déprécié),
-    bascule automatiquement sur les modèles Flash de secours.
+    - Adapte `thinkingConfig` par génération de modèle pour réduire la latence.
+    - En cas de 404/429/500/502/503/504 ou timeout, bascule sur les modèles de secours.
+    - Effectue une 2e passe avec backoff sur les modèles ayant répondu par erreur
+      serveur transitoire (500/502/503/504) pour absorber les pics de charge brefs.
+    - Conserve le détail complet de chaque modèle tenté dans l'erreur finale.
     """
     candidates = [primary_model]
     for fb in FALLBACK_TEXT_MODELS:
         if fb not in candidates:
             candidates.append(fb)
 
-    last_error = "Erreur inconnue Gemini"
-    for idx, candidate_model in enumerate(candidates):
+    attempt_errors: list[str] = []
+    retryable_models: list[str] = []
+    had_transient_failure = False
+
+    def _call_model(
+        candidate_model: str, *, include_thinking: bool = True
+    ) -> tuple[dict[str, Any] | None, str | None, int | None, bool]:
+        """
+        Retourne `(json_data, error_summary, status_code, is_transient)`.
+        """
         url = f"{GEMINI_API_BASE}/models/{candidate_model}:generateContent"
+        req_payload, injected_thinking = _build_payload_for_model(
+            payload, candidate_model, include_thinking_config=include_thinking
+        )
         try:
             resp = requests.post(
                 url,
@@ -266,17 +329,11 @@ def _post_text_generate_content(
                     "Content-Type": "application/json",
                     "x-goog-api-key": api_key,
                 },
-                json=payload,
+                json=req_payload,
                 timeout=timeout,
             )
         except requests.RequestException as exc:
-            last_error = (
-                f"Erreur réseau lors de l'appel Gemini ({candidate_model}) : {exc}"
-            )
-            if idx < len(candidates) - 1:
-                time.sleep(1)
-                continue
-            raise GeminiError(last_error) from exc
+            return None, f"{candidate_model} (réseau/timeout : {exc})", None, True
 
         if resp.status_code < 400:
             if candidate_model != primary_model:
@@ -285,23 +342,114 @@ def _post_text_generate_content(
                     primary_model,
                     candidate_model,
                 )
-            return resp.json()
+            return resp.json(), None, resp.status_code, False
 
-        detail = resp.text[:400]
-        last_error = (
-            f"API Gemini erreur HTTP {resp.status_code} ({candidate_model}) : {detail}"
-        )
-        if resp.status_code in (404, 500, 502, 503, 504) and idx < len(candidates) - 1:
+        # Sécurité : si `thinkingConfig` est rejeté en 400 par un modèle, réessayer sans.
+        if resp.status_code == 400 and injected_thinking:
             logger.warning(
-                "Gemini %s indisponible (HTTP %s), essai sur modèle de secours suivant...",
+                "Gemini %s a rejeté thinkingConfig (HTTP 400), nouvelle tentative sans thinkingConfig.",
                 candidate_model,
-                resp.status_code,
             )
-            time.sleep(1)
-            continue
-        raise GeminiError(last_error)
+            return _call_model(candidate_model, include_thinking=False)
 
-    raise GeminiError(last_error)
+        detail = _compact_error_detail(resp.text)
+        err_msg = f"{candidate_model} (HTTP {resp.status_code} : {detail})"
+        is_transient = resp.status_code in TRANSIENT_HTTP_STATUSES
+        return None, err_msg, resp.status_code, is_transient
+
+    # Passe 1 : parcours des modèles candidats
+    for idx, candidate_model in enumerate(candidates):
+        data, err_msg, status_code, is_transient = _call_model(candidate_model)
+        if data is not None:
+            return data
+
+        assert err_msg is not None
+        attempt_errors.append(err_msg)
+        if is_transient:
+            had_transient_failure = True
+            if status_code in (500, 502, 503, 504):
+                retryable_models.append(candidate_model)
+
+        # Erreur fatale non contournable (ex: 401/403 clé invalide, 400 payload)
+        if status_code is not None and status_code not in FALLBACK_HTTP_STATUSES:
+            raise GeminiError(
+                f"API Gemini erreur fatale : {err_msg}",
+                is_transient=False,
+            )
+
+        logger.warning(
+            "Gemini %s indisponible (%s), essai suivant...",
+            candidate_model,
+            f"HTTP {status_code}" if status_code is not None else "réseau/timeout",
+        )
+        if idx < len(candidates) - 1 and status_code != 404:
+            time.sleep(1.5)
+
+    # Passe 2 : un nouvel essai après backoff sur les 2 premiers modèles en surcharge 5xx
+    if retryable_models and retry_backoff_seconds > 0:
+        time.sleep(retry_backoff_seconds)
+        for candidate_model in retryable_models[:2]:
+            data, err_msg, status_code, is_transient = _call_model(candidate_model)
+            if data is not None:
+                return data
+            assert err_msg is not None
+            attempt_errors.append(f"retry {err_msg}")
+            if is_transient:
+                had_transient_failure = True
+
+    summary = " | ".join(attempt_errors)
+    raise GeminiError(
+        f"Échec Gemini après {len(candidates)} modèle(s) : {summary}",
+        is_transient=had_transient_failure,
+    )
+
+
+def list_available_models(
+    *, api_key: str | None = None, timeout: int = 20
+) -> list[dict[str, Any]]:
+    """
+    Interroge `GET /v1beta/models` pour lister les modèles Gemini réellement
+    accessibles avec la clé API configurée (utile en diagnostic CLI/shell).
+    """
+    key = _get_api_key(api_key)
+    url = f"{GEMINI_API_BASE}/models"
+    try:
+        resp = requests.get(
+            url,
+            headers={"x-goog-api-key": key},
+            params={"pageSize": 100},
+            timeout=timeout,
+        )
+    except requests.RequestException as exc:
+        raise GeminiError(
+            f"Erreur réseau lors du listing des modèles Gemini : {exc}",
+            is_transient=True,
+        ) from exc
+
+    if resp.status_code >= 400:
+        raise GeminiError(
+            f"API Gemini erreur HTTP {resp.status_code} lors du listing des modèles : "
+            f"{_compact_error_detail(resp.text, 250)}",
+            is_transient=resp.status_code in TRANSIENT_HTTP_STATUSES,
+        )
+
+    models = resp.json().get("models") or []
+    result: list[dict[str, Any]] = []
+    for item in models:
+        if not isinstance(item, dict):
+            continue
+        raw_name = str(item.get("name") or "")
+        short_name = raw_name.removeprefix("models/")
+        methods = item.get("supportedGenerationMethods") or []
+        if "generateContent" in methods or "predict" in methods:
+            result.append(
+                {
+                    "id": short_name,
+                    "display_name": item.get("displayName") or short_name,
+                    "methods": methods,
+                }
+            )
+    return result
 
 
 def regenerate_single_pin_copy(
@@ -313,7 +461,7 @@ def regenerate_single_pin_copy(
     *,
     api_key: str | None = None,
     model: str | None = None,
-    timeout: int = 40,
+    timeout: int = 60,
 ) -> dict[str, Any]:
     """Régénère uniquement la copie d'une langue donnée (fr, en ou de) avec angle frais."""
     key = _get_api_key(api_key)
@@ -403,11 +551,14 @@ def generate_background_image(
                 timeout=timeout,
             )
         except requests.RequestException as exc:
-            raise GeminiError(f"Erreur réseau Imagen : {exc}") from exc
+            raise GeminiError(
+                f"Erreur réseau Imagen : {exc}", is_transient=True
+            ) from exc
 
         if resp.status_code >= 400:
             raise GeminiError(
-                f"API Imagen erreur HTTP {resp.status_code} ({model_name}) : {resp.text[:350]}"
+                f"API Imagen erreur HTTP {resp.status_code} ({model_name}) : {resp.text[:350]}",
+                is_transient=resp.status_code in TRANSIENT_HTTP_STATUSES,
             )
         data = resp.json()
         predictions = data.get("predictions") or []
@@ -435,11 +586,14 @@ def generate_background_image(
             timeout=timeout,
         )
     except requests.RequestException as exc:
-        raise GeminiError(f"Erreur réseau Gemini Image : {exc}") from exc
+        raise GeminiError(
+            f"Erreur réseau Gemini Image : {exc}", is_transient=True
+        ) from exc
 
     if resp.status_code >= 400:
         raise GeminiError(
-            f"API Gemini Image erreur HTTP {resp.status_code} ({model_name}) : {resp.text[:350]}"
+            f"API Gemini Image erreur HTTP {resp.status_code} ({model_name}) : {resp.text[:350]}",
+            is_transient=resp.status_code in TRANSIENT_HTTP_STATUSES,
         )
 
     data = resp.json()
