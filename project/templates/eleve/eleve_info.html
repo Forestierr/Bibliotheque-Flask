@@ -43,6 +43,12 @@
     </div>
 
     <div class="buttons mb-5 mt-3">
+        {% if not student.is_archived %}
+        <a href="{{ url_for('livre.livre_scann', student_id=student.id) }}" hx-boost="false" class="button is-link is-light has-text-weight-bold" style="min-height: 44px; height: auto; white-space: normal; line-height: 1.25;">
+            <span class="icon"><i class="fas fa-barcode"></i></span>
+            <span>{{ _("Scanner des livres") }}</span>
+        </a>
+        {% endif %}
         <a href="{{ url_for('ressource.diplome_de_lecture_a_imprimer', student_id=student.id) }}" class="button is-warning is-light has-text-weight-bold" style="min-height: 44px;">
             <span class="icon"><i class="fas fa-award"></i></span>
             <span>{{ _("Imprimer un diplôme de lecture") }}</span>

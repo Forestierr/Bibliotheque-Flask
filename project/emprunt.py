@@ -208,6 +208,185 @@ def return_loan_quick(id):
     return redirect(from_url)
 
 
+@emprunt.route("/emprunt/batch", methods=["POST"])
+@login_required
+def batch_loan():
+    data = request.get_json(silent=True) or {}
+
+    mode = str(data.get("mode") or "loan").strip().lower()
+    if mode not in ("loan", "read"):
+        return jsonify({"error": _("Mode d'action invalide.")}), 400
+
+    raw_student_id = data.get("student_id")
+    try:
+        student_id = int(raw_student_id)
+    except (TypeError, ValueError):
+        return jsonify({"error": _("Veuillez sélectionner un élève.")}), 400
+
+    student = (
+        db.session.query(Student)
+        .filter(
+            Student.id == student_id,
+            Student.user_id == current_user.id,
+            Student.is_archived.is_(False),
+        )
+        .first()
+    )
+    if not student:
+        return jsonify({"error": _("Élève introuvable.")}), 404
+
+    raw_book_ids = data.get("book_ids")
+    if not isinstance(raw_book_ids, list) or not raw_book_ids:
+        return jsonify({"error": _("Veuillez sélectionner au moins un livre.")}), 400
+
+    book_ids = []
+    seen_ids = set()
+    for raw_bid in raw_book_ids:
+        try:
+            bid = int(raw_bid)
+        except (TypeError, ValueError):
+            return jsonify({"error": _("Identifiant de livre invalide.")}), 400
+        if bid not in seen_ids:
+            seen_ids.add(bid)
+            book_ids.append(bid)
+
+    books = (
+        db.session.query(Book)
+        .filter(Book.user_id == current_user.id, Book.id.in_(book_ids))
+        .all()
+    )
+    books_by_id = {b.id: b for b in books}
+    if len(books_by_id) != len(book_ids):
+        return jsonify({"error": _("Un ou plusieurs livres sont introuvables.")}), 404
+
+    # Vérifier qu'aucun livre n'est actuellement emprunté (valable pour prêt ET livre lu)
+    active_loans = (
+        db.session.query(Loan)
+        .filter(Loan.book_id.in_(book_ids), Loan.date_return.is_(None))
+        .all()
+    )
+    if active_loans:
+        conflict_ids = [al.book_id for al in active_loans]
+        conflict_titles = [
+            books_by_id[bid].title for bid in conflict_ids if bid in books_by_id
+        ]
+        return (
+            jsonify(
+                {
+                    "error": "book_already_loaned",
+                    "message": _(
+                        "Action impossible : un ou plusieurs livres sont déjà empruntés (%(titles)s).",
+                        titles=", ".join(conflict_titles),
+                    ),
+                    "conflict_book_ids": conflict_ids,
+                }
+            ),
+            409,
+        )
+
+    today = datetime.now(tz=UTC).date()
+    expected_return_date = None
+    if mode == "loan":
+        expected_str = data.get("expected_return_date")
+        if isinstance(expected_str, str) and expected_str.strip():
+            try:
+                expected_return_date = datetime.strptime(
+                    expected_str.strip(), "%Y-%m-%d"
+                ).date()
+            except ValueError:
+                expected_return_date = None
+        if not expected_return_date:
+            duration_days = (
+                getattr(current_user, "default_loan_duration_days", 14) or 14
+            )
+            expected_return_date = today + timedelta(days=duration_days)
+
+    created_loans = []
+    max_retries = 3
+    for attempt in range(max_retries):
+        try:
+            created_loans = [
+                Loan(
+                    student_id=student.id,
+                    book_id=bid,
+                    date_loan=today,
+                    date_return=today if mode == "read" else None,
+                    expected_return_date=None
+                    if mode == "read"
+                    else expected_return_date,
+                )
+                for bid in book_ids
+            ]
+            db.session.add_all(created_loans)
+            db.session.commit()
+            break
+        except Exception as e:  # noqa: BLE001
+            db.session.rollback()
+            if attempt < max_retries - 1 and "locked" in str(e).lower():
+                time.sleep(0.1 * (attempt + 1))
+                continue
+            logger.error(
+                "Erreur lors de l'enregistrement groupé (%s) pour l'élève %s : %s",
+                mode,
+                student.id,
+                e,
+            )
+            return (
+                jsonify(
+                    {
+                        "error": _(
+                            "Une erreur est survenue lors de l'enregistrement des prêts."
+                        )
+                    }
+                ),
+                500,
+            )
+
+    student_name = f"{student.firstname} {student.name}".strip()
+    count = len(created_loans)
+    if mode == "read":
+        if count == 1:
+            msg = _(
+                "Le livre '%(title)s' a été marqué comme lu par %(name)s.",
+                title=books_by_id[book_ids[0]].title,
+                name=student_name,
+            )
+        else:
+            msg = _(
+                "%(count)s livres ont été marqués comme lus par %(name)s.",
+                count=count,
+                name=student_name,
+            )
+    else:
+        if count == 1:
+            msg = _(
+                "Le livre '%(title)s' a bien été prêté à %(name)s.",
+                title=books_by_id[book_ids[0]].title,
+                name=student_name,
+            )
+        else:
+            msg = _(
+                "%(count)s livres ont bien été prêtés à %(name)s.",
+                count=count,
+                name=student_name,
+            )
+
+    return (
+        jsonify(
+            {
+                "success": True,
+                "mode": mode,
+                "count": count,
+                "loan_ids": [loan.id for loan in created_loans],
+                "student_id": student.id,
+                "student_name": student_name,
+                "message": msg,
+            }
+        ),
+        200,
+    )
+
+
 @emprunt.route("/emprunt/<id>/delete", methods=["POST"])
 @login_required
 def delete_loan(id):

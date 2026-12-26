@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:10+0100\n"
+"POT-Creation-Date: 2026-12-26 20:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -69,8 +69,8 @@ msgstr ""
 msgid "Action invalide."
 msgstr ""
 
-#: project/archive.py:245 project/emprunt.py:121 project/emprunt.py:147
-#: project/emprunt.py:151 project/emprunt.py:152 project/emprunt.py:224
+#: project/archive.py:245 project/emprunt.py:121 project/emprunt.py:151
+#: project/emprunt.py:152 project/emprunt.py:403
 msgid "Emprunt introuvable."
 msgstr ""
 
@@ -236,7 +236,7 @@ msgstr ""
 msgid "L'élève existe déjà."
 msgstr ""
 
-#: project/eleve.py:94 project/eleve.py:107
+#: project/eleve.py:94 project/eleve.py:107 project/emprunt.py:236
 msgid "Élève introuvable."
 msgstr ""
 
@@ -262,8 +262,8 @@ msgstr ""
 msgid "Le livre '%(title)s' a bien été marqué comme retourné."
 msgstr ""
 
-#: project/emprunt.py:117 project/emprunt.py:170 project/emprunt.py:175
-#: project/emprunt.py:177 project/templates/livre/livre_scann.html:1154
+#: project/emprunt.py:117 project/emprunt.py:175 project/emprunt.py:177
+#: project/templates/livre/livre_scann.html:2254
 msgid "Une erreur est survenue lors du retour du livre."
 msgstr ""
 
@@ -271,11 +271,62 @@ msgstr ""
 msgid "Livre retourné avec succès."
 msgstr ""
 
+#: project/emprunt.py:218
+msgid "Mode d'action invalide."
+msgstr ""
+
+#: project/emprunt.py:224
+msgid "Veuillez sélectionner un élève."
+msgstr ""
+
+#: project/emprunt.py:240
+msgid "Veuillez sélectionner au moins un livre."
+msgstr ""
+
+#: project/emprunt.py:248
+msgid "Identifiant de livre invalide."
+msgstr ""
+
+#: project/emprunt.py:260
+msgid "Un ou plusieurs livres sont introuvables."
+msgstr ""
+
+#: project/emprunt.py:278
+#, python-format
+msgid ""
+"Action impossible : un ou plusieurs livres sont déjà empruntés "
+"(%(titles)s)."
+msgstr ""
+
+#: project/emprunt.py:338
+msgid "Une erreur est survenue lors de l'enregistrement des prêts."
+msgstr ""
+
+#: project/emprunt.py:350 project/livre.py:1206
+#, python-format
+msgid "Le livre '%(title)s' a été marqué comme lu par %(name)s."
+msgstr ""
+
+#: project/emprunt.py:356
+#, python-format
+msgid "%(count)s livres ont été marqués comme lus par %(name)s."
+msgstr ""
+
+#: project/emprunt.py:363 project/livre.py:1215
+#, python-format
+msgid "Le livre '%(title)s' a bien été prêté à %(name)s."
+msgstr ""
+
+#: project/emprunt.py:369
+#, python-format
+msgid "%(count)s livres ont bien été prêtés à %(name)s."
+msgstr ""
+
 #: project/livre.py:723
 msgid "Le livre que vous souhaitiez voir n'existe pas."
 msgstr ""
 
-#: project/livre.py:762 project/livre.py:1056
+#: project/livre.py:762 project/livre.py:1075
 #, python-format
 msgid ""
 "Vous avez atteint la limite de %(max)s livres du plan gratuit. Vos livres"
@@ -295,60 +346,59 @@ msgstr ""
 msgid " a été ajouté à votre bibliothèque."
 msgstr ""
 
-#: project/livre.py:921
+#: project/livre.py:940
 msgid "Le livre que vous souhaitiez éditer n'existe pas."
 msgstr ""
 
-#: project/livre.py:963
+#: project/livre.py:982
 msgid "Veuillez ajouter un titre au livre."
 msgstr ""
 
-#: project/livre.py:1065
+#: project/livre.py:1084
 msgid "Le livre que vous souhaitiez dupliquer n'existe pas."
 msgstr ""
 
-#: project/livre.py:1101
+#: project/livre.py:1120
 msgid "Une erreur est survenue lors de la duplication du livre."
 msgstr ""
 
-#: project/livre.py:1105
+#: project/livre.py:1124
 msgid "L'exemplaire a été dupliqué avec succès !"
 msgstr ""
 
-#: project/livre.py:1114
+#: project/livre.py:1133
 msgid "Le livre que vous souhaitez modifier n'existe pas."
 msgstr ""
 
-#: project/livre.py:1120
+#: project/livre.py:1139
 msgid "Le livre reste dans la bibliothèque."
 msgstr ""
 
-#: project/livre.py:1126
+#: project/livre.py:1145
 msgid "L'élève n'existe pas."
 msgstr ""
 
-#: project/livre.py:1168
+#: project/livre.py:1150
+msgid "Ce livre est déjà actuellement emprunté."
+msgstr ""
+
+#: project/livre.py:1199
 msgid "Une erreur est survenue lors du prêt du livre."
 msgstr ""
 
-#: project/livre.py:1174
-#, python-format
-msgid "Le livre '%(title)s' a bien été prêté à %(name)s."
-msgstr ""
-
-#: project/livre.py:1189
+#: project/livre.py:1230
 msgid "Livre introuvable."
 msgstr ""
 
-#: project/livre.py:1209
+#: project/livre.py:1250
 msgid "Une erreur est survenue lors de la suppression du livre."
 msgstr ""
 
-#: project/livre.py:1213
+#: project/livre.py:1254
 msgid "Le livre a été supprimé."
 msgstr ""
 
-#: project/livre.py:1231
+#: project/livre.py:1351
 #, python-format
 msgid ""
 "Vous avez atteint votre quota de %(max)s scans gratuits pour cette "
@@ -356,7 +406,7 @@ msgid ""
 "Premium pour scanner en illimité."
 msgstr ""
 
-#: project/livre.py:1330
+#: project/livre.py:1440
 msgid "Tous les livres ont été supprimés."
 msgstr ""
 
@@ -466,7 +516,7 @@ msgid ""
 "livres, gérer vos élèves et effectuer vos premiers prêts."
 msgstr ""
 
-#: project/templates/aide.html:23 project/templates/aide.html:373
+#: project/templates/aide.html:23 project/templates/aide.html:405
 msgid "Le scanner ne détecte pas le code-barres, pourquoi ?"
 msgstr ""
 
@@ -477,11 +527,11 @@ msgid ""
 "les reflets."
 msgstr ""
 
-#: project/templates/aide.html:31 project/templates/aide.html:390
+#: project/templates/aide.html:31 project/templates/aide.html:422
 msgid "Le livre scanné n'est pas trouvé dans la base de données ?"
 msgstr ""
 
-#: project/templates/aide.html:34 project/templates/aide.html:394
+#: project/templates/aide.html:34 project/templates/aide.html:426
 msgid ""
 "Certains livres anciens, autoédités ou très locaux ne sont pas dans la "
 "base Google Books. Dans ce cas, l'application vous redirige vers le "
@@ -489,11 +539,11 @@ msgid ""
 "compléter le titre et l'auteur."
 msgstr ""
 
-#: project/templates/aide.html:39 project/templates/aide.html:400
+#: project/templates/aide.html:39 project/templates/aide.html:432
 msgid "Puis-je utiliser l'application sur ordinateur ?"
 msgstr ""
 
-#: project/templates/aide.html:42 project/templates/aide.html:404
+#: project/templates/aide.html:42 project/templates/aide.html:436
 msgid ""
 "Oui ! Toutes les fonctionnalités (sauf le scanner) fonctionnent "
 "parfaitement sur ordinateur. Pour scanner des livres, utilisez votre "
@@ -501,7 +551,7 @@ msgid ""
 " l'installer sur l'écran d'accueil de votre téléphone."
 msgstr ""
 
-#: project/templates/aide.html:47 project/templates/aide.html:410
+#: project/templates/aide.html:47 project/templates/aide.html:442
 msgid "Comment installer l'application sur mon téléphone ?"
 msgstr ""
 
@@ -512,21 +562,21 @@ msgid ""
 "d'applications, depuis Safari sur iOS ou Chrome sur Android."
 msgstr ""
 
-#: project/templates/aide.html:55 project/templates/aide.html:437
+#: project/templates/aide.html:55 project/templates/aide.html:469
 msgid "Comment exporter mes données ?"
 msgstr ""
 
-#: project/templates/aide.html:58 project/templates/aide.html:441
+#: project/templates/aide.html:58 project/templates/aide.html:473
 msgid ""
 "Vous pouvez exporter vos livres et emprunts au format Excel depuis les "
 "Réglages de votre compte."
 msgstr ""
 
-#: project/templates/aide.html:63 project/templates/aide.html:447
+#: project/templates/aide.html:63 project/templates/aide.html:479
 msgid "Comment supprimer un livre ou un élève ?"
 msgstr ""
 
-#: project/templates/aide.html:66 project/templates/aide.html:451
+#: project/templates/aide.html:66 project/templates/aide.html:483
 msgid ""
 "Ouvrez la fiche du livre ou de l'élève, puis utilisez le bouton Supprimer"
 " en bas de la page. Attention : supprimer un élève supprime aussi "
@@ -680,7 +730,7 @@ msgstr ""
 msgid "Comment scanner un livre"
 msgstr ""
 
-#: project/templates/aide.html:275 project/templates/livre/livre_scann.html:493
+#: project/templates/aide.html:275 project/templates/livre/livre_scann.html:781
 msgid "Retournez le livre"
 msgstr ""
 
@@ -722,162 +772,218 @@ msgstr ""
 msgid "Activez la torche si la pièce est sombre"
 msgstr ""
 
-#: project/templates/aide.html:302 project/templates/aide.html:383
+#: project/templates/aide.html:302 project/templates/aide.html:415
 msgid "Évitez les reflets : posez le livre à plat et filmez de dessus"
 msgstr ""
 
 #: project/templates/aide.html:306
+msgid "Scanner plusieurs livres pour un même élève (prêt groupé & livre lu)"
+msgstr ""
+
+#: project/templates/aide.html:307
+msgid ""
+"Idéal lorsqu'un élève emprunte plusieurs livres pour le week-end ou pour "
+"enregistrer rapidement des lectures faites en classe."
+msgstr ""
+
+#: project/templates/aide.html:312
+msgid "Choisissez l'élève"
+msgstr ""
+
+#: project/templates/aide.html:313
+msgid ""
+"Sous la caméra, sélectionnez un élève dans la liste déroulante, scannez "
+"directement sa carte de lecteur (code-barres ELEVE-...), ou cliquez sur "
+"Scanner des livres depuis sa fiche élève."
+msgstr ""
+
+#: project/templates/aide.html:320
+msgid "Choisissez le mode : Prêter ou Livre lu"
+msgstr ""
+
+#: project/templates/aide.html:321
+msgid ""
+"Sélectionnez Prêter (avec la durée de prêt souhaitée) pour créer des "
+"emprunts en cours, ou Livre lu pour ajouter directement les livres à "
+"l'historique de l'élève en un seul geste (empruntés et rendus "
+"aujourd'hui)."
+msgstr ""
+
+#: project/templates/aide.html:328
+msgid "Scannez les livres à la suite puis validez"
+msgstr ""
+
+#: project/templates/aide.html:329
+msgid ""
+"Chaque livre disponible scanné s'ajoute automatiquement à la liste sous "
+"la caméra sans quitter le scanner. Cliquez ensuite une seule fois sur "
+"Valider pour enregistrer tout le lot."
+msgstr ""
+
+#: project/templates/aide.html:335
+msgid "Bon à savoir :"
+msgstr ""
+
+#: project/templates/aide.html:335
+msgid ""
+"En mode scan libre (sans élève présélectionné), scanner un livre "
+"disponible ouvre une fenêtre rapide permettant de le prêter, de le "
+"marquer comme Livre lu, ou de basculer aussitôt en prêt groupé pour "
+"ajouter d'autres livres au même élève."
+msgstr ""
+
+#: project/templates/aide.html:338
 msgid "Dépannage — La caméra ne s'ouvre pas"
 msgstr ""
 
-#: project/templates/aide.html:309
+#: project/templates/aide.html:341
 msgid "Erreur : \"Impossible d'accéder à la caméra\""
 msgstr ""
 
-#: project/templates/aide.html:311
+#: project/templates/aide.html:343
 msgid ""
 "Autorisez la caméra dans les paramètres de votre navigateur (icône "
 "cadenas dans la barre d'adresse)"
 msgstr ""
 
-#: project/templates/aide.html:312
+#: project/templates/aide.html:344
 msgid "Vérifiez qu'aucune autre application n'utilise la caméra en même temps"
 msgstr ""
 
-#: project/templates/aide.html:313
+#: project/templates/aide.html:345
 msgid "Rechargez la page et autorisez lorsque le navigateur le demande"
 msgstr ""
 
-#: project/templates/aide.html:314
+#: project/templates/aide.html:346
 msgid ""
 "Sur iOS : utilisez Safari — Chrome sur iOS ne supporte pas toujours "
 "l'accès caméra"
 msgstr ""
 
-#: project/templates/aide.html:321
+#: project/templates/aide.html:353
 msgid "Ouvrir le scanner"
 msgstr ""
 
-#: project/templates/aide.html:333
+#: project/templates/aide.html:365
 msgid "Gérer les emprunts"
 msgstr ""
 
-#: project/templates/aide.html:338
+#: project/templates/aide.html:370
 msgid "Prêter un livre"
 msgstr ""
 
-#: project/templates/aide.html:339
+#: project/templates/aide.html:371
 msgid ""
 "Ouvrez la fiche du livre (onglet Livres), cliquez Prêter ce livre, "
 "sélectionnez l'élève et validez. L'emprunt apparaît immédiatement dans "
 "l'onglet Emprunts."
 msgstr ""
 
-#: project/templates/aide.html:346
+#: project/templates/aide.html:378
 msgid "Marquer un retour"
 msgstr ""
 
-#: project/templates/aide.html:347
+#: project/templates/aide.html:379
 msgid ""
 "Dans l'onglet Emprunts, trouvez le prêt en cours et cliquez sur Retourné."
 " La date de retour est enregistrée automatiquement."
 msgstr ""
 
-#: project/templates/aide.html:354
+#: project/templates/aide.html:386
 msgid "Suivre les statistiques"
 msgstr ""
 
-#: project/templates/aide.html:355
+#: project/templates/aide.html:387
 msgid ""
 "Le Dashboard affiche les livres les plus empruntés, les élèves les plus "
 "lecteurs, et un graphique de l'activité sur l'année."
 msgstr ""
 
-#: project/templates/aide.html:367
+#: project/templates/aide.html:399
 msgid "Questions fréquentes"
 msgstr ""
 
-#: project/templates/aide.html:377
+#: project/templates/aide.html:409
 msgid "Plusieurs raisons possibles :"
 msgstr ""
 
-#: project/templates/aide.html:379
+#: project/templates/aide.html:411
 msgid "Le code ne commence pas par 978 ou 979 — ce n'est pas un ISBN"
 msgstr ""
 
-#: project/templates/aide.html:380
+#: project/templates/aide.html:412
 msgid "La distance est trop courte ou trop longue — essayez entre 15 et 25 cm"
 msgstr ""
 
-#: project/templates/aide.html:381
+#: project/templates/aide.html:413
 msgid "Trop peu de lumière — activez la torche"
 msgstr ""
 
-#: project/templates/aide.html:382
+#: project/templates/aide.html:414
 msgid "Essayez le zoom 1x au lieu du .5x"
 msgstr ""
 
-#: project/templates/aide.html:414
+#: project/templates/aide.html:446
 msgid ""
 "L'application est une PWA (Progressive Web App) : vous pouvez l'installer"
 " directement sur votre écran d'accueil, sans passer par un store."
 msgstr ""
 
-#: project/templates/aide.html:415
+#: project/templates/aide.html:447
 msgid "Sur iPhone / iPad (Safari) :"
 msgstr ""
 
-#: project/templates/aide.html:417
+#: project/templates/aide.html:449
 msgid "Ouvrez le site dans Safari"
 msgstr ""
 
-#: project/templates/aide.html:418
+#: project/templates/aide.html:450
 msgid "Appuyez sur l'icône de partage en bas de l'écran"
 msgstr ""
 
-#: project/templates/aide.html:419
+#: project/templates/aide.html:451
 msgid "Faites défiler et appuyez sur Sur l'écran d'accueil"
 msgstr ""
 
-#: project/templates/aide.html:420
+#: project/templates/aide.html:452
 msgid "Confirmez avec Ajouter"
 msgstr ""
 
-#: project/templates/aide.html:422
+#: project/templates/aide.html:454
 msgid "Sur Android (Chrome) :"
 msgstr ""
 
-#: project/templates/aide.html:424
+#: project/templates/aide.html:456
 msgid "Ouvrez le site dans Chrome"
 msgstr ""
 
-#: project/templates/aide.html:425
+#: project/templates/aide.html:457
 msgid "Appuyez sur le menu (trois points) en haut à droite"
 msgstr ""
 
-#: project/templates/aide.html:426
+#: project/templates/aide.html:458
 msgid "Appuyez sur Installer l'application ou Ajouter à l'écran d'accueil"
 msgstr ""
 
-#: project/templates/aide.html:427
+#: project/templates/aide.html:459
 msgid "Confirmez avec Installer"
 msgstr ""
 
-#: project/templates/aide.html:430
+#: project/templates/aide.html:462
 msgid ""
 "Une fois installée, l'application s'ouvre comme une vraie app, sans barre"
 " de navigateur."
 msgstr ""
 
-#: project/templates/aide.html:462
+#: project/templates/aide.html:494
 msgid "Vous n'avez pas trouvé votre réponse ?"
 msgstr ""
 
-#: project/templates/aide.html:464
+#: project/templates/aide.html:496
 msgid "Notre équipe répond au plus vite !"
 msgstr ""
 
-#: project/templates/aide.html:467
+#: project/templates/aide.html:499
 msgid "Contacter le support"
 msgstr ""
 
@@ -1469,7 +1575,7 @@ msgstr ""
 msgid "Prêtez et récupérez des livres d'un simple clic pour un suivi rigoureux."
 msgstr ""
 
-#: project/templates/index.html:464 project/templates/livre/livre_info.html:254
+#: project/templates/index.html:464 project/templates/livre/livre_info.html:267
 msgid "Historique des emprunts"
 msgstr ""
 
@@ -2292,7 +2398,7 @@ msgid "Année scolaire %(year)s"
 msgstr ""
 
 #: project/templates/archive/detail.html:92
-#: project/templates/livre/livre_info.html:267
+#: project/templates/livre/livre_info.html:280
 #, python-format
 msgid "Du %(start)s au %(end)s"
 msgstr ""
@@ -2440,6 +2546,7 @@ msgid ""
 msgstr ""
 
 #: project/templates/archive/detail.html:286
+#: project/templates/livre/livre_scann.html:647
 #: project/templates/ressources/livret_pdf.html:504
 #: project/templates/user/reglage.html:1629
 msgid "Fermer"
@@ -2466,14 +2573,14 @@ msgstr ""
 
 #: project/templates/archive/detail.html:315
 #: project/templates/eleve/eleve_add.html:78
-#: project/templates/eleve/eleve_info.html:115
-#: project/templates/eleve/eleve_info.html:195
-#: project/templates/eleve/eleve_info.html:246
+#: project/templates/eleve/eleve_info.html:121
+#: project/templates/eleve/eleve_info.html:201
+#: project/templates/eleve/eleve_info.html:252
 #: project/templates/livre/livre_ajout.html:155
 #: project/templates/livre/livre_edit.html:158
 #: project/templates/livre/livre_edit.html:185
 #: project/templates/livre/livre_info.html:145
-#: project/templates/livre/livre_info.html:297
+#: project/templates/livre/livre_info.html:310
 #: project/templates/user/reglage.html:1404
 #: project/templates/user/reglage.html:1431
 #: project/templates/user/reglage.html:1452
@@ -2630,7 +2737,7 @@ msgstr ""
 #: project/templates/archive/wizard.html:253
 #: project/templates/livre/livre_list.html:37
 #: project/templates/livre/livre_list.html:63
-#: project/templates/livre/livre_scann.html:533
+#: project/templates/livre/livre_scann.html:825
 msgid "Emprunté par"
 msgstr ""
 
@@ -3594,7 +3701,7 @@ msgid "Rechercher un élève"
 msgstr ""
 
 #: project/templates/eleve/eleve_add.html:42
-#: project/templates/eleve/eleve_info.html:143
+#: project/templates/eleve/eleve_info.html:149
 msgid "Illustration élève"
 msgstr ""
 
@@ -3637,99 +3744,103 @@ msgid "Options de l'élève"
 msgstr ""
 
 #: project/templates/eleve/eleve_info.html:38
-#: project/templates/eleve/eleve_info.html:251
+#: project/templates/eleve/eleve_info.html:257
 msgid "Supprimer l'élève"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:48
+#: project/templates/eleve/eleve_info.html:49
+msgid "Scanner des livres"
+msgstr ""
+
+#: project/templates/eleve/eleve_info.html:54
 msgid "Imprimer un diplôme de lecture"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:52
+#: project/templates/eleve/eleve_info.html:58
 msgid "Carte de lecteur"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:60
+#: project/templates/eleve/eleve_info.html:66
 msgid "Livres actuellement empruntés"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:60
-#: project/templates/livre/livre_scann.html:520
+#: project/templates/eleve/eleve_info.html:66
+#: project/templates/livre/livre_scann.html:812
 msgid "Livre actuellement emprunté"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:74
-#: project/templates/eleve/eleve_info.html:170
+#: project/templates/eleve/eleve_info.html:80
+#: project/templates/eleve/eleve_info.html:176
 #: project/templates/emprunt/_loan_row.html:50
 #: project/templates/livre/livre_info.html:103
 msgid "Emprunté le"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:87
+#: project/templates/eleve/eleve_info.html:93
 msgid "Retourner le livre"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:90
-#: project/templates/eleve/eleve_info.html:111
-#: project/templates/eleve/eleve_info.html:191
-#: project/templates/eleve/eleve_info.html:203
+#: project/templates/eleve/eleve_info.html:96
+#: project/templates/eleve/eleve_info.html:117
+#: project/templates/eleve/eleve_info.html:197
+#: project/templates/eleve/eleve_info.html:209
 #: project/templates/livre/livre_info.html:141
-#: project/templates/livre/livre_info.html:293
+#: project/templates/livre/livre_info.html:306
 msgid "Supprimer l'emprunt"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:101
-#: project/templates/eleve/eleve_info.html:181
+#: project/templates/eleve/eleve_info.html:107
+#: project/templates/eleve/eleve_info.html:187
 #: project/templates/livre/livre_info.html:131
-#: project/templates/livre/livre_info.html:283
+#: project/templates/livre/livre_info.html:296
 msgid "Supprimer l'emprunt ?"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:135
+#: project/templates/eleve/eleve_info.html:141
 msgid "ne lit actuellement aucun livre."
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:136
+#: project/templates/eleve/eleve_info.html:142
 msgid "Pour lui assigner un livre, rendez-vous sur la page d'un livre."
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:156
+#: project/templates/eleve/eleve_info.html:162
 msgid "Livres empruntés précédemment"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:156
+#: project/templates/eleve/eleve_info.html:162
 msgid "Livre emprunté précédemment"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:227
+#: project/templates/eleve/eleve_info.html:233
 msgid "Supprimer l'élève ?"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:233
+#: project/templates/eleve/eleve_info.html:239
 msgid "Êtes-vous sûr de vouloir supprimer la fiche de"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:237
+#: project/templates/eleve/eleve_info.html:243
 msgid "Cette action est irréversible."
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:240
+#: project/templates/eleve/eleve_info.html:246
 msgid "La suppression de cet élève supprimera également son historique de"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:241
+#: project/templates/eleve/eleve_info.html:247
 msgid "emprunt(s) historique(s)"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:241
+#: project/templates/eleve/eleve_info.html:247
 msgid "et"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:241
+#: project/templates/eleve/eleve_info.html:247
 msgid "emprunt(s) actuellement en cours"
 msgstr ""
 
-#: project/templates/eleve/eleve_info.html:262
+#: project/templates/eleve/eleve_info.html:268
 msgid "Supprimer cet élève"
 msgstr ""
 
@@ -4227,7 +4338,8 @@ msgid "Chercher un titre, auteur..."
 msgstr ""
 
 #: project/templates/livre/livre_ajout.html:13
-#: project/templates/livre/livre_scann.html:1089
+#: project/templates/livre/livre_scann.html:1996
+#: project/templates/livre/livre_scann.html:2171
 msgid "Livre"
 msgstr ""
 
@@ -4443,42 +4555,58 @@ msgid "Prêter ce livre à un élève"
 msgstr ""
 
 #: project/templates/livre/livre_info.html:160
+#: project/templates/livre/livre_scann.html:894
 msgid "Choisir l'élève"
 msgstr ""
 
 #: project/templates/livre/livre_info.html:167
+#: project/templates/livre/livre_scann.html:898
 msgid "-- Sélectionner un élève --"
 msgstr ""
 
 #: project/templates/livre/livre_info.html:179
+#: project/templates/livre/livre_scann.html:910
 msgid "Durée du prêt"
 msgstr ""
 
 #: project/templates/livre/livre_info.html:182
 #: project/templates/livre/livre_info.html:202
+#: project/templates/livre/livre_scann.html:542
+#: project/templates/livre/livre_scann.html:688
+#: project/templates/livre/livre_scann.html:917
 msgid "1 semaine"
 msgstr ""
 
 #: project/templates/livre/livre_info.html:184
 #: project/templates/livre/livre_info.html:209
+#: project/templates/livre/livre_scann.html:544
+#: project/templates/livre/livre_scann.html:693
+#: project/templates/livre/livre_scann.html:922
 msgid "2 semaines"
 msgstr ""
 
 #: project/templates/livre/livre_info.html:186
+#: project/templates/livre/livre_scann.html:546
 msgid "3 semaines"
 msgstr ""
 
 #: project/templates/livre/livre_info.html:188
 #: project/templates/livre/livre_info.html:216
+#: project/templates/livre/livre_scann.html:548
+#: project/templates/livre/livre_scann.html:698
+#: project/templates/livre/livre_scann.html:927
 msgid "1 mois"
 msgstr ""
 
 #: project/templates/livre/livre_info.html:190
+#: project/templates/livre/livre_scann.html:550
 #: project/templates/user/reglage.html:1002
 msgid "jours"
 msgstr ""
 
 #: project/templates/livre/livre_info.html:223
+#: project/templates/livre/livre_scann.html:703
+#: project/templates/livre/livre_scann.html:932
 msgid "Date libre"
 msgstr ""
 
@@ -4486,11 +4614,24 @@ msgstr ""
 msgid "Date de retour prévue :"
 msgstr ""
 
-#: project/templates/livre/livre_info.html:241
+#: project/templates/livre/livre_info.html:243
+#: project/templates/livre/livre_scann.html:953
 msgid "Confirmer le prêt"
 msgstr ""
 
-#: project/templates/livre/livre_info.html:271
+#: project/templates/livre/livre_info.html:249
+#: project/templates/livre/livre_scann.html:677
+#: project/templates/livre/livre_scann.html:957
+msgid "Livre lu"
+msgstr ""
+
+#: project/templates/livre/livre_info.html:254
+msgid ""
+"« Livre lu » ajoute directement le livre à l'historique de l'élève "
+"(emprunté et rendu aujourd'hui)."
+msgstr ""
+
+#: project/templates/livre/livre_info.html:284
 msgid "Supprimer cet historique"
 msgstr ""
 
@@ -4506,12 +4647,13 @@ msgstr ""
 msgid "fois"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:354
+#: project/templates/livre/livre_scann.html:527
+#: project/templates/livre/livre_scann.html:1137
 #, python-format
 msgid "Scans cette semaine : %(used)s / %(max)s (remis à zéro dimanche à 00h00)"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:360
+#: project/templates/livre/livre_scann.html:533
 #, python-format
 msgid ""
 "Vous avez scanné %(used)s livres cette semaine (sur %(max)s gratuits). "
@@ -4519,162 +4661,216 @@ msgid ""
 "quota se réinitialise dimanche à minuit."
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:378
+#: project/templates/livre/livre_scann.html:564
 msgid "Code-barres détecté"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:379
-#: project/templates/livre/livre_scann.html:750
+#: project/templates/livre/livre_scann.html:565
+#: project/templates/livre/livre_scann.html:1593
 msgid "Vérification dans votre classe..."
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:420
+#: project/templates/livre/livre_scann.html:606
 msgid "Centrez le code-barres dans ce cadre"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:425
+#: project/templates/livre/livre_scann.html:611
 msgid "Code détecté !"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:432
+#: project/templates/livre/livre_scann.html:618
 msgid "Lampe torche"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:442
+#: project/templates/livre/livre_scann.html:628
 msgid "Changer de caméra"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:458
-msgid "Caméra inaccessible dans ce navigateur. Utilisez la saisie manuelle :"
+#: project/templates/livre/livre_scann.html:655
+msgid "Sélectionner un élève pour un prêt groupé"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:462
-msgid "Saisir le code ISBN ou étiquette classe..."
+#: project/templates/livre/livre_scann.html:656
+msgid "Scan libre (ou choisir un élève)"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:467
+#: project/templates/livre/livre_scann.html:664
+msgid "Quitter le mode élève"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:670
+msgid "Mode d'enregistrement"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:673
+msgid "Prêter"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:724
+msgid "Vider"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:730
+msgid "Scannez un ou plusieurs livres pour les ajouter à la liste."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:737
+#: project/templates/livre/livre_scann.html:755
 msgid "Valider"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:472
+#: project/templates/livre/livre_scann.html:746
+msgid "Caméra inaccessible dans ce navigateur. Utilisez la saisie manuelle :"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:750
+msgid "ISBN ou étiquette classe..."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:760
 msgid "Ex: 9782070584628 ou BAC-A-001"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:475
+#: project/templates/livre/livre_scann.html:763
 msgid "Aide caméra"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:485
+#: project/templates/livre/livre_scann.html:773
 msgid "Comment scanner un livre ?"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:493
+#: project/templates/livre/livre_scann.html:781
 msgid "pour voir le verso (4ème de couverture)"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:494
+#: project/templates/livre/livre_scann.html:782
 #: project/templates/user/dashboard.html:444
 msgid "Le"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:494
+#: project/templates/livre/livre_scann.html:782
 msgid "code-barres"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:494
+#: project/templates/livre/livre_scann.html:782
 msgid "l'ISBN officiel (978...) ou votre étiquette de classe (ex : BAC-A-001)"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:495
+#: project/templates/livre/livre_scann.html:783
 msgid "Pointez la caméra à"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:495
+#: project/templates/livre/livre_scann.html:783
 msgid "environ 15-20 cm"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:495
+#: project/templates/livre/livre_scann.html:783
 msgid "du code-barres"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:496
+#: project/templates/livre/livre_scann.html:784
 msgid "Maintenez l'appareil"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:496
+#: project/templates/livre/livre_scann.html:784
 msgid "stable"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:496
+#: project/templates/livre/livre_scann.html:784
 msgid "quelques secondes — le scan est automatique"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:497
+#: project/templates/livre/livre_scann.html:785
 msgid "Si la lumière est faible, utilisez le bouton"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:497
+#: project/templates/livre/livre_scann.html:785
 msgid "torche"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:501
+#: project/templates/livre/livre_scann.html:789
 msgid "Astuce :"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:501
+#: project/templates/livre/livre_scann.html:789
 msgid "Utilisez la mise au point du bouton"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:501
+#: project/templates/livre/livre_scann.html:789
 msgid "si le scan ne fonctionne pas — l'ultra-large"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:501
+#: project/templates/livre/livre_scann.html:789
 msgid "peut mal détecter à courte distance."
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:506
+#: project/templates/livre/livre_scann.html:793
+msgid "Prêt groupé & Livre lu :"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:793
+msgid ""
+"Sélectionnez un élève sous la caméra (ou scannez sa carte de lecteur) "
+"pour enchaîner plusieurs livres puis tout valider en un clic."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:798
 msgid "Guide complet du scanner"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:536
+#: project/templates/livre/livre_scann.html:828
 msgid "Souhaitez-vous enregistrer le retour de ce livre ?"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:543
+#: project/templates/livre/livre_scann.html:835
 msgid "Livre retourné avec succès !"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:544
+#: project/templates/livre/livre_scann.html:836
 msgid "Le livre est de nouveau disponible en rayon."
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:551
+#: project/templates/livre/livre_scann.html:843
 msgid "Confirmer le retour"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:556
+#: project/templates/livre/livre_scann.html:848
+#: project/templates/livre/livre_scann.html:966
 msgid "Voir la fiche"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:559
+#: project/templates/livre/livre_scann.html:851
+#: project/templates/livre/livre_scann.html:969
 msgid "Scanner un autre"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:566
+#: project/templates/livre/livre_scann.html:858
+msgid "Ajouter au panier"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:862
+#: project/templates/livre/livre_scann.html:976
 msgid "Continuer à scanner"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:580
+#: project/templates/livre/livre_scann.html:876
+msgid "Livre disponible"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:961
+msgid "+ Ajouter d'autres livres pour cet élève"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:990
 msgid "Limite de scans atteinte"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:589
+#: project/templates/livre/livre_scann.html:999
 #, python-format
 msgid "Vous avez utilisé vos %(max)s scans gratuits pour cette semaine !"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:592
+#: project/templates/livre/livre_scann.html:1002
 #, python-format
 msgid ""
 "Votre quota de scans sera remis à zéro dimanche à 00h00. Vous pouvez "
@@ -4682,56 +4878,141 @@ msgid ""
 "illimité."
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:596
+#: project/templates/livre/livre_scann.html:1006
 #, python-format
 msgid "Passer Premium (%(price)s.- CHF/an)"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:599
+#: project/templates/livre/livre_scann.html:1009
 msgid "Ajouter manuellement"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:749
+#: project/templates/livre/livre_scann.html:1138
+#, python-format
+msgid "Élève sélectionné : %(name)s — scannez ses livres !"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1139
+msgid "Carte élève introuvable dans votre classe."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1140
+msgid "Ce livre est déjà dans la liste."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1141
+msgid "Tous les exemplaires disponibles sont déjà dans la liste."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1142
+msgid "Tous les exemplaires de ce livre sont actuellement empruntés."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1143
+#, python-format
+msgid "« %(title)s » ajouté à la liste (%(count)s)."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1144
+msgid "Livre non catalogué dans votre classe."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1145
+msgid "Ajouter ce livre"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1146
+#, python-format
+msgid "Prêt groupé — %(name)s"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1147
+#, python-format
+msgid "Livres lus — %(name)s"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1148
+#, python-format
+msgid "Valider le prêt pour %(name)s"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1149
+#, python-format
+msgid "Valider les %(count)s prêts pour %(name)s"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1150
+#, python-format
+msgid "Marquer comme lu pour %(name)s"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1151
+#, python-format
+msgid "Marquer %(count)s livres lus pour %(name)s"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1152
+msgid "Veuillez d'abord sélectionner un élève."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1153
+msgid "Prêt enregistré !"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1154
+msgid "Livre marqué comme lu !"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1155
+#, python-format
+msgid "+ Ajouter à la liste de %(name)s"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1156
+msgid "Retirer"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1157
+msgid "Une erreur est survenue lors de l'enregistrement."
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1158
+msgid "Voir les exemplaires"
+msgstr ""
+
+#: project/templates/livre/livre_scann.html:1592
 msgid "Code-barres détecté !"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:772
+#: project/templates/livre/livre_scann.html:1655
 msgid "Livre non catalogué"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:773
+#: project/templates/livre/livre_scann.html:1656
 msgid "Recherche des métadonnées et de la couverture (BnF, Google Books)..."
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:789
+#: project/templates/livre/livre_scann.html:1691
 msgid "Plusieurs exemplaires trouvés !"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:790
+#: project/templates/livre/livre_scann.html:1692
 msgid "Affichage de la liste..."
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:800
-msgid "Livre disponible dans votre classe !"
-msgstr ""
-
-#: project/templates/livre/livre_scann.html:801
-msgid "Ouverture du prêt..."
-msgstr ""
-
-#: project/templates/livre/livre_scann.html:810
+#: project/templates/livre/livre_scann.html:1714
 msgid "Erreur de connexion"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:811
+#: project/templates/livre/livre_scann.html:1715
 msgid "Reprise du scanner..."
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:981
+#: project/templates/livre/livre_scann.html:1885
 msgid "Lampe torche non supportée sur cet appareil"
 msgstr ""
 
-#: project/templates/livre/livre_scann.html:1090
+#: project/templates/livre/livre_scann.html:2172
 msgid "un élève"
 msgstr ""
 
