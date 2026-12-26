@@ -905,10 +905,29 @@ def check_title():
 def livre_scann():
     if not current_user.is_premium:
         current_user.check_and_reset_weekly_scans()
+
+    students = sorted(
+        get_students(current_user.id),
+        key=lambda s: ((s.name or "").lower(), (s.firstname or "").lower()),
+    )
+
+    selected_student_id = None
+    raw_student_id = request.args.get("student_id")
+    if raw_student_id and raw_student_id.isdigit():
+        candidate_id = int(raw_student_id)
+        if any(s.id == candidate_id for s in students):
+            selected_student_id = candidate_id
+
+    default_days = getattr(current_user, "default_loan_duration_days", None) or 14
+    default_expected_date = datetime.now(UTC).date() + timedelta(days=default_days)
+
     return render_template(
         "livre/livre_scann.html",
         max_scans=MAX_FREE_SCANS,
         price_yearly=int(PRICE_YEARLY_AMOUNT),
+        students=students,
+        selected_student_id=selected_student_id,
+        default_expected_date=default_expected_date,
     )
 
 
@@ -1126,20 +1145,33 @@ def livre_edit_student(id):
         flash(_("L'élève n'existe pas."), "error")
         return redirect(url_for("livre.livre_infos", id=id))
 
-    date_loan = datetime.now(tz=UTC).date()
-    expected_return_date = None
-    expected_str = request.form.get("expected_return_date")
-    if expected_str:
-        try:
-            expected_return_date = datetime.strptime(
-                expected_str.strip(), "%Y-%m-%d"
-            ).date()
-        except ValueError:
-            expected_return_date = None
+    existing_loan = get_book_actual_loan(current_user.id, book.id)
+    if existing_loan:
+        flash(_("Ce livre est déjà actuellement emprunté."), "error")
+        return redirect(url_for("livre.livre_infos", id=id))
 
-    if not expected_return_date:
-        duration_days = getattr(current_user, "default_loan_duration_days", 14) or 14
-        expected_return_date = date_loan + timedelta(days=duration_days)
+    loan_mode = (request.form.get("loan_mode") or "loan").strip().lower()
+    if loan_mode not in ("loan", "read"):
+        loan_mode = "loan"
+
+    date_loan = datetime.now(tz=UTC).date()
+    date_return = date_loan if loan_mode == "read" else None
+    expected_return_date = None
+    if loan_mode == "loan":
+        expected_str = request.form.get("expected_return_date")
+        if expected_str:
+            try:
+                expected_return_date = datetime.strptime(
+                    expected_str.strip(), "%Y-%m-%d"
+                ).date()
+            except ValueError:
+                expected_return_date = None
+
+        if not expected_return_date:
+            duration_days = (
+                getattr(current_user, "default_loan_duration_days", 14) or 14
+            )
+            expected_return_date = date_loan + timedelta(days=duration_days)
 
     # Create a new loan with retry logic for SQLite concurrency
     max_retries = 3
@@ -1149,6 +1181,7 @@ def livre_edit_student(id):
                 student_id=student.id,
                 book_id=id,
                 date_loan=date_loan,
+                date_return=date_return,
                 expected_return_date=expected_return_date,
             )
             db.session.add(loan)
@@ -1169,14 +1202,24 @@ def livre_edit_student(id):
             return redirect(url_for("livre.livre_infos", id=id))
 
     student_name = f"{student.firstname} {student.name}".strip()
-    flash(
-        _(
-            "Le livre '%(title)s' a bien été prêté à %(name)s.",
-            title=book.title if book else "",
-            name=student_name,
-        ),
-        "success",
-    )
+    if loan_mode == "read":
+        flash(
+            _(
+                "Le livre '%(title)s' a été marqué comme lu par %(name)s.",
+                title=book.title if book else "",
+                name=student_name,
+            ),
+            "success",
+        )
+    else:
+        flash(
+            _(
+                "Le livre '%(title)s' a bien été prêté à %(name)s.",
+                title=book.title if book else "",
+                name=student_name,
+            ),
+            "success",
+        )
 
     return redirect(url_for("livre.livre_infos", id=id))
 
@@ -1215,9 +1258,88 @@ def livre_delete(id):
     return redirect(url_for("livre.livre_db"))
 
 
+def _serialize_book_for_scan(book):
+    active_loan = (
+        db.session.query(Loan)
+        .filter(Loan.book_id == book.id, Loan.date_return.is_(None))
+        .first()
+    )
+    borrower_name = None
+    loan_id = None
+    if active_loan:
+        student = (
+            db.session.query(Student)
+            .filter(Student.id == active_loan.student_id)
+            .first()
+        )
+        if student:
+            borrower_name = f"{student.firstname} {student.name}".strip()
+        loan_id = active_loan.id
+
+    book_title = book.title if isinstance(getattr(book, "title", None), str) else ""
+    book_author = book.author if isinstance(getattr(book, "author", None), str) else ""
+    book_image = (
+        book.image_url if isinstance(getattr(book, "image_url", None), str) else None
+    )
+    book_isbn = book.isbn if isinstance(getattr(book, "isbn", None), str) else None
+    book_barcode = (
+        book.barcode if isinstance(getattr(book, "barcode", None), str) else None
+    )
+
+    return {
+        "id": book.id,
+        "title": book_title,
+        "author": book_author,
+        "image_url": book_image,
+        "isbn": book_isbn,
+        "barcode": book_barcode,
+        "is_loaned": active_loan is not None,
+        "loan_id": loan_id,
+        "borrower_name": borrower_name,
+    }
+
+
 @livre.route("/livre/<isbn>/exist")
 @login_required
 def livre_exist(isbn):
+    raw_code = str(isbn).strip()
+
+    # Reconnaissance directe des cartes de lecteur élèves (ELEVE-<id>) sans consommer le quota de scans
+    student_match = re.fullmatch(r"ELEVE-(\d+)", raw_code, re.IGNORECASE)
+    if student_match:
+        sid = int(student_match.group(1))
+        student = (
+            db.session.query(Student)
+            .filter(
+                Student.user_id == current_user.id,
+                Student.id == sid,
+                Student.is_archived.is_(False),
+            )
+            .first()
+        )
+        if student:
+            return make_response(
+                jsonify(
+                    {
+                        "is_student": True,
+                        "student_id": student.id,
+                        "student_name": f"{student.name} {student.firstname}".strip(),
+                        "student_display_name": f"{student.firstname} {student.name}".strip(),
+                    }
+                ),
+                200,
+            )
+        return make_response(
+            jsonify(
+                {
+                    "error": "Student not found",
+                    "is_student": True,
+                    "code": raw_code,
+                }
+            ),
+            404,
+        )
+
     # Vérification du quota de scans pour les comptes gratuits
     if not current_user.is_premium:
         current_user.check_and_reset_weekly_scans()
@@ -1236,7 +1358,7 @@ def livre_exist(isbn):
                 403,
             )
 
-    clean_code = str(isbn).strip().replace("-", "")
+    clean_code = raw_code.replace("-", "")
 
     # 1. Search by custom barcode first
     books = get_books_by_barcode(current_user.id, isbn)
@@ -1251,39 +1373,29 @@ def livre_exist(isbn):
             db.session.commit()
             current_user.check_and_trigger_scan_limit_email()
 
+        scans_used = (
+            current_user.free_scans_used
+            if isinstance(getattr(current_user, "free_scans_used", None), int)
+            else 0
+        )
+
         if len(books) == 1:
-            book = books[0]
-            active_loan = (
-                db.session.query(Loan)
-                .filter(Loan.book_id == book.id, Loan.date_return.is_(None))
-                .first()
-            )
-            borrower_name = None
-            loan_id = None
-            if active_loan:
-                student = (
-                    db.session.query(Student)
-                    .filter(Student.id == active_loan.student_id)
-                    .first()
-                )
-                if student:
-                    borrower_name = f"{student.firstname} {student.name}".strip()
-                loan_id = active_loan.id
-
-            book_title = (
-                book.title if isinstance(getattr(book, "title", None), str) else ""
-            )
-
+            book_info = _serialize_book_for_scan(books[0])
             data = {
-                "id": book.id,
-                "title": book_title,
+                **book_info,
                 "multiple": False,
-                "is_loaned": active_loan is not None,
-                "loan_id": loan_id,
-                "borrower_name": borrower_name,
+                "scans_used": scans_used,
+                "max_scans": MAX_FREE_SCANS,
             }
         else:
-            data = {"ids": [b.id for b in books], "multiple": True}
+            serialized = [_serialize_book_for_scan(b) for b in books]
+            data = {
+                "ids": [b.id for b in books],
+                "books": serialized,
+                "multiple": True,
+                "scans_used": scans_used,
+                "max_scans": MAX_FREE_SCANS,
+            }
         return make_response(jsonify(data), 200)
 
     # Livre non trouvé en base locale : on mémorise le code scanné en session.

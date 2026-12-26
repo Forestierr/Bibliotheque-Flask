@@ -236,10 +236,23 @@
                     </div>
 
                     <div class="field">
-                        <button type="submit" class="button is-link is-fullwidth has-text-weight-bold" style="height: 44px;">
-                            <span class="icon"><i class="fas fa-check"></i></span>
-                            <span>{{ _("Confirmer le prêt") }}</span>
-                        </button>
+                        <div class="columns is-variable is-2 mb-0">
+                            <div class="column pb-1">
+                                <button type="submit" name="loan_mode" value="loan" class="button is-link is-fullwidth has-text-weight-bold" style="min-height: 44px; height: auto; white-space: normal; line-height: 1.25;">
+                                    <span class="icon"><i class="fas fa-check"></i></span>
+                                    <span>{{ _("Confirmer le prêt") }}</span>
+                                </button>
+                            </div>
+                            <div class="column pb-1">
+                                <button type="submit" name="loan_mode" value="read" class="button is-success is-light is-fullwidth has-text-weight-bold" style="min-height: 44px; height: auto; white-space: normal; line-height: 1.25; border: 1px solid #86efac;">
+                                    <span class="icon"><i class="fas fa-book-open"></i></span>
+                                    <span>{{ _("Livre lu") }}</span>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="help has-text-grey mt-1">
+                            <i class="fas fa-info-circle mr-1"></i>{{ _("« Livre lu » ajoute directement le livre à l'historique de l'élève (emprunté et rendu aujourd'hui).") }}
+                        </p>
                     </div>
                 </form>
             </div>

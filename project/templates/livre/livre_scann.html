@@ -345,13 +345,186 @@
             transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
             width: 25%;
         }
+
+        /* Barre de session élève (prêt groupé & livre lu) */
+        .scan-session-bar {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 0.75rem 0.9rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .scan-session-bar.is-grouped-active {
+            border-color: #93c5fd;
+            background: #f8fbff;
+        }
+        .scan-session-bar.is-read-mode {
+            border-color: #86efac;
+            background: #f4fdf7;
+        }
+        .scan-mode-segment {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #eef2f7;
+            padding: 4px;
+            border-radius: 10px;
+        }
+        .scan-mode-btn {
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 0;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.2;
+            overflow-wrap: break-word;
+            transition: all 0.15s ease;
+        }
+        .scan-session-bar .select,
+        .scan-session-bar .select select {
+            max-width: 100%;
+            width: 100%;
+        }
+        .scan-session-bar .select select {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-right: 2.25em;
+        }
+        .scan-wrap-btn {
+            height: auto !important;
+            min-height: 44px;
+            white-space: normal !important;
+            line-height: 1.25;
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            text-align: center;
+            overflow-wrap: break-word;
+        }
+        .scan-wrap-btn.is-small {
+            min-height: 38px;
+        }
+        .scan-btn-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+        .scan-btn-row > * {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        @media screen and (max-width: 480px) {
+            #manual-scan-input {
+                font-size: 0.88rem;
+            }
+            .scan-session-bar .select select {
+                font-size: 0.84rem !important;
+            }
+        }
+        .scan-mode-btn.is-active-loan {
+            background: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.28);
+        }
+        .scan-mode-btn.is-active-read {
+            background: #16a34a;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28);
+        }
+
+        /* Panier de scan groupé */
+        .scan-cart-panel {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 0.9rem;
+            margin-top: 0.85rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        }
+        .scan-cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 0.55rem 0.65rem;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 0.5rem;
+        }
+        .scan-cart-item:last-child {
+            margin-bottom: 0;
+        }
+        .scan-cart-thumb {
+            width: 32px;
+            height: 44px;
+            border-radius: 4px;
+            object-fit: cover;
+            flex-shrink: 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+        }
+        .scan-cart-thumb-placeholder {
+            width: 32px;
+            height: 44px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+        .scan-toast {
+            border-radius: 12px;
+            padding: 0.7rem 0.95rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            animation: fadeInProgress 0.2s ease forwards;
+        }
+        .scan-toast.is-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .scan-toast.is-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .scan-toast.is-warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .scan-toast.is-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+        /* Modales scanner alignées pleine largeur */
+        #modalReturnPrompt .modal-card,
+        #modalQuickLoan .modal-card,
+        #modalScanPaywall .modal-card {
+            width: calc(100% - 2rem);
+            max-width: 480px;
+            margin: 1rem;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        #modalReturnPrompt .modal-card-foot,
+        #modalQuickLoan .modal-card-foot {
+            align-items: stretch;
+        }
     </style>
 
     {% if not current_user.is_premium %}
     <div class="has-text-centered mb-3 px-3" style="max-width: 100%;">
         <div class="scan-quota-pill">
             <i class="fas fa-barcode"></i>
-            <span>{{ _("Scans cette semaine : %(used)s / %(max)s (remis à zéro dimanche à 00h00)", used=current_user.free_scans_used or 0, max=max_scans|default(30)) }}</span>
+            <span id="scan-quota-text">{{ _("Scans cette semaine : %(used)s / %(max)s (remis à zéro dimanche à 00h00)", used=current_user.free_scans_used or 0, max=max_scans|default(30)) }}</span>
         </div>
         {% if (current_user.free_scans_used or 0) >= 25 and (current_user.free_scans_used or 0) < (max_scans|default(30)) %}
         <div class="notification is-warning is-light py-2 px-3 mt-2 mx-auto has-text-centered" style="max-width: 580px; border-radius: 12px; font-size: 0.82rem; border: 1px solid #fde68a;">
@@ -362,6 +535,19 @@
         </div>
         {% endif %}
     </div>
+    {% endif %}
+
+    {% set default_days = current_user.default_loan_duration_days or 14 %}
+    {% if default_days == 7 %}
+        {% set default_label = _("1 semaine") %}
+    {% elif default_days == 14 %}
+        {% set default_label = _("2 semaines") %}
+    {% elif default_days == 21 %}
+        {% set default_label = _("3 semaines") %}
+    {% elif default_days in (28, 30) %}
+        {% set default_label = _("1 mois") %}
+    {% else %}
+        {% set default_label = default_days ~ " " ~ _("jours") %}
     {% endif %}
 
     <div class="container is-max-desktop scanner-container" id="scanner-container">
@@ -448,8 +634,110 @@
         </div>
     </div>
 
-    <!-- Aide contextuelle scanner -->
+    <!-- Contrôles et informations regroupés sous la caméra -->
     <div id="scanner-help" class="container is-max-desktop" style="margin-top: 1rem; padding: 0 1rem;">
+
+        <!-- Toast de retour non-bloquant -->
+        <div id="scan-toast" class="scan-toast is-info" style="display: none;" role="status" aria-live="polite">
+            <div class="is-flex is-align-items-center" style="gap: 8px; min-width: 0; flex: 1;">
+                <span id="scan-toast-icon" class="icon is-small"><i class="fas fa-info-circle"></i></span>
+                <span id="scan-toast-message" style="word-break: break-word;"></span>
+                <a id="scan-toast-link" href="#" class="has-text-weight-bold ml-1" style="display: none; text-decoration: underline; white-space: nowrap;"></a>
+            </div>
+            <button type="button" class="delete is-small" aria-label="{{ _('Fermer') }}" onclick="hideScanToast()"></button>
+        </div>
+
+        <!-- Barre de session élève (prêt groupé / livre lu) -->
+        <div id="scan-session-bar" class="scan-session-bar">
+            <div class="is-flex is-align-items-center" style="gap: 8px;">
+                <div class="control has-icons-left is-expanded" style="flex: 1; min-width: 0;">
+                    <div class="select is-fullwidth is-rounded is-small">
+                        <select id="scan-student-select" aria-label="{{ _('Sélectionner un élève pour un prêt groupé') }}" onchange="onScanStudentChange()" style="height: 38px; font-size: 0.88rem;">
+                            <option value="">{{ _("Scan libre (ou choisir un élève)") }}</option>
+                            {% for s in students %}
+                                <option value="{{ s.id }}" {% if selected_student_id == s.id %}selected{% endif %}>{{ s.name }} {{ s.firstname }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <span class="icon is-left is-small" style="height: 38px; color: #3b82f6;"><i class="fas fa-user-graduate"></i></span>
+                </div>
+                <button type="button" id="btn-clear-student" class="button is-light is-rounded is-small" style="display: none; height: 38px; width: 38px; flex-shrink: 0;" onclick="clearSelectedStudent()" title="{{ _('Quitter le mode élève') }}" aria-label="{{ _('Quitter le mode élève') }}">
+                    <span class="icon is-small"><i class="fas fa-times"></i></span>
+                </button>
+            </div>
+
+            <div id="scan-session-options" style="display: none;" class="mt-2 pt-2">
+                <div class="scan-mode-segment mb-2" role="group" aria-label="{{ _('Mode d\'enregistrement') }}">
+                    <button type="button" id="btn-mode-loan" class="scan-mode-btn is-active-loan" onclick="setBatchMode('loan')">
+                        <i class="fas fa-hand-holding"></i>
+                        <span>{{ _("Prêter") }}</span>
+                    </button>
+                    <button type="button" id="btn-mode-read" class="scan-mode-btn" onclick="setBatchMode('read')">
+                        <i class="fas fa-book-open"></i>
+                        <span>{{ _("Livre lu") }}</span>
+                    </button>
+                </div>
+
+                <div id="batch-duration-section">
+                    <div class="buttons are-small mb-1" id="batch-duration-chips" style="gap: 6px;">
+                        <button type="button" class="button is-rounded is-link batch-duration-chip" data-days="{{ default_days }}" onclick="setBatchDuration({{ default_days }}, this)">
+                            {{ default_label }}
+                        </button>
+                        {% if default_days != 7 %}
+                        <button type="button" class="button is-rounded batch-duration-chip" data-days="7" onclick="setBatchDuration(7, this)">
+                            {{ _("1 semaine") }}
+                        </button>
+                        {% endif %}
+                        {% if default_days == 7 or default_days in (28, 30) %}
+                        <button type="button" class="button is-rounded batch-duration-chip" data-days="14" onclick="setBatchDuration(14, this)">
+                            {{ _("2 semaines") }}
+                        </button>
+                        {% endif %}
+                        {% if default_days not in (28, 30) %}
+                        <button type="button" class="button is-rounded batch-duration-chip" data-days="28" onclick="setBatchDuration(28, this)">
+                            {{ _("1 mois") }}
+                        </button>
+                        {% endif %}
+                        <button type="button" class="button is-rounded batch-duration-chip" id="batch-chip-custom" onclick="toggleBatchCustomDate(this)">
+                            <span class="icon is-small mr-1"><i class="far fa-calendar-alt"></i></span>
+                            <span>{{ _("Date libre") }}</span>
+                        </button>
+                    </div>
+                    <div id="batch-custom-date-container" style="display: none;" class="mt-1">
+                        <input class="input is-small is-rounded" type="date" id="batch-expected-return-date" value="{{ default_expected_date.strftime('%Y-%m-%d') if default_expected_date else '' }}" style="max-width: 200px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panier de prêt groupé / livres lus -->
+        <div id="scan-cart-wrapper" class="mb-3" style="display: none;">
+            <div id="scan-cart-panel" class="scan-cart-panel" style="margin-top: 0;">
+                <div class="is-flex is-align-items-center is-justify-content-space-between mb-2" style="gap: 8px;">
+                    <div class="is-flex is-align-items-center" style="gap: 8px; min-width: 0;">
+                        <span class="icon has-text-link"><i class="fas fa-layer-group"></i></span>
+                        <span id="scan-cart-title" class="has-text-weight-bold is-size-6" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+                        <span id="scan-cart-count" class="tag is-link is-light is-rounded has-text-weight-bold">0</span>
+                    </div>
+                    <button type="button" id="btn-clear-cart" class="button is-small is-text has-text-grey" style="display: none; text-decoration: none;" onclick="clearScanCart()">
+                        <span class="icon is-small"><i class="fas fa-trash-alt"></i></span>
+                        <span>{{ _("Vider") }}</span>
+                    </button>
+                </div>
+
+                <div id="scan-cart-empty-hint" class="has-text-grey is-size-7 py-2 has-text-centered">
+                    <i class="fas fa-barcode mr-1"></i>
+                    <span id="scan-cart-empty-text">{{ _("Scannez un ou plusieurs livres pour les ajouter à la liste.") }}</span>
+                </div>
+
+                <div id="scan-cart-list" class="mb-3"></div>
+
+                <button type="button" id="btn-validate-batch" class="button is-link is-fullwidth has-text-weight-bold scan-wrap-btn" style="display: none;" onclick="submitBatchLoans()">
+                    <span class="icon"><i class="fas fa-check"></i></span>
+                    <span id="btn-validate-batch-label">{{ _("Valider") }}</span>
+                </button>
+            </div>
+        </div>
 
         <!-- Fallback Saisie Manuelle & Alerte Caméra -->
         <div id="camera-fallback-card" class="box p-3 mb-3" style="border-radius: 12px; border: 1px solid #e2e8f0; background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.04); max-width: 100%; overflow: hidden;">
@@ -459,18 +747,18 @@
             </div>
             <div class="field has-addons mb-1" style="max-width: 100%;">
                 <div class="control is-expanded has-icons-left" style="min-width: 0;">
-                    <input id="manual-scan-input" class="input is-rounded" type="text" placeholder="{{ _('Saisir le code ISBN ou étiquette classe...') }}" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();submitManualCode();}">
+                    <input id="manual-scan-input" class="input is-rounded" type="text" placeholder="{{ _('ISBN ou étiquette classe...') }}" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();submitManualCode();}">
                     <span class="icon is-left has-text-grey"><i class="fas fa-barcode"></i></span>
                 </div>
-                <div class="control">
-                    <button type="button" class="button is-primary is-rounded px-4" onclick="submitManualCode()">
+                <div class="control" style="flex-shrink: 0;">
+                    <button type="button" class="button is-primary is-rounded px-4" style="white-space: nowrap;" onclick="submitManualCode()">
                         <span class="has-text-weight-bold">{{ _("Valider") }}</span>
                     </button>
                 </div>
             </div>
-            <div class="is-flex is-justify-content-between is-align-items-center mt-2 px-1">
+            <div class="is-flex is-justify-content-between is-align-items-center is-flex-wrap-wrap mt-2 px-1" style="gap: 4px 10px;">
                 <span class="is-size-7 has-text-grey">{{ _("Ex: 9782070584628 ou BAC-A-001") }}</span>
-                <a href="/aide#scanner" class="is-size-7 has-text-grey-dark">
+                <a href="/aide#scanner" class="is-size-7 has-text-grey-dark" style="white-space: nowrap;">
                     <span class="icon is-small"><i class="fas fa-question-circle"></i></span>
                     <span>{{ _("Aide caméra") }}</span>
                 </a>
@@ -499,6 +787,10 @@
                 <div class="mt-3" style="background: white; border-radius: 8px; padding: 0.75rem; font-size: 0.85rem; color: hsl(0, 0%, 45%);">
                     <span class="icon is-small has-text-warning"><i class="fas fa-lightbulb"></i></span>
                     <strong>{{ _("Astuce :") }}</strong> {{ _("Utilisez la mise au point du bouton") }} <strong>1×</strong> {{ _("si le scan ne fonctionne pas — l'ultra-large") }} <strong>.5×</strong> {{ _("peut mal détecter à courte distance.") }}
+                </div>
+                <div class="mt-2" style="background: white; border-radius: 8px; padding: 0.75rem; font-size: 0.85rem; color: hsl(0, 0%, 45%);">
+                    <span class="icon is-small has-text-link"><i class="fas fa-layer-group"></i></span>
+                    <strong>{{ _("Prêt groupé & Livre lu :") }}</strong> {{ _("Sélectionnez un élève sous la caméra (ou scannez sa carte de lecteur) pour enchaîner plusieurs livres puis tout valider en un clic.") }}
                 </div>
                 <div class="mt-2 has-text-centered">
                     <a href="/aide#scanner" class="is-size-7" style="color: hsl(210, 50%, 45%);">
@@ -546,22 +838,140 @@
             </section>
             <footer class="modal-card-foot is-flex is-flex-direction-column" style="gap: 8px; background: #f8fafc; border-top: 1px solid #e2e8f0;">
                 <div id="return-prompt-buttons" style="width: 100%;">
-                    <button type="button" class="button is-success is-fullwidth has-text-weight-bold mb-2" style="height: 44px;" id="btn-confirm-return" onclick="confirmScanReturn()">
+                    <button type="button" class="button is-success is-fullwidth has-text-weight-bold mb-2 scan-wrap-btn" id="btn-confirm-return" onclick="confirmScanReturn()">
                         <span class="icon"><i class="fas fa-check"></i></span>
                         <span>{{ _("Confirmer le retour") }}</span>
                     </button>
-                    <div class="is-flex" style="gap: 8px;">
-                        <a id="btn-view-book-details" href="#" class="button is-light is-fullwidth">
+                    <div class="scan-btn-row">
+                        <a id="btn-view-book-details" href="#" class="button is-light is-small scan-wrap-btn">
                             <span class="icon is-small"><i class="fas fa-info-circle"></i></span>
                             <span>{{ _("Voir la fiche") }}</span>
                         </a>
-                        <button type="button" class="button is-light is-fullwidth" onclick="closeReturnPromptModal(true)">
+                        <button type="button" class="button is-light is-small scan-wrap-btn" onclick="closeReturnPromptModal(true)">
                             {{ _("Scanner un autre") }}
                         </button>
                     </div>
                 </div>
                 <div id="return-continue-buttons" style="display: none; width: 100%;">
-                    <button type="button" class="button is-primary is-fullwidth has-text-weight-bold" style="height: 44px;" onclick="closeReturnPromptModal(true)">
+                    <button type="button" id="btn-return-add-to-cart" class="button is-link is-fullwidth has-text-weight-bold mb-2 scan-wrap-btn" style="display: none;" onclick="addReturnedBookToCart()">
+                        <span class="icon"><i class="fas fa-plus-circle"></i></span>
+                        <span id="btn-return-add-to-cart-label">{{ _("Ajouter au panier") }}</span>
+                    </button>
+                    <button type="button" class="button is-primary is-fullwidth has-text-weight-bold scan-wrap-btn" onclick="closeReturnPromptModal(true)">
+                        <span class="icon"><i class="fas fa-barcode"></i></span>
+                        <span>{{ _("Continuer à scanner") }}</span>
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal Prêt Rapide / Livre Lu (mode scan libre) -->
+    <div class="modal" id="modalQuickLoan">
+        <div class="modal-background" onclick="closeQuickLoanModal(true)"></div>
+        <div class="modal-card">
+            <header class="modal-card-head" style="background: #fff; border-bottom: 1px solid #e2e8f0;">
+                <p class="modal-card-title is-size-6 has-text-weight-bold">
+                    <span class="icon has-text-link mr-1"><i class="fas fa-book"></i></span>
+                    {{ _("Livre disponible") }}
+                </p>
+                <button class="delete" aria-label="close" onclick="closeQuickLoanModal(true)"></button>
+            </header>
+            <section class="modal-card-body py-4">
+                <div id="quick-loan-body">
+                    <div class="is-flex is-align-items-center mb-4" style="gap: 12px;">
+                        <img id="quick-loan-cover" src="" alt="" style="display: none; width: 46px; height: 64px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); flex-shrink: 0;">
+                        <div id="quick-loan-cover-placeholder" style="width: 46px; height: 64px; border-radius: 6px; background: #eff6ff; color: #3b82f6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.3rem;">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div style="min-width: 0; flex: 1;">
+                            <h4 id="quick-loan-book-title" class="title is-5 mb-1" style="word-break: break-word;"></h4>
+                            <p id="quick-loan-book-author" class="is-size-7 has-text-grey mb-0"></p>
+                        </div>
+                    </div>
+
+                    <div class="field mb-3">
+                        <label class="label is-small" for="quick-loan-student-select">{{ _("Choisir l'élève") }}</label>
+                        <div class="control has-icons-left">
+                            <div class="select is-fullwidth">
+                                <select id="quick-loan-student-select" style="height: 42px;">
+                                    <option value="">{{ _("-- Sélectionner un élève --") }}</option>
+                                    {% for s in students %}
+                                        <option value="{{ s.id }}">{{ s.name }} {{ s.firstname }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <span class="icon is-left" style="height: 42px;"><i class="fas fa-user-graduate"></i></span>
+                        </div>
+                        <p id="quick-loan-error" class="help is-danger" style="display: none;"></p>
+                    </div>
+
+                    <div class="field mb-2">
+                        <label class="label is-small">{{ _("Durée du prêt") }}</label>
+                        <div class="buttons are-small mb-1" id="quick-duration-chips" style="gap: 6px;">
+                            <button type="button" class="button is-rounded is-link quick-duration-chip" data-days="{{ default_days }}" onclick="setQuickLoanDuration({{ default_days }}, this)">
+                                {{ default_label }}
+                            </button>
+                            {% if default_days != 7 %}
+                            <button type="button" class="button is-rounded quick-duration-chip" data-days="7" onclick="setQuickLoanDuration(7, this)">
+                                {{ _("1 semaine") }}
+                            </button>
+                            {% endif %}
+                            {% if default_days == 7 or default_days in (28, 30) %}
+                            <button type="button" class="button is-rounded quick-duration-chip" data-days="14" onclick="setQuickLoanDuration(14, this)">
+                                {{ _("2 semaines") }}
+                            </button>
+                            {% endif %}
+                            {% if default_days not in (28, 30) %}
+                            <button type="button" class="button is-rounded quick-duration-chip" data-days="28" onclick="setQuickLoanDuration(28, this)">
+                                {{ _("1 mois") }}
+                            </button>
+                            {% endif %}
+                            <button type="button" class="button is-rounded quick-duration-chip" id="quick-chip-custom" onclick="toggleQuickCustomDate(this)">
+                                <span class="icon is-small mr-1"><i class="far fa-calendar-alt"></i></span>
+                                <span>{{ _("Date libre") }}</span>
+                            </button>
+                        </div>
+                        <div id="quick-custom-date-container" style="display: none;" class="mt-2">
+                            <input class="input is-small is-rounded" type="date" id="quick-loan-expected-date" value="{{ default_expected_date.strftime('%Y-%m-%d') if default_expected_date else '' }}" style="max-width: 210px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="quick-loan-success-feedback" style="display: none;" class="has-text-centered py-4">
+                    <span class="icon is-large has-text-success mb-2" style="font-size: 3rem;">
+                        <i class="fas fa-check-circle"></i>
+                    </span>
+                    <h4 id="quick-loan-success-title" class="title is-5 has-text-success mb-2"></h4>
+                    <p id="quick-loan-success-desc" class="is-size-6 has-text-grey"></p>
+                </div>
+            </section>
+            <footer class="modal-card-foot is-flex is-flex-direction-column" style="gap: 8px; background: #f8fafc; border-top: 1px solid #e2e8f0;">
+                <div id="quick-loan-buttons" style="width: 100%;">
+                    <button type="button" id="btn-quick-confirm-loan" class="button is-link is-fullwidth has-text-weight-bold mb-2 scan-wrap-btn" onclick="submitQuickLoan('loan')">
+                        <span class="icon"><i class="fas fa-check"></i></span>
+                        <span>{{ _("Confirmer le prêt") }}</span>
+                    </button>
+                    <button type="button" id="btn-quick-mark-read" class="button is-success is-light is-fullwidth has-text-weight-bold mb-2 scan-wrap-btn" style="border: 1px solid #86efac;" onclick="submitQuickLoan('read')">
+                        <span class="icon"><i class="fas fa-book-open"></i></span>
+                        <span>{{ _("Livre lu") }}</span>
+                    </button>
+                    <button type="button" id="btn-quick-start-group" class="button is-info is-light is-fullwidth is-small has-text-weight-semibold mb-2 scan-wrap-btn" onclick="promoteQuickLoanToBatch()">
+                        <span class="icon is-small"><i class="fas fa-layer-group"></i></span>
+                        <span>{{ _("+ Ajouter d'autres livres pour cet élève") }}</span>
+                    </button>
+                    <div class="scan-btn-row">
+                        <a id="btn-quick-view-book" href="#" class="button is-light is-small scan-wrap-btn">
+                            <span class="icon is-small"><i class="fas fa-info-circle"></i></span>
+                            <span>{{ _("Voir la fiche") }}</span>
+                        </a>
+                        <button type="button" class="button is-light is-small scan-wrap-btn" onclick="closeQuickLoanModal(true)">
+                            {{ _("Scanner un autre") }}
+                        </button>
+                    </div>
+                </div>
+                <div id="quick-loan-continue-buttons" style="display: none; width: 100%;">
+                    <button type="button" class="button is-primary is-fullwidth has-text-weight-bold scan-wrap-btn" onclick="closeQuickLoanModal(true)">
                         <span class="icon"><i class="fas fa-barcode"></i></span>
                         <span>{{ _("Continuer à scanner") }}</span>
                     </button>
@@ -714,8 +1124,441 @@
             if (ghost) ghost.style.opacity = '1';
         }
 
+        // État du prêt groupé et livre lu
+        const showBookCovers = {{ 'true' if current_user.show_book_covers else 'false' }};
+        const defaultLoanDays = {{ default_days }};
+        const batchLoanUrl = {{ url_for('emprunt.batch_loan')|tojson }};
+        let batchMode = 'loan'; // 'loan' ou 'read'
+        let scanCart = []; // [{id, title, author, image_url, isbn, barcode, fromMultiple}]
+        let toastTimer = null;
+        let currentQuickLoanBook = null;
+
+        const i18nScan = {
+            quotaTemplate: {{ _("Scans cette semaine : %(used)s / %(max)s (remis à zéro dimanche à 00h00)", used="__USED__", max="__MAX__")|tojson }},
+            studentSelected: {{ _("Élève sélectionné : %(name)s — scannez ses livres !", name="__NAME__")|tojson }},
+            studentNotFound: {{ _("Carte élève introuvable dans votre classe.")|tojson }},
+            alreadyInCart: {{ _("Ce livre est déjà dans la liste.")|tojson }},
+            allCopiesInCart: {{ _("Tous les exemplaires disponibles sont déjà dans la liste.")|tojson }},
+            allCopiesLoaned: {{ _("Tous les exemplaires de ce livre sont actuellement empruntés.")|tojson }},
+            bookAdded: {{ _("« %(title)s » ajouté à la liste (%(count)s).", title="__TITLE__", count="__COUNT__")|tojson }},
+            unknownBookGrouped: {{ _("Livre non catalogué dans votre classe.")|tojson }},
+            addBookLink: {{ _("Ajouter ce livre")|tojson }},
+            cartTitleLoan: {{ _("Prêt groupé — %(name)s", name="__NAME__")|tojson }},
+            cartTitleRead: {{ _("Livres lus — %(name)s", name="__NAME__")|tojson }},
+            validateOneLoan: {{ _("Valider le prêt pour %(name)s", name="__NAME__")|tojson }},
+            validateManyLoans: {{ _("Valider les %(count)s prêts pour %(name)s", count="__COUNT__", name="__NAME__")|tojson }},
+            validateOneRead: {{ _("Marquer comme lu pour %(name)s", name="__NAME__")|tojson }},
+            validateManyReads: {{ _("Marquer %(count)s livres lus pour %(name)s", count="__COUNT__", name="__NAME__")|tojson }},
+            selectStudentFirst: {{ _("Veuillez d'abord sélectionner un élève.")|tojson }},
+            loanSavedTitle: {{ _("Prêt enregistré !")|tojson }},
+            readSavedTitle: {{ _("Livre marqué comme lu !")|tojson }},
+            addToCartFor: {{ _("+ Ajouter à la liste de %(name)s", name="__NAME__")|tojson }},
+            removeLabel: {{ _("Retirer")|tojson }},
+            genericError: {{ _("Une erreur est survenue lors de l'enregistrement.")|tojson }},
+            viewCopies: {{ _("Voir les exemplaires")|tojson }}
+        };
+
+        function formatDateISO(daysFromNow) {
+            const targetDate = new Date();
+            targetDate.setDate(targetDate.getDate() + daysFromNow);
+            const yyyy = targetDate.getFullYear();
+            const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(targetDate.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function getSelectedStudent() {
+            const select = document.getElementById('scan-student-select');
+            if (!select || !select.value) return null;
+            const opt = select.options[select.selectedIndex];
+            return {
+                id: parseInt(select.value, 10),
+                name: opt ? opt.textContent.trim() : ''
+            };
+        }
+
+        function showScanToast(message, type = 'info', linkUrl = null, linkText = null, durationMs = 4000) {
+            const toast = document.getElementById('scan-toast');
+            const msgEl = document.getElementById('scan-toast-message');
+            const iconEl = document.getElementById('scan-toast-icon');
+            const linkEl = document.getElementById('scan-toast-link');
+            if (!toast || !msgEl) return;
+
+            toast.className = `scan-toast is-${type}`;
+            msgEl.textContent = message;
+
+            if (iconEl) {
+                const icons = {
+                    success: 'fa-check-circle',
+                    info: 'fa-info-circle',
+                    warning: 'fa-exclamation-triangle',
+                    danger: 'fa-times-circle'
+                };
+                iconEl.innerHTML = `<i class="fas ${icons[type] || 'fa-info-circle'}"></i>`;
+            }
+
+            if (linkEl) {
+                if (linkUrl && linkText) {
+                    linkEl.href = linkUrl;
+                    linkEl.textContent = linkText;
+                    linkEl.style.display = 'inline';
+                } else {
+                    linkEl.style.display = 'none';
+                }
+            }
+
+            toast.style.display = 'flex';
+            if (toastTimer) clearTimeout(toastTimer);
+            if (durationMs > 0) {
+                toastTimer = setTimeout(hideScanToast, durationMs);
+            }
+        }
+
+        function hideScanToast() {
+            const toast = document.getElementById('scan-toast');
+            if (toast) toast.style.display = 'none';
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+                toastTimer = null;
+            }
+        }
+
+        function updateQuotaPill(used, max) {
+            const el = document.getElementById('scan-quota-text');
+            if (el && typeof used === 'number' && typeof max === 'number') {
+                el.textContent = i18nScan.quotaTemplate
+                    .replace('__USED__', String(used))
+                    .replace('__MAX__', String(max));
+            }
+        }
+
+        function onScanStudentChange() {
+            const student = getSelectedStudent();
+            const bar = document.getElementById('scan-session-bar');
+            const options = document.getElementById('scan-session-options');
+            const clearBtn = document.getElementById('btn-clear-student');
+            const cartWrapper = document.getElementById('scan-cart-wrapper');
+
+            if (student) {
+                if (bar) {
+                    bar.classList.add('is-grouped-active');
+                    bar.classList.toggle('is-read-mode', batchMode === 'read');
+                }
+                if (options) options.style.display = 'block';
+                if (clearBtn) clearBtn.style.display = 'inline-flex';
+                if (cartWrapper) cartWrapper.style.display = 'block';
+            } else {
+                scanCart = [];
+                if (bar) {
+                    bar.classList.remove('is-grouped-active', 'is-read-mode');
+                }
+                if (options) options.style.display = 'none';
+                if (clearBtn) clearBtn.style.display = 'none';
+                if (cartWrapper) cartWrapper.style.display = 'none';
+            }
+            renderScanCart();
+        }
+
+        function clearSelectedStudent() {
+            const select = document.getElementById('scan-student-select');
+            if (select) select.value = '';
+            scanCart = [];
+            onScanStudentChange();
+        }
+
+        function setBatchMode(mode) {
+            batchMode = (mode === 'read') ? 'read' : 'loan';
+            const btnLoan = document.getElementById('btn-mode-loan');
+            const btnRead = document.getElementById('btn-mode-read');
+            const durSection = document.getElementById('batch-duration-section');
+            const bar = document.getElementById('scan-session-bar');
+
+            if (btnLoan) btnLoan.classList.toggle('is-active-loan', batchMode === 'loan');
+            if (btnRead) btnRead.classList.toggle('is-active-read', batchMode === 'read');
+            if (durSection) durSection.style.display = (batchMode === 'loan') ? 'block' : 'none';
+            if (bar && getSelectedStudent()) {
+                bar.classList.toggle('is-read-mode', batchMode === 'read');
+            }
+            renderScanCart();
+        }
+
+        function setBatchDuration(days, chipElement) {
+            document.querySelectorAll('.batch-duration-chip').forEach(c => c.classList.remove('is-link'));
+            if (chipElement) chipElement.classList.add('is-link');
+            const customContainer = document.getElementById('batch-custom-date-container');
+            if (customContainer) customContainer.style.display = 'none';
+            const dateInput = document.getElementById('batch-expected-return-date');
+            if (dateInput) dateInput.value = formatDateISO(days);
+        }
+
+        function toggleBatchCustomDate(chipElement) {
+            document.querySelectorAll('.batch-duration-chip').forEach(c => c.classList.remove('is-link'));
+            if (chipElement) chipElement.classList.add('is-link');
+            const customContainer = document.getElementById('batch-custom-date-container');
+            if (customContainer) customContainer.style.display = 'block';
+            const dateInput = document.getElementById('batch-expected-return-date');
+            if (dateInput) dateInput.focus();
+        }
+
+        function setQuickLoanDuration(days, chipElement) {
+            document.querySelectorAll('.quick-duration-chip').forEach(c => c.classList.remove('is-link'));
+            if (chipElement) chipElement.classList.add('is-link');
+            const customContainer = document.getElementById('quick-custom-date-container');
+            if (customContainer) customContainer.style.display = 'none';
+            const dateInput = document.getElementById('quick-loan-expected-date');
+            if (dateInput) dateInput.value = formatDateISO(days);
+        }
+
+        function toggleQuickCustomDate(chipElement) {
+            document.querySelectorAll('.quick-duration-chip').forEach(c => c.classList.remove('is-link'));
+            if (chipElement) chipElement.classList.add('is-link');
+            const customContainer = document.getElementById('quick-custom-date-container');
+            if (customContainer) customContainer.style.display = 'block';
+            const dateInput = document.getElementById('quick-loan-expected-date');
+            if (dateInput) dateInput.focus();
+        }
+
+        function isBookInCart(bookId) {
+            return scanCart.some(item => item.id === bookId);
+        }
+
+        function isSingleCopyCodeAlreadyInCart(code) {
+            const clean = String(code).trim().replace(/-/g, '');
+            return scanCart.some(item => {
+                if (item.fromMultiple) return false;
+                const itemIsbn = item.isbn ? String(item.isbn).trim().replace(/-/g, '') : '';
+                const itemBarcode = item.barcode ? String(item.barcode).trim() : '';
+                return (itemIsbn && itemIsbn === clean) || (itemBarcode && itemBarcode === String(code).trim());
+            });
+        }
+
+        function addBookToCart(book, fromMultiple = false) {
+            if (isBookInCart(book.id)) {
+                showScanToast(i18nScan.alreadyInCart, 'warning', null, null, 2500);
+                return false;
+            }
+            scanCart.push({
+                id: book.id,
+                title: book.title || '',
+                author: book.author || '',
+                image_url: book.image_url || null,
+                isbn: book.isbn || null,
+                barcode: book.barcode || null,
+                fromMultiple: Boolean(fromMultiple)
+            });
+            renderScanCart();
+            showScanToast(
+                i18nScan.bookAdded
+                    .replace('__TITLE__', book.title || '')
+                    .replace('__COUNT__', String(scanCart.length)),
+                'success',
+                null,
+                null,
+                3000
+            );
+            return true;
+        }
+
+        function removeBookFromCart(bookId) {
+            scanCart = scanCart.filter(item => item.id !== bookId);
+            renderScanCart();
+        }
+
+        function clearScanCart() {
+            scanCart = [];
+            renderScanCart();
+        }
+
+        function renderScanCart() {
+            const student = getSelectedStudent();
+            const titleEl = document.getElementById('scan-cart-title');
+            const countEl = document.getElementById('scan-cart-count');
+            const listEl = document.getElementById('scan-cart-list');
+            const emptyHint = document.getElementById('scan-cart-empty-hint');
+            const clearBtn = document.getElementById('btn-clear-cart');
+            const validateBtn = document.getElementById('btn-validate-batch');
+            const validateLabel = document.getElementById('btn-validate-batch-label');
+
+            if (!student) return;
+
+            if (titleEl) {
+                const tpl = (batchMode === 'read') ? i18nScan.cartTitleRead : i18nScan.cartTitleLoan;
+                titleEl.textContent = tpl.replace('__NAME__', student.name);
+            }
+            if (countEl) {
+                countEl.textContent = String(scanCart.length);
+                countEl.classList.toggle('is-success', batchMode === 'read');
+                countEl.classList.toggle('is-link', batchMode !== 'read');
+            }
+
+            if (listEl) {
+                listEl.innerHTML = '';
+                scanCart.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'scan-cart-item';
+
+                    const left = document.createElement('div');
+                    left.className = 'is-flex is-align-items-center';
+                    left.style.gap = '10px';
+                    left.style.minWidth = '0';
+                    left.style.flex = '1';
+
+                    if (showBookCovers && item.image_url) {
+                        const img = document.createElement('img');
+                        img.src = item.image_url;
+                        img.alt = item.title;
+                        img.className = 'scan-cart-thumb';
+                        img.onerror = function() { this.style.display = 'none'; };
+                        left.appendChild(img);
+                    } else {
+                        const ph = document.createElement('div');
+                        ph.className = 'scan-cart-thumb-placeholder';
+                        ph.innerHTML = '<i class="fas fa-book"></i>';
+                        left.appendChild(ph);
+                    }
+
+                    const textWrap = document.createElement('div');
+                    textWrap.style.minWidth = '0';
+                    textWrap.style.flex = '1';
+
+                    const tEl = document.createElement('div');
+                    tEl.className = 'has-text-weight-semibold is-size-7 has-text-dark';
+                    tEl.style.overflow = 'hidden';
+                    tEl.style.textOverflow = 'ellipsis';
+                    tEl.style.whiteSpace = 'nowrap';
+                    tEl.textContent = item.title;
+                    textWrap.appendChild(tEl);
+
+                    if (item.author) {
+                        const aEl = document.createElement('div');
+                        aEl.className = 'is-size-7 has-text-grey';
+                        aEl.style.overflow = 'hidden';
+                        aEl.style.textOverflow = 'ellipsis';
+                        aEl.style.whiteSpace = 'nowrap';
+                        aEl.textContent = item.author;
+                        textWrap.appendChild(aEl);
+                    }
+
+                    left.appendChild(textWrap);
+                    row.appendChild(left);
+
+                    const rmBtn = document.createElement('button');
+                    rmBtn.type = 'button';
+                    rmBtn.className = 'button is-small is-light is-rounded has-text-danger';
+                    rmBtn.style.flexShrink = '0';
+                    rmBtn.title = i18nScan.removeLabel;
+                    rmBtn.setAttribute('aria-label', i18nScan.removeLabel);
+                    rmBtn.innerHTML = '<span class="icon is-small"><i class="fas fa-times"></i></span>';
+                    rmBtn.onclick = () => removeBookFromCart(item.id);
+                    row.appendChild(rmBtn);
+
+                    listEl.appendChild(row);
+                });
+            }
+
+            const hasItems = scanCart.length > 0;
+            if (emptyHint) emptyHint.style.display = hasItems ? 'none' : 'block';
+            if (clearBtn) clearBtn.style.display = hasItems ? 'inline-flex' : 'none';
+            if (validateBtn && validateLabel) {
+                validateBtn.style.display = hasItems ? 'flex' : 'none';
+                validateBtn.classList.toggle('is-success', batchMode === 'read');
+                validateBtn.classList.toggle('is-link', batchMode !== 'read');
+
+                let labelTpl;
+                if (batchMode === 'read') {
+                    labelTpl = (scanCart.length === 1) ? i18nScan.validateOneRead : i18nScan.validateManyReads;
+                } else {
+                    labelTpl = (scanCart.length === 1) ? i18nScan.validateOneLoan : i18nScan.validateManyLoans;
+                }
+                validateLabel.textContent = labelTpl
+                    .replace('__COUNT__', String(scanCart.length))
+                    .replace('__NAME__', student.name);
+            }
+        }
+
+        function resumeScannerQuickly(delayMs = 900) {
+            const overlay = document.getElementById('scan-progress-overlay');
+            setTimeout(() => {
+                if (overlay) overlay.style.display = 'none';
+                isProcessingDetection = false;
+                resetScannerUI();
+                startScanner();
+            }, delayMs);
+        }
+
+        function submitBatchLoans() {
+            const student = getSelectedStudent();
+            if (!student) {
+                showScanToast(i18nScan.selectStudentFirst, 'warning');
+                return;
+            }
+            if (scanCart.length === 0) return;
+
+            const btn = document.getElementById('btn-validate-batch');
+            if (btn) btn.classList.add('is-loading');
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '';
+            const expectedDateEl = document.getElementById('batch-expected-return-date');
+            const payload = {
+                student_id: student.id,
+                book_ids: scanCart.map(b => b.id),
+                mode: batchMode,
+                expected_return_date: (batchMode === 'loan' && expectedDateEl) ? expectedDateEl.value : null
+            };
+
+            fetch(batchLoanUrl, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(async res => {
+                const resData = await res.json().catch(() => ({}));
+                return { ok: res.ok, status: res.status, data: resData };
+            })
+            .then(({ ok, data }) => {
+                if (btn) btn.classList.remove('is-loading');
+                if (!ok) {
+                    if (Array.isArray(data.conflict_book_ids) && data.conflict_book_ids.length > 0) {
+                        scanCart = scanCart.filter(b => !data.conflict_book_ids.includes(b.id));
+                        renderScanCart();
+                    }
+                    showScanToast(data.message || data.error || i18nScan.genericError, 'danger', null, null, 6000);
+                    return;
+                }
+
+                playBeep();
+                if (navigator.vibrate) {
+                    try { navigator.vibrate([100, 50, 100]); } catch (e) {}
+                }
+                scanCart = [];
+                renderScanCart();
+                showScanToast(data.message || i18nScan.loanSavedTitle, 'success', null, null, 5000);
+            })
+            .catch(err => {
+                console.error("Erreur validation groupée :", err);
+                if (btn) btn.classList.remove('is-loading');
+                showScanToast(i18nScan.genericError, 'danger');
+            });
+        }
+
         function confirmAndProceed(code) {
             if (isProcessingDetection) return;
+
+            const activeStudent = getSelectedStudent();
+            // Protection anti-doublon sans consommer de quota de scan en mode groupé
+            if (activeStudent && isSingleCopyCodeAlreadyInCart(code)) {
+                isProcessingDetection = true;
+                showScanToast(i18nScan.alreadyInCart, 'warning', null, null, 2500);
+                setTimeout(() => {
+                    isProcessingDetection = false;
+                }, 1100);
+                return;
+            }
+
             isProcessingDetection = true;
 
             // Retours sensoriels immédiats (bip + vibration)
@@ -752,7 +1595,7 @@
                 overlay.style.display = "flex";
             }
 
-            // Court délai de 300ms pour laisser voir la confirmation
+            // Court délai de 250ms pour laisser voir la confirmation
             setTimeout(() => {
                 fetch("{{ url_for('livre.livre_exist', isbn='CODE_PARAM') }}".replace("CODE_PARAM", encodeURIComponent(code)))
                     .then(response => {
@@ -766,26 +1609,85 @@
                         return response.json();
                     })
                     .then(data => {
+                        // Cas 0 : Carte de lecteur élève (ELEVE-<id>)
+                        if (data.is_student) {
+                            if (overlay) overlay.style.display = "none";
+                            if (data.error || !data.student_id) {
+                                showScanToast(i18nScan.studentNotFound, 'warning');
+                                resumeScannerQuickly(400);
+                                return;
+                            }
+                            const select = document.getElementById('scan-student-select');
+                            if (select) {
+                                select.value = String(data.student_id);
+                                onScanStudentChange();
+                            }
+                            showScanToast(
+                                i18nScan.studentSelected.replace('__NAME__', data.student_display_name || data.student_name || ''),
+                                'info',
+                                null,
+                                null,
+                                4000
+                            );
+                            resumeScannerQuickly(500);
+                            return;
+                        }
+
+                        if (typeof data.scans_used === 'number' && typeof data.max_scans === 'number') {
+                            updateQuotaPill(data.scans_used, data.max_scans);
+                        }
+
                         if (data.error) {
                             console.info("Livre non trouvé en base locale :", code);
+                            const addUrl = (data.is_isbn || isISBN(code))
+                                ? `/livre/ajout?isbn=${encodeURIComponent(code)}&from_scan=1`
+                                : `/livre/ajout?barcode=${encodeURIComponent(code)}&from_scan=1`;
+
+                            // Si un panier groupé est en cours, ne pas faire perdre la sélection
+                            if (getSelectedStudent() && scanCart.length > 0) {
+                                if (overlay) overlay.style.display = "none";
+                                showScanToast(i18nScan.unknownBookGrouped, 'warning', addUrl, i18nScan.addBookLink, 6000);
+                                resumeScannerQuickly(400);
+                                return;
+                            }
+
                             if (barFill) barFill.style.width = "75%";
                             if (titleEl) titleEl.textContent = {{ _("Livre non catalogué")|tojson }};
                             if (descEl) descEl.textContent = {{ _("Recherche des métadonnées et de la couverture (BnF, Google Books)...")|tojson }};
 
                             setTimeout(() => {
                                 if (barFill) barFill.style.width = "95%";
-                                if (data.is_isbn || isISBN(code)) {
-                                    window.location.href = `/livre/ajout?isbn=${encodeURIComponent(code)}&from_scan=1`;
-                                } else {
-                                    window.location.href = `/livre/ajout?barcode=${encodeURIComponent(code)}&from_scan=1`;
-                                }
+                                window.location.href = addUrl;
                             }, 350);
                             return;
                         }
 
                         if (barFill) barFill.style.width = "100%";
+                        const currentStudent = getSelectedStudent();
 
                         if (data.multiple) {
+                            if (currentStudent && Array.isArray(data.books)) {
+                                if (overlay) overlay.style.display = "none";
+                                const availableCopy = data.books.find(b => !b.is_loaned && !isBookInCart(b.id));
+                                if (availableCopy) {
+                                    addBookToCart(availableCopy, true);
+                                    resumeScannerQuickly(700);
+                                } else if (data.books.some(b => !b.is_loaned)) {
+                                    showScanToast(i18nScan.allCopiesInCart, 'warning', null, null, 3000);
+                                    resumeScannerQuickly(600);
+                                } else {
+                                    showScanToast(
+                                        i18nScan.allCopiesLoaned,
+                                        'warning',
+                                        `/livre?search=isbn:${encodeURIComponent(code)}`,
+                                        i18nScan.viewCopies,
+                                        5000
+                                    );
+                                    resumeScannerQuickly(600);
+                                }
+                                return;
+                            }
+
                             if (titleEl) titleEl.textContent = {{ _("Plusieurs exemplaires trouvés !")|tojson }};
                             if (descEl) descEl.textContent = {{ _("Affichage de la liste...")|tojson }};
                             setTimeout(() => {
@@ -795,13 +1697,15 @@
                             // Cas B : Le livre est actuellement prêté -> Proposer le retour immédiat
                             if (overlay) overlay.style.display = "none";
                             showReturnPromptModal(data);
+                        } else if (currentStudent) {
+                            // Cas A1 : Mode groupé actif -> Ajouter directement au panier et reprendre la caméra
+                            if (overlay) overlay.style.display = "none";
+                            addBookToCart(data, false);
+                            resumeScannerQuickly(700);
                         } else {
-                            // Cas A : Le livre est en rayon (disponible) -> Ouvrir directement la fiche en mode prêt
-                            if (titleEl) titleEl.textContent = {{ _("Livre disponible dans votre classe !")|tojson }};
-                            if (descEl) descEl.textContent = {{ _("Ouverture du prêt...")|tojson }};
-                            setTimeout(() => {
-                                window.location.href = `/livre/${data.id}?action=pret`;
-                            }, 300);
+                            // Cas A2 : Mode scan libre -> Ouvrir la modale de prêt rapide / livre lu sur place
+                            if (overlay) overlay.style.display = "none";
+                            showQuickLoanModal(data);
                         }
                     })
                     .catch(error => {
@@ -819,7 +1723,7 @@
                             }, 1200);
                         }
                     });
-            }, 300);
+            }, 250);
         }
 
         function handleDetectedCode(rawCode) {
@@ -1063,13 +1967,190 @@
             chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
         }
 
-                // Saisie manuelle de code-barres
+        // Saisie manuelle de code-barres (ou douchette USB)
         function submitManualCode() {
             const input = document.getElementById('manual-scan-input');
             if (!input) return;
             const code = input.value.trim();
-            if (!code) return;
-            handleDetectedCode(code);
+            if (!code || !isValidCode(code)) return;
+            input.value = '';
+            confirmAndProceed(code);
+        }
+
+        // Modale Prêt Rapide / Livre Lu (mode libre)
+        function showQuickLoanModal(bookData) {
+            currentQuickLoanBook = bookData;
+            const modal = document.getElementById('modalQuickLoan');
+            const titleEl = document.getElementById('quick-loan-book-title');
+            const authorEl = document.getElementById('quick-loan-book-author');
+            const coverEl = document.getElementById('quick-loan-cover');
+            const placeholderEl = document.getElementById('quick-loan-cover-placeholder');
+            const viewBtn = document.getElementById('btn-quick-view-book');
+            const bodyEl = document.getElementById('quick-loan-body');
+            const btnsEl = document.getElementById('quick-loan-buttons');
+            const feedbackEl = document.getElementById('quick-loan-success-feedback');
+            const continueEl = document.getElementById('quick-loan-continue-buttons');
+            const errEl = document.getElementById('quick-loan-error');
+            const studentSel = document.getElementById('quick-loan-student-select');
+
+            if (titleEl) titleEl.textContent = bookData.title || {{ _("Livre")|tojson }};
+            if (authorEl) {
+                authorEl.textContent = bookData.author || '';
+                authorEl.style.display = bookData.author ? 'block' : 'none';
+            }
+            if (coverEl && placeholderEl) {
+                if (showBookCovers && bookData.image_url) {
+                    coverEl.src = bookData.image_url;
+                    coverEl.alt = bookData.title || '';
+                    coverEl.style.display = 'block';
+                    placeholderEl.style.display = 'none';
+                } else {
+                    coverEl.style.display = 'none';
+                    placeholderEl.style.display = 'flex';
+                }
+            }
+            if (viewBtn) viewBtn.href = `/livre/${bookData.id}`;
+            if (errEl) {
+                errEl.style.display = 'none';
+                errEl.textContent = '';
+            }
+            if (studentSel) studentSel.value = '';
+
+            if (bodyEl) bodyEl.style.display = 'block';
+            if (btnsEl) btnsEl.style.display = 'block';
+            if (feedbackEl) feedbackEl.style.display = 'none';
+            if (continueEl) continueEl.style.display = 'none';
+
+            if (modal) modal.classList.add('is-active');
+            stopScanner();
+        }
+
+        function closeQuickLoanModal(resumeScanner = true) {
+            const modal = document.getElementById('modalQuickLoan');
+            if (modal) modal.classList.remove('is-active');
+            currentQuickLoanBook = null;
+            if (resumeScanner) {
+                isProcessingDetection = false;
+                resetScannerUI();
+                startScanner();
+            }
+        }
+
+        function submitQuickLoan(mode) {
+            if (!currentQuickLoanBook) return;
+            const studentSel = document.getElementById('quick-loan-student-select');
+            const errEl = document.getElementById('quick-loan-error');
+            const studentId = studentSel ? studentSel.value : '';
+
+            if (!studentId) {
+                if (errEl) {
+                    errEl.textContent = i18nScan.selectStudentFirst;
+                    errEl.style.display = 'block';
+                }
+                if (studentSel) studentSel.focus();
+                return;
+            }
+            if (errEl) errEl.style.display = 'none';
+
+            const btn = document.getElementById(mode === 'read' ? 'btn-quick-mark-read' : 'btn-quick-confirm-loan');
+            if (btn) btn.classList.add('is-loading');
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '';
+            const dateInput = document.getElementById('quick-loan-expected-date');
+
+            fetch(batchLoanUrl, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    student_id: parseInt(studentId, 10),
+                    book_ids: [currentQuickLoanBook.id],
+                    mode: mode,
+                    expected_return_date: (mode === 'loan' && dateInput) ? dateInput.value : null
+                })
+            })
+            .then(async res => {
+                const resData = await res.json().catch(() => ({}));
+                return { ok: res.ok, data: resData };
+            })
+            .then(({ ok, data }) => {
+                if (btn) btn.classList.remove('is-loading');
+                if (!ok) {
+                    if (errEl) {
+                        errEl.textContent = data.message || data.error || i18nScan.genericError;
+                        errEl.style.display = 'block';
+                    }
+                    return;
+                }
+
+                const bodyEl = document.getElementById('quick-loan-body');
+                const btnsEl = document.getElementById('quick-loan-buttons');
+                const feedbackEl = document.getElementById('quick-loan-success-feedback');
+                const continueEl = document.getElementById('quick-loan-continue-buttons');
+                const titleEl = document.getElementById('quick-loan-success-title');
+                const descEl = document.getElementById('quick-loan-success-desc');
+
+                if (titleEl) titleEl.textContent = (mode === 'read') ? i18nScan.readSavedTitle : i18nScan.loanSavedTitle;
+                if (descEl) descEl.textContent = data.message || '';
+
+                if (bodyEl) bodyEl.style.display = 'none';
+                if (btnsEl) btnsEl.style.display = 'none';
+                if (feedbackEl) feedbackEl.style.display = 'block';
+                if (continueEl) continueEl.style.display = 'block';
+
+                if (navigator.vibrate) {
+                    try { navigator.vibrate([100, 50, 100]); } catch (e) {}
+                }
+
+                setTimeout(() => {
+                    const modal = document.getElementById('modalQuickLoan');
+                    if (modal && modal.classList.contains('is-active')) {
+                        closeQuickLoanModal(true);
+                    }
+                }, 1600);
+            })
+            .catch(err => {
+                console.error("Erreur prêt rapide :", err);
+                if (btn) btn.classList.remove('is-loading');
+                if (errEl) {
+                    errEl.textContent = i18nScan.genericError;
+                    errEl.style.display = 'block';
+                }
+            });
+        }
+
+        function promoteQuickLoanToBatch() {
+            if (!currentQuickLoanBook) return;
+            const quickSel = document.getElementById('quick-loan-student-select');
+            const errEl = document.getElementById('quick-loan-error');
+            const studentId = quickSel ? quickSel.value : '';
+
+            if (!studentId) {
+                if (errEl) {
+                    errEl.textContent = i18nScan.selectStudentFirst;
+                    errEl.style.display = 'block';
+                }
+                if (quickSel) quickSel.focus();
+                return;
+            }
+
+            const bookToAdd = currentQuickLoanBook;
+            const quickDateEl = document.getElementById('quick-loan-expected-date');
+            const batchDateEl = document.getElementById('batch-expected-return-date');
+            if (quickDateEl && batchDateEl && quickDateEl.value) {
+                batchDateEl.value = quickDateEl.value;
+            }
+
+            const mainSel = document.getElementById('scan-student-select');
+            if (mainSel) {
+                mainSel.value = studentId;
+                onScanStudentChange();
+            }
+            addBookToCart(bookToAdd, false);
+            closeQuickLoanModal(true);
         }
 
         // Gestion de la modale de retour express au scan
@@ -1085,6 +2166,7 @@
             const promptButtons = document.getElementById('return-prompt-buttons');
             const successFeedback = document.getElementById('return-success-feedback');
             const continueButtons = document.getElementById('return-continue-buttons');
+            const addToCartBtn = document.getElementById('btn-return-add-to-cart');
 
             if (titleEl) titleEl.textContent = data.title || {{ _("Livre")|tojson }};
             if (borrowerEl) borrowerEl.textContent = data.borrower_name || {{ _("un élève")|tojson }};
@@ -1094,6 +2176,7 @@
             if (promptButtons) promptButtons.style.display = 'block';
             if (successFeedback) successFeedback.style.display = 'none';
             if (continueButtons) continueButtons.style.display = 'none';
+            if (addToCartBtn) addToCartBtn.style.display = 'none';
 
             if (modal) modal.classList.add('is-active');
             stopScanner();
@@ -1108,6 +2191,12 @@
                 resetScannerUI();
                 startScanner();
             }
+        }
+
+        function addReturnedBookToCart() {
+            if (!currentReturnData || !getSelectedStudent()) return;
+            addBookToCart(currentReturnData, false);
+            closeReturnPromptModal(true);
         }
 
         function confirmScanReturn() {
@@ -1133,20 +2222,31 @@
                 const promptButtons = document.getElementById('return-prompt-buttons');
                 const successFeedback = document.getElementById('return-success-feedback');
                 const continueButtons = document.getElementById('return-continue-buttons');
+                const addToCartBtn = document.getElementById('btn-return-add-to-cart');
+                const addToCartLabel = document.getElementById('btn-return-add-to-cart-label');
 
                 if (promptBody) promptBody.style.display = 'none';
                 if (promptButtons) promptButtons.style.display = 'none';
                 if (successFeedback) successFeedback.style.display = 'block';
                 if (continueButtons) continueButtons.style.display = 'block';
 
+                const activeStudent = getSelectedStudent();
+                if (activeStudent && addToCartBtn && addToCartLabel) {
+                    addToCartLabel.textContent = i18nScan.addToCartFor.replace('__NAME__', activeStudent.name);
+                    addToCartBtn.style.display = 'flex';
+                }
+
                 if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
 
-                setTimeout(() => {
-                    const modal = document.getElementById('modalReturnPrompt');
-                    if (modal && modal.classList.contains('is-active')) {
-                        closeReturnPromptModal(true);
-                    }
-                }, 1800);
+                // Si pas en mode groupé, refermer automatiquement après 1.8s
+                if (!activeStudent) {
+                    setTimeout(() => {
+                        const modal = document.getElementById('modalReturnPrompt');
+                        if (modal && modal.classList.contains('is-active')) {
+                            closeReturnPromptModal(true);
+                        }
+                    }, 1800);
+                }
             })
             .catch(err => {
                 console.error("Erreur retour emprunt :", err);
@@ -1157,12 +2257,14 @@
 
         window.addEventListener('beforeunload', stopScanner);
 
-        // Démarrage initial avec la caméra arrière en 1×
-        document.addEventListener('DOMContentLoaded', () => {
+        // Initialisation de la session élève (si ?student_id= présent) et démarrage caméra
+        function initScanPage() {
+            onScanStudentChange();
             startScanner();
-        });
+        }
+        document.addEventListener('DOMContentLoaded', initScanPage);
         if (document.readyState !== 'loading') {
-            startScanner();
+            initScanPage();
         }
     </script>
 
