@@ -5,6 +5,7 @@ pdf_documents.py : Génération serveur (fpdf2) de documents PDF institutionnels
 """
 
 import logging
+import os
 import secrets
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -285,7 +286,8 @@ _DPA_I18N = {
             ),
             (
                 "4. Hébergement, souveraineté et absence d'exploitation commerciale",
-                ("• Les bases de données et sauvegardes applicatives sont hébergées exclusivement en Europe / Suisse.\n"
+                ("• La plateforme est exploitée directement par l'Éditeur sur un serveur privé dédié situé en Suisse (Canton de Vaud), "
+                "avec sauvegardes quotidiennes chiffrées hors site chez Oracle Cloud Infrastructure (région Zurich, Suisse).\n"
                 "• Le Sous-traitant s'interdit toute vente, location, cession ou partage des données d'élèves ou d'enseignants à des fins commerciales, "
                 "publicitaires ou de profilage. Aucun traceur publicitaire tiers n'est intégré dans l'espace connecté."),
             ),
@@ -298,9 +300,9 @@ _DPA_I18N = {
             ),
             (
                 "6. Sous-traitants ultérieurs",
-                ("• Hébergement serveur & sauvegardes : prestataire d'infrastructure situé en Europe / Suisse.\n"
-                "• Facturation & paiements (Stripe Payments Europe, Ltd.) : traite uniquement les coordonnées administratives de facturation ; "
-                "n'a aucun accès aux listes d'élèves ni aux données pédagogiques."),
+                ("• Sauvegardes chiffrées : Oracle Cloud Infrastructure — région Zurich, Suisse (eu-zurich-1).\n"
+                "• Facturation (Stripe Payments Europe, Ltd.) & e-mails transactionnels (Google / Gmail SMTP, DPF & CCT) : zéro accès aux données d'élèves.\n"
+                "• Enrichissement bibliographique (Google Books, BnF, OpenLibrary) : seuls les numéros ISBN sont transmis (zéro donnée personnelle)."),
             ),
             (
                 "7. Droits des personnes, notification de violation et fin de contrat",
@@ -353,7 +355,8 @@ _DPA_I18N = {
             ),
             (
                 "4. Hosting, Sovereignty and No Commercial Exploitation",
-                ("• Application databases and backups are hosted exclusively in Europe / Switzerland.\n"
+                ("• The application and active database run on dedicated private infrastructure operated directly by the Publisher in Switzerland "
+                "(Canton of Vaud), with automated daily encrypted off-site backups on Oracle Cloud Infrastructure (Zurich region, Switzerland).\n"
                 "• The Processor strictly refrains from selling, renting, sharing or using student or teacher data for commercial, "
                 "advertising or profiling purposes. No third-party ad trackers are loaded inside the authenticated application."),
             ),
@@ -366,9 +369,9 @@ _DPA_I18N = {
             ),
             (
                 "6. Sub-processors",
-                ("• Server hosting & backups: infrastructure provider located in Europe / Switzerland.\n"
-                "• Billing & payments (Stripe Payments Europe, Ltd.): processes administrative billing details only; "
-                "has zero access to student lists or classroom library data."),
+                ("• Encrypted off-site backups: Oracle Cloud Infrastructure — Zurich region, Switzerland (eu-zurich-1).\n"
+                "• Billing (Stripe Payments Europe, Ltd.) & transactional emails (Google / Gmail SMTP, DPF & SCCs): zero access to student data.\n"
+                "• Book metadata lookup (Google Books, BnF, OpenLibrary): only ISBN numbers are transmitted (zero personal data)."),
             ),
             (
                 "7. Data Subject Rights, Breach Notification and End of Contract",
@@ -421,7 +424,8 @@ _DPA_I18N = {
             ),
             (
                 "4. Hosting, Datensouveränität und Ausschluss kommerzieller Nutzung",
-                ("• Datenbanken und Backups werden ausschliesslich auf Servern in Europa / der Schweiz gespeichert.\n"
+                ("• Anwendung und Datenbank werden direkt vom Herausgeber auf eigener privater Infrastruktur in der Schweiz (Kanton Waadt) betrieben, "
+                "mit täglichen verschlüsselten Offsite-Backups bei Oracle Cloud Infrastructure (Region Zürich, Schweiz).\n"
                 "• Verkauf, Vermietung, Weitergabe oder Nutzung von Schüler- oder Lehrpersonendaten zu Werbe- oder Profilingzwecken "
                 "sind strikt ausgeschlossen. Im angemeldeten Bereich werden keine Werbe-Tracker eingesetzt."),
             ),
@@ -434,9 +438,9 @@ _DPA_I18N = {
             ),
             (
                 "6. Unterauftragsverarbeiter",
-                ("• Server-Hosting & Backups: Infrastrukturanbieter mit Standort in Europa / der Schweiz.\n"
-                "• Abrechnung & Zahlungen (Stripe Payments Europe, Ltd.): verarbeitet ausschliesslich Rechnungsdaten und "
-                "hat keinerlei Zugriff auf Schülerlisten oder pädagogische Daten."),
+                ("• Verschlüsselte Offsite-Backups: Oracle Cloud Infrastructure — Region Zürich, Schweiz (eu-zurich-1).\n"
+                "• Abrechnung (Stripe Payments Europe, Ltd.) & Transaktions-E-Mails (Google / Gmail SMTP, DPF & SCC): kein Zugriff auf Schülerdaten.\n"
+                "• Buchmetadaten (Google Books, BnF, OpenLibrary): es werden ausschliesslich ISBN-Nummern übermittelt (keine Personendaten)."),
             ),
             (
                 "7. Betroffenenrechte, Meldepflicht und Vertragsende",
@@ -628,7 +632,11 @@ def generate_school_quote_pdf(
     pdf.set_x(18)
     pdf.line_cell(80, 5, "Robin Forestier — Livres en Classe")
     pdf.font("", 8.5)
-    for line in t["provider_lines"]:
+    publisher_addr = _clean_text(os.getenv("PUBLISHER_ADDRESS", ""))
+    provider_lines = list(t["provider_lines"])
+    if publisher_addr and len(provider_lines) >= 2:
+        provider_lines[1] = publisher_addr[:58]
+    for line in provider_lines:
         pdf.set_x(18)
         pdf.line_cell(80, 4.4, line)
 

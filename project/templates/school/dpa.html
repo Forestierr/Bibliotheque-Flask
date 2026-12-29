@@ -33,10 +33,10 @@
                 <div class="box" style="height: 100%; border-radius: 14px;">
                     <h3 class="title is-5 mb-2" style="color: #1e3a8a;">
                         <span class="icon has-text-link mr-1"><i class="fas fa-server"></i></span>
-                        {{ _("Données hébergées en Europe / Suisse") }}
+                        {{ _("Hébergement en Suisse (Vaud + Zurich)") }}
                     </h3>
                     <p class="is-size-6 has-text-grey">
-                        {{ _("Les bases de données applicatives et leurs sauvegardes sont hébergées exclusivement en Europe et en Suisse, dans le strict respect du RGPD (UE) et de la nLPD suisse.") }}
+                        {{ _("La base de données active est exploitée directement par l'Éditeur sur un serveur privé dédié en Suisse (Canton de Vaud), avec sauvegardes chiffrées quotidiennes chez Oracle Cloud Infrastructure à Zurich (Suisse).") }}
                     </p>
                 </div>
             </div>
@@ -75,6 +75,52 @@
             </div>
         </div>
 
+        <!-- Transparence DPO : Sous-traitants ultérieurs -->
+        <div class="box mb-5 p-5" style="border-radius: 14px; border: 1px solid #e2e8f0;">
+            <h2 class="title is-5 mb-3" style="color: #0f172a;">
+                <span class="icon has-text-link mr-1"><i class="fas fa-sitemap"></i></span>
+                {{ _("Registre transparent des sous-traitants ultérieurs") }}
+            </h2>
+            <div class="table-container mb-0">
+                <table class="table is-fullwidth is-striped is-size-7 mb-0">
+                    <thead>
+                        <tr>
+                            <th>{{ _("Composant") }}</th>
+                            <th>{{ _("Prestataire / Localisation") }}</th>
+                            <th>{{ _("Données concernées") }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="has-text-weight-semibold">{{ _("Serveur applicatif & BDD") }}</td>
+                            <td>{{ _("Infrastructure privée dédiée de l'Éditeur — Canton de Vaud, Suisse") }}</td>
+                            <td>{{ _("Catalogue, comptes, élèves & prêts (accès exclusif de l'Éditeur)") }}</td>
+                        </tr>
+                        <tr>
+                            <td class="has-text-weight-semibold">{{ _("Sauvegardes hors site") }}</td>
+                            <td>Oracle Cloud Infrastructure — {{ _("Zurich, Suisse (eu-zurich-1)") }}</td>
+                            <td>{{ _("Archives chiffrées avant transfert") }}</td>
+                        </tr>
+                        <tr>
+                            <td class="has-text-weight-semibold">{{ _("Facturation & paiements") }}</td>
+                            <td>Stripe Payments Europe, Ltd. ({{ _("Irlande / USA — DPF & CCT") }})</td>
+                            <td>{{ _("Coordonnées de facturation uniquement (zéro donnée élève)") }}</td>
+                        </tr>
+                        <tr>
+                            <td class="has-text-weight-semibold">{{ _("E-mails transactionnels") }}</td>
+                            <td>Google (Gmail SMTP — {{ _("DPF & CCT") }})</td>
+                            <td>{{ _("E-mails de vérification, invitations & facturation (zéro donnée élève)") }}</td>
+                        </tr>
+                        <tr>
+                            <td class="has-text-weight-semibold">{{ _("Métadonnées livres") }}</td>
+                            <td>Google Books, BnF, OpenLibrary</td>
+                            <td>{{ _("Numéros ISBN uniquement (aucune donnée personnelle)") }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- Téléchargement du DPA PDF -->
         <div class="box p-5" style="border-radius: 16px; border: 1.5px solid #bfdbfe; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);">
             <h2 class="title is-4 mb-2" style="color: #1e3a8a;">
@@ -94,22 +140,20 @@
                             <input class="input" type="text" id="dpa_school_name" name="school_name" placeholder="{{ _('Ex : École primaire Jean Jaurès') }}">
                         </div>
                     </div>
-                    <div class="column is-5">
+                    <div class="column is-4">
                         <div class="field">
                             <label class="label is-small" for="dpa_school_address">{{ _("Adresse de l'établissement (facultatif)") }}</label>
                             <input class="input" type="text" id="dpa_school_address" name="school_address" placeholder="{{ _('Rue, code postal, ville') }}">
                         </div>
                     </div>
-                    <div class="column is-2">
+                    <div class="column is-3">
                         <div class="field">
                             <label class="label is-small" for="dpa_country">{{ _("Pays") }}</label>
                             <div class="select is-fullwidth">
                                 <select id="dpa_country" name="country">
-                                    <option value="FR">FR</option>
-                                    <option value="CH">CH</option>
-                                    <option value="BE">BE</option>
-                                    <option value="LU">LU</option>
-                                    <option value="CA">CA</option>
+                                    {% for code, label in school_countries %}
+                                    <option value="{{ code }}" {% if code == default_country %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
                                 </select>
                             </div>
                         </div>

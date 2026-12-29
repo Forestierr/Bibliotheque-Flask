@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 15:22+0100\n"
+"POT-Creation-Date: 2026-12-29 15:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -33,7 +33,7 @@ msgid "Établissement « %(name)s » créé avec %(seats)d licences."
 msgstr "Établissement « %(name)s » créé avec %(seats)d licences."
 
 #: project/admin.py:1354 project/admin.py:1407 project/admin.py:1460
-#: project/school.py:1135 project/school.py:1647 project/school.py:1868
+#: project/school.py:1183 project/school.py:1695 project/school.py:1916
 msgid "Établissement introuvable."
 msgstr "Établissement introuvable."
 
@@ -554,7 +554,7 @@ msgstr "Guide non trouvé"
 msgid "Ressource non trouvée"
 msgstr "Ressource non trouvée"
 
-#: project/school.py:99
+#: project/school.py:101
 #, python-format
 msgid ""
 "Veuillez saisir un nombre entier de classes compris entre %(min)d et "
@@ -563,7 +563,7 @@ msgstr ""
 "Veuillez saisir un nombre entier de classes compris entre %(min)d et "
 "%(max)d."
 
-#: project/school.py:105
+#: project/school.py:107
 #, python-format
 msgid ""
 "Le Pack Établissement nécessite au minimum %(min)d classes (vous avez "
@@ -574,7 +574,7 @@ msgstr ""
 "saisi %(val)d). Pour moins de %(min)d classes, utilisez la formule "
 "individuelle sur la page Tarifs."
 
-#: project/school.py:111
+#: project/school.py:113
 #, python-format
 msgid ""
 "Le maximum en ligne est de %(max)d classes. Contactez-nous pour un "
@@ -583,15 +583,23 @@ msgstr ""
 "Le maximum en ligne est de %(max)d classes. Contactez-nous pour un "
 "déploiement académique sur mesure."
 
-#: project/school.py:333
+#: project/school.py:337
 msgid "Veuillez renseigner le nom de votre établissement ou mairie."
 msgstr "Veuillez renseigner le nom de votre établissement ou mairie."
 
-#: project/school.py:502
+#: project/school.py:519 project/school.py:745
+msgid ""
+"Veuillez confirmer votre habilitation et accepter les CGV ainsi que "
+"l'Accord de Sous-Traitance (DPA) avant de continuer."
+msgstr ""
+"Veuillez confirmer votre habilitation et accepter les CGV ainsi que "
+"l'Accord de Sous-Traitance (DPA) avant de continuer."
+
+#: project/school.py:533
 msgid "Veuillez renseigner le nom de votre établissement."
 msgstr "Veuillez renseigner le nom de votre établissement."
 
-#: project/school.py:510 project/subscription.py:122
+#: project/school.py:541 project/subscription.py:122
 msgid ""
 "Le service de paiement Stripe est en cours de configuration. Contactez "
 "l'administrateur."
@@ -599,7 +607,7 @@ msgstr ""
 "Le service de paiement Stripe est en cours de configuration. Contactez "
 "l'administrateur."
 
-#: project/school.py:620
+#: project/school.py:651
 msgid ""
 "Une erreur est survenue lors de l'accès au paiement Stripe. Veuillez "
 "réessayer."
@@ -607,11 +615,11 @@ msgstr ""
 "Une erreur est survenue lors de l'accès au paiement Stripe. Veuillez "
 "réessayer."
 
-#: project/school.py:646 project/subscription.py:292
+#: project/school.py:677 project/subscription.py:292
 msgid "Session de paiement invalide ou expirée."
 msgstr "Session de paiement invalide ou expirée."
 
-#: project/school.py:659
+#: project/school.py:690
 #, python-format
 msgid ""
 "Félicitations ! Votre Pack Établissement « %(name)s » (%(seats)d "
@@ -620,7 +628,7 @@ msgstr ""
 "Félicitations ! Votre Pack Établissement « %(name)s » (%(seats)d "
 "licences) est actif."
 
-#: project/school.py:713
+#: project/school.py:761
 msgid ""
 "Veuillez renseigner le nom de l'établissement, son adresse complète et "
 "l'e-mail de facturation."
@@ -628,7 +636,7 @@ msgstr ""
 "Veuillez renseigner le nom de l'établissement, son adresse complète et "
 "l'e-mail de facturation."
 
-#: project/school.py:738
+#: project/school.py:786
 msgid ""
 "Une facture administrative est déjà en attente de règlement pour cet "
 "établissement."
@@ -636,7 +644,7 @@ msgstr ""
 "Une facture administrative est déjà en attente de règlement pour cet "
 "établissement."
 
-#: project/school.py:752
+#: project/school.py:800
 msgid ""
 "Une facture Pack Établissement est déjà en cours de règlement pour votre "
 "compte."
@@ -644,7 +652,7 @@ msgstr ""
 "Une facture Pack Établissement est déjà en cours de règlement pour votre "
 "compte."
 
-#: project/school.py:765 project/subscription.py:470
+#: project/school.py:813 project/subscription.py:470
 msgid ""
 "Le service de facturation Stripe est en cours de configuration. Contactez"
 " l'administrateur."
@@ -652,7 +660,7 @@ msgstr ""
 "Le service de facturation Stripe est en cours de configuration. Contactez"
 " l'administrateur."
 
-#: project/school.py:946
+#: project/school.py:994
 #, python-format
 msgid ""
 "Facture administrative générée ! Votre établissement « %(name)s » et ses "
@@ -661,7 +669,7 @@ msgstr ""
 "Facture administrative générée ! Votre établissement « %(name)s » et ses "
 "%(seats)d licences sont débloqués immédiatement pour 30 jours."
 
-#: project/school.py:962
+#: project/school.py:1010
 msgid ""
 "Une erreur est survenue lors de la génération de la facture "
 "établissement. Veuillez réessayer."
@@ -669,19 +677,19 @@ msgstr ""
 "Une erreur est survenue lors de la génération de la facture "
 "établissement. Veuillez réessayer."
 
-#: project/school.py:976
+#: project/school.py:1024
 msgid "Accès réservé au directeur ou référent de l'établissement."
 msgstr "Accès réservé au directeur ou référent de l'établissement."
 
-#: project/school.py:983
+#: project/school.py:1031
 msgid "Aucun portail de facturation Stripe n'est associé à cet établissement."
 msgstr "Aucun portail de facturation Stripe n'est associé à cet établissement."
 
-#: project/school.py:998
+#: project/school.py:1046
 msgid "Impossible d'ouvrir le portail de facturation pour le moment."
 msgstr "Impossible d'ouvrir le portail de facturation pour le moment."
 
-#: project/school.py:1019
+#: project/school.py:1067
 msgid ""
 "Vous n'êtes rattaché(e) à aucun établissement pour le moment. Découvrez "
 "le Pack Établissement !"
@@ -689,12 +697,12 @@ msgstr ""
 "Vous n'êtes rattaché(e) à aucun établissement pour le moment. Découvrez "
 "le Pack Établissement !"
 
-#: project/school.py:1130 project/school.py:1451 project/school.py:1492
-#: project/school.py:1571 project/school.py:1602 project/school.py:1642
+#: project/school.py:1178 project/school.py:1499 project/school.py:1540
+#: project/school.py:1619 project/school.py:1650 project/school.py:1690
 msgid "Action réservée au directeur ou référent de l'établissement."
 msgstr "Action réservée au directeur ou référent de l'établissement."
 
-#: project/school.py:1141
+#: project/school.py:1189
 msgid ""
 "La licence de l'établissement a expiré. Renouvelez votre abonnement pour "
 "attribuer de nouveaux sièges."
@@ -702,15 +710,15 @@ msgstr ""
 "La licence de l'établissement a expiré. Renouvelez votre abonnement pour "
 "attribuer de nouveaux sièges."
 
-#: project/school.py:1158 project/school.py:1165
+#: project/school.py:1206 project/school.py:1213
 msgid "Veuillez saisir une adresse e-mail valide."
 msgstr "Veuillez saisir une adresse e-mail valide."
 
-#: project/school.py:1175
+#: project/school.py:1223
 msgid "Cet enseignant fait déjà partie de votre établissement."
 msgstr "Cet enseignant fait déjà partie de votre établissement."
 
-#: project/school.py:1202
+#: project/school.py:1250
 #, python-format
 msgid ""
 "Toutes les licences disponibles (%(used)d/%(max)d) sont utilisées ou "
@@ -721,7 +729,7 @@ msgstr ""
 "réservées par des invitations en attente. Libérez un siège ou ajoutez des"
 " classes."
 
-#: project/school.py:1213 project/school.py:1516
+#: project/school.py:1261 project/school.py:1564
 #, python-format
 msgid ""
 "Aucun siège libre disponible (%(used)d/%(max)d). Libérez une licence ou "
@@ -730,7 +738,7 @@ msgstr ""
 "Aucun siège libre disponible (%(used)d/%(max)d). Libérez une licence ou "
 "ajoutez des classes."
 
-#: project/school.py:1242
+#: project/school.py:1290
 #, python-format
 msgid ""
 "%(email)s a été rattaché(e) à %(school)s et bénéficie immédiatement du "
@@ -739,7 +747,7 @@ msgstr ""
 "%(email)s a été rattaché(e) à %(school)s et bénéficie immédiatement du "
 "statut Premium !"
 
-#: project/school.py:1257
+#: project/school.py:1305
 #, python-format
 msgid ""
 "Une invitation est déjà en attente pour %(email)s. Vous pouvez la "
@@ -748,7 +756,7 @@ msgstr ""
 "Une invitation est déjà en attente pour %(email)s. Vous pouvez la "
 "renvoyer depuis la liste ci-dessous."
 
-#: project/school.py:1267
+#: project/school.py:1315
 #, python-format
 msgid ""
 "Toutes vos licences (%(max)d) sont occupées ou réservées par des "
@@ -759,7 +767,7 @@ msgstr ""
 "invitations en attente. Libérez un siège, annulez une invitation ou "
 "ajoutez des classes."
 
-#: project/school.py:1299
+#: project/school.py:1347
 #, python-format
 msgid ""
 "Invitation envoyée à %(email)s. Son compte passera automatiquement en "
@@ -768,46 +776,46 @@ msgstr ""
 "Invitation envoyée à %(email)s. Son compte passera automatiquement en "
 "Premium dès l'inscription."
 
-#: project/school.py:1421
+#: project/school.py:1469
 #, python-format
 msgid "%(n)d compte(s) existant(s) rattaché(s)"
 msgstr "%(n)d compte(s) existant(s) rattaché(s)"
 
-#: project/school.py:1425
+#: project/school.py:1473
 #, python-format
 msgid "%(n)d invitation(s) envoyée(s)"
 msgstr "%(n)d invitation(s) envoyée(s)"
 
-#: project/school.py:1428
+#: project/school.py:1476
 #, python-format
 msgid "%(n)d déjà membre(s)"
 msgstr "%(n)d déjà membre(s)"
 
-#: project/school.py:1430
+#: project/school.py:1478
 #, python-format
 msgid "%(n)d déjà invité(s)"
 msgstr "%(n)d déjà invité(s)"
 
-#: project/school.py:1432
+#: project/school.py:1480
 #, python-format
 msgid "%(n)d ignoré(s) faute de siège"
 msgstr "%(n)d ignoré(s) faute de siège"
 
-#: project/school.py:1434
+#: project/school.py:1482
 #, python-format
 msgid "%(n)d adresse(s) invalide(s)"
 msgstr "%(n)d adresse(s) invalide(s)"
 
-#: project/school.py:1438
+#: project/school.py:1486
 #, python-format
 msgid "Import d'invitations terminé : %(summary)s."
 msgstr "Import d'invitations terminé : %(summary)s."
 
-#: project/school.py:1457 project/school.py:1543
+#: project/school.py:1505 project/school.py:1591
 msgid "Membre introuvable dans cet établissement."
 msgstr "Membre introuvable dans cet établissement."
 
-#: project/school.py:1463
+#: project/school.py:1511
 msgid ""
 "Impossible de libérer la licence du dernier administrateur de "
 "l'établissement. Nommez d'abord un autre directeur/référent."
@@ -815,7 +823,7 @@ msgstr ""
 "Impossible de libérer la licence du dernier administrateur de "
 "l'établissement. Nommez d'abord un autre directeur/référent."
 
-#: project/school.py:1475
+#: project/school.py:1523
 #, python-format
 msgid ""
 "La licence de %(email)s a été libérée. Ses livres et élèves personnels "
@@ -824,11 +832,11 @@ msgstr ""
 "La licence de %(email)s a été libérée. Ses livres et élèves personnels "
 "restent intacts et le siège est immédiatement réutilisable."
 
-#: project/school.py:1500
+#: project/school.py:1548
 msgid "Paramètres invalides."
 msgstr "Paramètres invalides."
 
-#: project/school.py:1506
+#: project/school.py:1554
 msgid ""
 "L'établissement doit conserver au moins un administrateur "
 "(directeur/référent)."
@@ -836,53 +844,53 @@ msgstr ""
 "L'établissement doit conserver au moins un administrateur "
 "(directeur/référent)."
 
-#: project/school.py:1527
+#: project/school.py:1575
 msgid "Le rôle du membre a été mis à jour."
 msgstr "Le rôle du membre a été mis à jour."
 
-#: project/school.py:1548
+#: project/school.py:1596
 msgid "Vous ne pouvez modifier que le nom de votre propre classe."
 msgstr "Vous ne pouvez modifier que le nom de votre propre classe."
 
-#: project/school.py:1556
+#: project/school.py:1604
 msgid "Le nom de la classe a été enregistré."
 msgstr "Le nom de la classe a été enregistré."
 
-#: project/school.py:1578
+#: project/school.py:1626
 msgid "Invitation introuvable."
 msgstr "Invitation introuvable."
 
-#: project/school.py:1585
+#: project/school.py:1633
 #, python-format
 msgid "L'invitation envoyée à %(email)s a été annulée."
 msgstr "L'invitation envoyée à %(email)s a été annulée."
 
-#: project/school.py:1610
+#: project/school.py:1658
 msgid "Invitation introuvable ou déjà acceptée."
 msgstr "Invitation introuvable ou déjà acceptée."
 
-#: project/school.py:1629
+#: project/school.py:1677
 #, python-format
 msgid "Invitation renvoyée à %(email)s."
 msgstr "Invitation renvoyée à %(email)s."
 
-#: project/school.py:1652
+#: project/school.py:1700
 msgid "Le nom de l'établissement ne peut pas être vide."
 msgstr "Le nom de l'établissement ne peut pas être vide."
 
-#: project/school.py:1663
+#: project/school.py:1711
 msgid "Les informations de l'établissement ont été enregistrées."
 msgstr "Les informations de l'établissement ont été enregistrées."
 
-#: project/school.py:1689
+#: project/school.py:1737
 msgid "Ce lien d'invitation est invalide ou a expiré."
 msgstr "Ce lien d'invitation est invalide ou a expiré."
 
-#: project/school.py:1693
+#: project/school.py:1741
 msgid "Cette invitation a déjà été acceptée."
 msgstr "Cette invitation a déjà été acceptée."
 
-#: project/school.py:1701
+#: project/school.py:1749
 msgid ""
 "Cette invitation a expiré. Demandez au directeur de votre établissement "
 "de vous en renvoyer une nouvelle."
@@ -890,11 +898,11 @@ msgstr ""
 "Cette invitation a expiré. Demandez au directeur de votre établissement "
 "de vous en renvoyer une nouvelle."
 
-#: project/school.py:1710
+#: project/school.py:1758
 msgid "La licence de cet établissement n'est actuellement pas active."
 msgstr "La licence de cet établissement n'est actuellement pas active."
 
-#: project/school.py:1719
+#: project/school.py:1767
 #, python-format
 msgid ""
 "Toutes les licences de l'établissement %(name)s sont actuellement "
@@ -903,7 +911,7 @@ msgstr ""
 "Toutes les licences de l'établissement %(name)s sont actuellement "
 "occupées. Contactez la direction."
 
-#: project/school.py:1752
+#: project/school.py:1800
 #, python-format
 msgid ""
 "Bienvenue dans l'établissement « %(name)s » ! Votre accès Premium est "
@@ -912,7 +920,7 @@ msgstr ""
 "Bienvenue dans l'établissement « %(name)s » ! Votre accès Premium est "
 "désormais actif."
 
-#: project/school.py:1766
+#: project/school.py:1814
 #, python-format
 msgid ""
 "Un compte existe déjà pour %(email)s. Connectez-vous pour rejoindre "
@@ -921,7 +929,7 @@ msgstr ""
 "Un compte existe déjà pour %(email)s. Connectez-vous pour rejoindre "
 "l'établissement."
 
-#: project/school.py:1778
+#: project/school.py:1826
 msgid ""
 "Veuillez indiquer votre nom complet et choisir un mot de passe d'au moins"
 " 6 caractères."
@@ -929,7 +937,7 @@ msgstr ""
 "Veuillez indiquer votre nom complet et choisir un mot de passe d'au moins"
 " 6 caractères."
 
-#: project/school.py:1819
+#: project/school.py:1867
 #, python-format
 msgid ""
 "Votre compte a été créé et rattaché à « %(name)s » avec accès Premium "
@@ -938,15 +946,15 @@ msgstr ""
 "Votre compte a été créé et rattaché à « %(name)s » avec accès Premium "
 "illimité !"
 
-#: project/school.py:1863
+#: project/school.py:1911
 msgid "Vous n'appartenez pas à cet établissement."
 msgstr "Vous n'appartenez pas à cet établissement."
 
-#: project/school.py:1880
+#: project/school.py:1928
 msgid "Vous ne pouvez transférer que votre propre bibliothèque de classe."
 msgstr "Vous ne pouvez transférer que votre propre bibliothèque de classe."
 
-#: project/school.py:1889
+#: project/school.py:1937
 msgid ""
 "Veuillez sélectionner un collègue destinataire différent de l'enseignant "
 "d'origine."
@@ -954,16 +962,16 @@ msgstr ""
 "Veuillez sélectionner un collègue destinataire différent de l'enseignant "
 "d'origine."
 
-#: project/school.py:1900
+#: project/school.py:1948
 msgid "Les deux enseignants doivent être membres actifs du même établissement."
 msgstr "Les deux enseignants doivent être membres actifs du même établissement."
 
-#: project/school.py:1921
+#: project/school.py:1969
 #, python-format
 msgid "Aucun livre à transférer dans la bibliothèque de %(email)s."
 msgstr "Aucun livre à transférer dans la bibliothèque de %(email)s."
 
-#: project/school.py:1942
+#: project/school.py:1990
 #, python-format
 msgid ""
 "%(books)d livre(s) et %(tags)d étiquette(s) transférés de %(src)s vers "
@@ -972,7 +980,7 @@ msgstr ""
 "%(books)d livre(s) et %(tags)d étiquette(s) transférés de %(src)s vers "
 "%(dst)s, et la licence a été libérée."
 
-#: project/school.py:1953
+#: project/school.py:2001
 #, python-format
 msgid ""
 "%(books)d livre(s) et %(tags)d étiquette(s) transférés avec succès de "
@@ -3138,26 +3146,44 @@ msgstr ""
 "d'e-mail, réinitialisation de mot de passe, alertes d'abonnement)."
 
 #: project/templates/mentions-legales.html:204
-msgid "Destinataires et transferts à l'étranger :"
-msgstr "Destinataires et transferts à l'étranger :"
+msgid "Hébergement, sauvegardes et sous-traitants ultérieurs :"
+msgstr "Hébergement, sauvegardes et sous-traitants ultérieurs :"
 
 #: project/templates/mentions-legales.html:205
 msgid ""
-"Les données collectées sont hébergées sur des serveurs sécurisés situés "
-"en Europe. Les paiements sont opérés par notre sous-traitant Stripe "
-"(Stripe Payments Europe, Ltd. en Irlande et Stripe, Inc. aux États-Unis, "
-"sous le couvert du Data Privacy Framework Suisse-USA et UE-USA ou de "
-"clauses contractuelles types). Aucune donnée personnelle n'est vendue, "
-"louée, commercialisée ni cédée à des tiers à des fins publicitaires ou de"
-" prospection."
+"La plateforme et sa base de données active sont exploitées directement "
+"par l'Éditeur sur une infrastructure privée dédiée située en Suisse "
+"(Canton de Vaud), sans accès tiers commercial. Les sauvegardes "
+"automatiques chiffrées hors site sont stockées chez Oracle Cloud "
+"Infrastructure en Suisse (région Zurich, eu-zurich-1). Les paiements et "
+"factures sont opérés par Stripe (Stripe Payments Europe, Ltd. en Irlande "
+"et Stripe, Inc. aux États-Unis, sous le couvert du Data Privacy Framework"
+" Suisse-USA / UE-USA et de clauses contractuelles types). L'acheminement "
+"des e-mails transactionnels (vérification de compte, invitations, "
+"facturation — sans aucune donnée d'élève) est assuré via Google (Gmail "
+"SMTP, encadré par le Data Privacy Framework et clauses contractuelles "
+"types). Les APIs bibliographiques externes (Google Books, BnF, "
+"OpenLibrary) ne reçoivent exclusivement que des numéros ISBN (aucune "
+"donnée personnelle). Aucune donnée personnelle n'est vendue, louée, "
+"commercialisée ni cédée à des tiers à des fins publicitaires ou de "
+"prospection."
 msgstr ""
-"Les données collectées sont hébergées sur des serveurs sécurisés situés "
-"en Europe. Les paiements sont opérés par notre sous-traitant Stripe "
-"(Stripe Payments Europe, Ltd. en Irlande et Stripe, Inc. aux États-Unis, "
-"sous le couvert du Data Privacy Framework Suisse-USA et UE-USA ou de "
-"clauses contractuelles types). Aucune donnée personnelle n'est vendue, "
-"louée, commercialisée ni cédée à des tiers à des fins publicitaires ou de"
-" prospection."
+"La plateforme et sa base de données active sont exploitées directement "
+"par l'Éditeur sur une infrastructure privée dédiée située en Suisse "
+"(Canton de Vaud), sans accès tiers commercial. Les sauvegardes "
+"automatiques chiffrées hors site sont stockées chez Oracle Cloud "
+"Infrastructure en Suisse (région Zurich, eu-zurich-1). Les paiements et "
+"factures sont opérés par Stripe (Stripe Payments Europe, Ltd. en Irlande "
+"et Stripe, Inc. aux États-Unis, sous le couvert du Data Privacy Framework"
+" Suisse-USA / UE-USA et de clauses contractuelles types). L'acheminement "
+"des e-mails transactionnels (vérification de compte, invitations, "
+"facturation — sans aucune donnée d'élève) est assuré via Google (Gmail "
+"SMTP, encadré par le Data Privacy Framework et clauses contractuelles "
+"types). Les APIs bibliographiques externes (Google Books, BnF, "
+"OpenLibrary) ne reçoivent exclusivement que des numéros ISBN (aucune "
+"donnée personnelle). Aucune donnée personnelle n'est vendue, louée, "
+"commercialisée ni cédée à des tiers à des fins publicitaires ou de "
+"prospection."
 
 #: project/templates/mentions-legales.html:209
 msgid "Durées de conservation :"
@@ -3472,6 +3498,104 @@ msgid ""
 msgstr ""
 "Pour toute question relative à votre abonnement, facturation ou demande "
 "d'assistance, vous pouvez nous écrire à livresenclasse@gmail.com."
+
+#: project/templates/mentions-legales.html:288
+msgid "10 bis. PACK ÉTABLISSEMENT (OFFRE B2B ÉCOLES, RPI & COMMUNES)"
+msgstr "10 bis. PACK ÉTABLISSEMENT (OFFRE B2B ÉCOLES, RPI & COMMUNES)"
+
+#: project/templates/mentions-legales.html:291
+msgid "Tarification multi-classes et fiscalité :"
+msgstr "Tarification multi-classes et fiscalité :"
+
+#: project/templates/mentions-legales.html:292
+msgid ""
+"Le Pack Établissement est destiné aux écoles, regroupements pédagogiques "
+"(RPI), communes, cantons et coopératives scolaires à partir de 5 classes "
+"minimum (jusqu'à 200 classes en ligne), au tarif unitaire de 25.00 CHF ou"
+" 25.00 EUR Hors Taxes (HT) par classe et par an. L'Éditeur est non "
+"assujetti à la TVA en Suisse (art. 10 LTVA) ; les prix HT correspondent "
+"au montant net à payer (autoliquidation / Reverse Charge le cas échéant "
+"pour les preneurs assujettis dans l'UE). Un profil Gestionnaire / "
+"Direction / Mairie sans classe peut administrer l'établissement sans "
+"consommer de licence."
+msgstr ""
+"Le Pack Établissement est destiné aux écoles, regroupements pédagogiques "
+"(RPI), communes, cantons et coopératives scolaires à partir de 5 classes "
+"minimum (jusqu'à 200 classes en ligne), au tarif unitaire de 25.00 CHF ou"
+" 25.00 EUR Hors Taxes (HT) par classe et par an. L'Éditeur est non "
+"assujetti à la TVA en Suisse (art. 10 LTVA) ; les prix HT correspondent "
+"au montant net à payer (autoliquidation / Reverse Charge le cas échéant "
+"pour les preneurs assujettis dans l'UE). Un profil Gestionnaire / "
+"Direction / Mairie sans classe peut administrer l'établissement sans "
+"consommer de licence."
+
+#: project/templates/mentions-legales.html:296
+msgid "Modalités de commande et de règlement :"
+msgstr "Modalités de commande et de règlement :"
+
+#: project/templates/mentions-legales.html:297
+msgid ""
+"L'Établissement peut régler soit par carte bancaire via Stripe Checkout "
+"(abonnement annuel avec quantités ajustables, résiliable à tout moment "
+"depuis le portail client Stripe), soit par facture administrative à 30 "
+"jours net (virement bancaire SEPA / mandat administratif). Sur facture "
+"administrative, l'Établissement bénéficie d'un accès anticipé immédiat de"
+" 30 jours le temps du traitement comptable, puis d'une activation de 365 "
+"jours à réception du règlement, sans aucune reconduction tacite. À défaut"
+" de règlement à l'issue de la période de grâce ou à l'échéance annuelle, "
+"les licences repassent automatiquement en formule gratuite sans aucune "
+"suppression des livres, élèves ou historiques."
+msgstr ""
+"L'Établissement peut régler soit par carte bancaire via Stripe Checkout "
+"(abonnement annuel avec quantités ajustables, résiliable à tout moment "
+"depuis le portail client Stripe), soit par facture administrative à 30 "
+"jours net (virement bancaire SEPA / mandat administratif). Sur facture "
+"administrative, l'Établissement bénéficie d'un accès anticipé immédiat de"
+" 30 jours le temps du traitement comptable, puis d'une activation de 365 "
+"jours à réception du règlement, sans aucune reconduction tacite. À défaut"
+" de règlement à l'issue de la période de grâce ou à l'échéance annuelle, "
+"les licences repassent automatiquement en formule gratuite sans aucune "
+"suppression des livres, élèves ou historiques."
+
+#: project/templates/mentions-legales.html:301
+msgid "Rôles RGPD / nLPD, transfert de bibliothèque et statistiques :"
+msgstr "Rôles RGPD / nLPD, transfert de bibliothèque et statistiques :"
+
+#: project/templates/mentions-legales.html:302
+msgid ""
+"Dans le cadre du Pack Établissement, l'Établissement ou la Commune agit "
+"en qualité de Responsable de traitement (art. 4 RGPD / art. 5 nLPD) et "
+"demeure responsable de l'information des familles ainsi que de la gestion"
+" des accès de son équipe pédagogique ; Livres en Classe agit en qualité "
+"de Sous-traitant conformément à l'Accord de Sous-Traitance (DPA) "
+"disponible publiquement sur"
+msgstr ""
+"Dans le cadre du Pack Établissement, l'Établissement ou la Commune agit "
+"en qualité de Responsable de traitement (art. 4 RGPD / art. 5 nLPD) et "
+"demeure responsable de l'information des familles ainsi que de la gestion"
+" des accès de son équipe pédagogique ; Livres en Classe agit en qualité "
+"de Sous-traitant conformément à l'Accord de Sous-Traitance (DPA) "
+"disponible publiquement sur"
+
+#: project/templates/mentions-legales.html:303
+msgid "notre page RGPD / nLPD (DPA)"
+msgstr "notre page RGPD / nLPD (DPA)"
+
+#: project/templates/mentions-legales.html:304
+msgid ""
+"Lors d'un transfert de bibliothèque de classe entre enseignants d'un même"
+" établissement, seuls les livres et étiquettes/bacs sont transférés : "
+"aucune donnée personnelle d'élève ne transite entre comptes. Le tableau "
+"de bord de la direction n'affiche que des indicateurs volumétriques "
+"agrégés (nombre de livres, d'élèves actifs et de prêts) sans aucun nom "
+"d'élève."
+msgstr ""
+"Lors d'un transfert de bibliothèque de classe entre enseignants d'un même"
+" établissement, seuls les livres et étiquettes/bacs sont transférés : "
+"aucune donnée personnelle d'élève ne transite entre comptes. Le tableau "
+"de bord de la direction n'affiche que des indicateurs volumétriques "
+"agrégés (nombre de livres, d'élèves actifs et de prêts) sans aucun nom "
+"d'élève."
 
 #: project/templates/offline.html:8
 msgid "Vous êtes hors ligne | Ma bibliothèque"
@@ -10415,9 +10539,9 @@ msgstr "Documents"
 
 #: project/templates/school/dashboard.html:604
 #: project/templates/school/order.html:122
-#: project/templates/school/order.html:409
+#: project/templates/school/order.html:429
 #: project/templates/school/quote.html:125
-#: project/templates/school/quote.html:289
+#: project/templates/school/quote.html:287
 msgid "classes"
 msgstr "classes"
 
@@ -10440,7 +10564,7 @@ msgid "Modifier les coordonnées de l'établissement"
 msgstr "Modifier les coordonnées de l'établissement"
 
 #: project/templates/school/dashboard.html:646
-#: project/templates/school/order.html:282
+#: project/templates/school/order.html:292
 msgid "Nom de l'établissement"
 msgstr "Nom de l'établissement"
 
@@ -10449,9 +10573,9 @@ msgid "Ville / Commune"
 msgstr "Ville / Commune"
 
 #: project/templates/school/dashboard.html:654
-#: project/templates/school/dpa.html:105
+#: project/templates/school/dpa.html:151
 #: project/templates/school/order.html:210
-#: project/templates/school/order.html:298
+#: project/templates/school/order.html:308
 #: project/templates/school/quote.html:175
 msgid "Pays"
 msgstr "Pays"
@@ -10465,7 +10589,7 @@ msgid "E-mail facturation"
 msgstr "E-mail facturation"
 
 #: project/templates/school/dashboard.html:666
-#: project/templates/school/order.html:236
+#: project/templates/school/order.html:235
 msgid "SIRET / IDE / TVA"
 msgstr "SIRET / IDE / TVA"
 
@@ -10583,18 +10707,20 @@ msgstr ""
 "mairie ou délégué à la protection des données."
 
 #: project/templates/school/dpa.html:36
-msgid "Données hébergées en Europe / Suisse"
-msgstr "Données hébergées en Europe / Suisse"
+msgid "Hébergement en Suisse (Vaud + Zurich)"
+msgstr "Hébergement en Suisse (Vaud + Zurich)"
 
 #: project/templates/school/dpa.html:39
 msgid ""
-"Les bases de données applicatives et leurs sauvegardes sont hébergées "
-"exclusivement en Europe et en Suisse, dans le strict respect du RGPD (UE)"
-" et de la nLPD suisse."
+"La base de données active est exploitée directement par l'Éditeur sur un "
+"serveur privé dédié en Suisse (Canton de Vaud), avec sauvegardes "
+"chiffrées quotidiennes chez Oracle Cloud Infrastructure à Zurich "
+"(Suisse)."
 msgstr ""
-"Les bases de données applicatives et leurs sauvegardes sont hébergées "
-"exclusivement en Europe et en Suisse, dans le strict respect du RGPD (UE)"
-" et de la nLPD suisse."
+"La base de données active est exploitée directement par l'Éditeur sur un "
+"serveur privé dédié en Suisse (Canton de Vaud), avec sauvegardes "
+"chiffrées quotidiennes chez Oracle Cloud Infrastructure à Zurich "
+"(Suisse)."
 
 #: project/templates/school/dpa.html:47
 msgid "Zéro revente de données, zéro publicité"
@@ -10639,10 +10765,82 @@ msgstr ""
 "export/suppression en 1 clic."
 
 #: project/templates/school/dpa.html:82
+msgid "Registre transparent des sous-traitants ultérieurs"
+msgstr "Registre transparent des sous-traitants ultérieurs"
+
+#: project/templates/school/dpa.html:88
+msgid "Composant"
+msgstr "Composant"
+
+#: project/templates/school/dpa.html:89
+msgid "Prestataire / Localisation"
+msgstr "Prestataire / Localisation"
+
+#: project/templates/school/dpa.html:90
+msgid "Données concernées"
+msgstr "Données concernées"
+
+#: project/templates/school/dpa.html:95
+msgid "Serveur applicatif & BDD"
+msgstr "Serveur applicatif & BDD"
+
+#: project/templates/school/dpa.html:96
+msgid "Infrastructure privée dédiée de l'Éditeur — Canton de Vaud, Suisse"
+msgstr "Infrastructure privée dédiée de l'Éditeur — Canton de Vaud, Suisse"
+
+#: project/templates/school/dpa.html:97
+msgid "Catalogue, comptes, élèves & prêts (accès exclusif de l'Éditeur)"
+msgstr "Catalogue, comptes, élèves & prêts (accès exclusif de l'Éditeur)"
+
+#: project/templates/school/dpa.html:100
+msgid "Sauvegardes hors site"
+msgstr "Sauvegardes hors site"
+
+#: project/templates/school/dpa.html:101
+msgid "Zurich, Suisse (eu-zurich-1)"
+msgstr "Zurich, Suisse (eu-zurich-1)"
+
+#: project/templates/school/dpa.html:102
+msgid "Archives chiffrées avant transfert"
+msgstr "Archives chiffrées avant transfert"
+
+#: project/templates/school/dpa.html:105
+msgid "Facturation & paiements"
+msgstr "Facturation & paiements"
+
+#: project/templates/school/dpa.html:106
+msgid "Irlande / USA — DPF & CCT"
+msgstr "Irlande / USA — DPF & CCT"
+
+#: project/templates/school/dpa.html:107
+msgid "Coordonnées de facturation uniquement (zéro donnée élève)"
+msgstr "Coordonnées de facturation uniquement (zéro donnée élève)"
+
+#: project/templates/school/dpa.html:110
+msgid "E-mails transactionnels"
+msgstr "E-mails transactionnels"
+
+#: project/templates/school/dpa.html:111
+msgid "DPF & CCT"
+msgstr "DPF & CCT"
+
+#: project/templates/school/dpa.html:112
+msgid "E-mails de vérification, invitations & facturation (zéro donnée élève)"
+msgstr "E-mails de vérification, invitations & facturation (zéro donnée élève)"
+
+#: project/templates/school/dpa.html:115
+msgid "Métadonnées livres"
+msgstr "Métadonnées livres"
+
+#: project/templates/school/dpa.html:117
+msgid "Numéros ISBN uniquement (aucune donnée personnelle)"
+msgstr "Numéros ISBN uniquement (aucune donnée personnelle)"
+
+#: project/templates/school/dpa.html:128
 msgid "Télécharger l'Accord de Sous-Traitance (DPA) — PDF"
 msgstr "Télécharger l'Accord de Sous-Traitance (DPA) — PDF"
 
-#: project/templates/school/dpa.html:85
+#: project/templates/school/dpa.html:131
 msgid ""
 "Vous pouvez télécharger un modèle vierge prêt à signer, ou pré-remplir le"
 " nom de votre établissement ci-dessous."
@@ -10650,27 +10848,27 @@ msgstr ""
 "Vous pouvez télécharger un modèle vierge prêt à signer, ou pré-remplir le"
 " nom de votre établissement ci-dessous."
 
-#: project/templates/school/dpa.html:93
+#: project/templates/school/dpa.html:139
 msgid "Nom de l'établissement (facultatif)"
 msgstr "Nom de l'établissement (facultatif)"
 
-#: project/templates/school/dpa.html:94
+#: project/templates/school/dpa.html:140
 msgid "Ex : École primaire Jean Jaurès"
 msgstr "Ex : École primaire Jean Jaurès"
 
-#: project/templates/school/dpa.html:99
+#: project/templates/school/dpa.html:145
 msgid "Adresse de l'établissement (facultatif)"
 msgstr "Adresse de l'établissement (facultatif)"
 
-#: project/templates/school/dpa.html:100
+#: project/templates/school/dpa.html:146
 msgid "Rue, code postal, ville"
 msgstr "Rue, code postal, ville"
 
-#: project/templates/school/dpa.html:121
+#: project/templates/school/dpa.html:165
 msgid "Télécharger le DPA officiel (PDF)"
 msgstr "Télécharger le DPA officiel (PDF)"
 
-#: project/templates/school/dpa.html:125
+#: project/templates/school/dpa.html:169
 msgid "Générer un Devis / Bon de commande"
 msgstr "Générer un Devis / Bon de commande"
 
@@ -10775,9 +10973,9 @@ msgid "Montant annuel total net HT"
 msgstr "Montant annuel total net HT"
 
 #: project/templates/school/order.html:122
-#: project/templates/school/order.html:409
+#: project/templates/school/order.html:429
 #: project/templates/school/quote.html:125
-#: project/templates/school/quote.html:289
+#: project/templates/school/quote.html:287
 #: project/templates/subscription/paiement.html:231
 #: project/templates/subscription/tarifs.html:368
 #: project/templates/subscription/tarifs.html:485
@@ -10850,7 +11048,7 @@ msgid "Ex : Groupe scolaire Jules Ferry"
 msgstr "Ex : Groupe scolaire Jules Ferry"
 
 #: project/templates/school/order.html:202
-#: project/templates/school/order.html:290
+#: project/templates/school/order.html:300
 msgid "Commune / Ville"
 msgstr "Commune / Ville"
 
@@ -10858,48 +11056,68 @@ msgstr "Commune / Ville"
 msgid "Ex : Lyon / Lausanne"
 msgstr "Ex : Lyon / Lausanne"
 
-#: project/templates/school/order.html:224
+#: project/templates/school/order.html:223
 msgid "Adresse complète de facturation"
 msgstr "Adresse complète de facturation"
 
-#: project/templates/school/order.html:226
+#: project/templates/school/order.html:225
 msgid "Numéro, rue, code postal, ville"
 msgstr "Numéro, rue, code postal, ville"
 
-#: project/templates/school/order.html:229
+#: project/templates/school/order.html:228
 msgid "E-mail de facturation (Secrétariat / Mairie)"
 msgstr "E-mail de facturation (Secrétariat / Mairie)"
 
-#: project/templates/school/order.html:232
+#: project/templates/school/order.html:231
 msgid "comptabilite@mairie.fr"
 msgstr "comptabilite@mairie.fr"
 
-#: project/templates/school/order.html:239
-#: project/templates/school/order.html:243
+#: project/templates/school/order.html:238
+#: project/templates/school/order.html:242
 msgid "Optionnel"
 msgstr "Optionnel"
 
-#: project/templates/school/order.html:242
+#: project/templates/school/order.html:241
 msgid "Réf. Bon de commande / Chorus"
 msgstr "Réf. Bon de commande / Chorus"
 
 #: project/templates/school/order.html:250
+#: project/templates/school/order.html:339
+msgid "Je confirme être habilité(e) à engager l'établissement et j'accepte les"
+msgstr "Je confirme être habilité(e) à engager l'établissement et j'accepte les"
+
+#: project/templates/school/order.html:251
+#: project/templates/school/order.html:340
+msgid "CGV Pack Établissement"
+msgstr "CGV Pack Établissement"
+
+#: project/templates/school/order.html:252
+#: project/templates/school/order.html:341
+msgid "et l'"
+msgstr "et l'"
+
+#: project/templates/school/order.html:252
+#: project/templates/school/order.html:341
+msgid "Accord DPA (RGPD / nLPD)"
+msgstr "Accord DPA (RGPD / nLPD)"
+
+#: project/templates/school/order.html:260
 msgid "Émettre la facture & Débloquer 30 jours"
 msgstr "Émettre la facture & Débloquer 30 jours"
 
-#: project/templates/school/order.html:254
+#: project/templates/school/order.html:264
 msgid "Se connecter pour commander sur facture"
 msgstr "Se connecter pour commander sur facture"
 
-#: project/templates/school/order.html:265
+#: project/templates/school/order.html:275
 msgid "Paiement immédiat par carte"
 msgstr "Paiement immédiat par carte"
 
-#: project/templates/school/order.html:267
+#: project/templates/school/order.html:277
 msgid "Carte bancaire d'établissement"
 msgstr "Carte bancaire d'établissement"
 
-#: project/templates/school/order.html:269
+#: project/templates/school/order.html:279
 msgid ""
 "Réglez immédiatement via Stripe Checkout avec quantités ajustables "
 "(minimum 5 classes). Vous pourrez ajouter ou retirer des classes à tout "
@@ -10909,47 +11127,47 @@ msgstr ""
 "(minimum 5 classes). Vous pourrez ajouter ou retirer des classes à tout "
 "moment depuis le portail de facturation."
 
-#: project/templates/school/order.html:285
+#: project/templates/school/order.html:295
 msgid "Ex : École primaire Saint-Exupéry"
 msgstr "Ex : École primaire Saint-Exupéry"
 
-#: project/templates/school/order.html:293
+#: project/templates/school/order.html:303
 msgid "Ex : Genève / Nantes"
 msgstr "Ex : Genève / Nantes"
 
-#: project/templates/school/order.html:312
+#: project/templates/school/order.html:321
 msgid "Adresse (facultatif)"
 msgstr "Adresse (facultatif)"
 
-#: project/templates/school/order.html:315
+#: project/templates/school/order.html:324
 msgid "Adresse de l'école"
 msgstr "Adresse de l'école"
 
-#: project/templates/school/order.html:320
+#: project/templates/school/order.html:329
 msgid "Activation immédiate de l'espace Directeur & des licences"
 msgstr "Activation immédiate de l'espace Directeur & des licences"
 
-#: project/templates/school/order.html:321
+#: project/templates/school/order.html:330
 msgid "Facture acquittée PDF avec SIRET / IDE disponible instantanément"
 msgstr "Facture acquittée PDF avec SIRET / IDE disponible instantanément"
 
-#: project/templates/school/order.html:322
+#: project/templates/school/order.html:331
 msgid "Ajout de classes supplémentaires possible en cours d'année"
 msgstr "Ajout de classes supplémentaires possible en cours d'année"
 
-#: project/templates/school/order.html:329
+#: project/templates/school/order.html:349
 msgid "Payer par carte via Stripe"
 msgstr "Payer par carte via Stripe"
 
-#: project/templates/school/order.html:333
+#: project/templates/school/order.html:353
 msgid "Se connecter pour payer par carte"
 msgstr "Se connecter pour payer par carte"
 
-#: project/templates/school/order.html:345
+#: project/templates/school/order.html:365
 msgid "Besoin de faire valider le projet avant commande ?"
 msgstr "Besoin de faire valider le projet avant commande ?"
 
-#: project/templates/school/order.html:346
+#: project/templates/school/order.html:366
 msgid ""
 "Téléchargez nos documents institutionnels officiels au format PDF en 1 "
 "clic."
@@ -10957,16 +11175,16 @@ msgstr ""
 "Téléchargez nos documents institutionnels officiels au format PDF en 1 "
 "clic."
 
-#: project/templates/school/order.html:351
+#: project/templates/school/order.html:371
 msgid "Devis / Bon de commande PDF"
 msgstr "Devis / Bon de commande PDF"
 
-#: project/templates/school/order.html:355
+#: project/templates/school/order.html:375
 msgid "Accord DPA RGPD / nLPD"
 msgstr "Accord DPA RGPD / nLPD"
 
-#: project/templates/school/order.html:416
-#: project/templates/school/quote.html:295
+#: project/templates/school/order.html:436
+#: project/templates/school/quote.html:293
 #, python-format
 msgid "Saisissez entre %(min)d et %(max)d classes"
 msgstr "Saisissez entre %(min)d et %(max)d classes"
@@ -11056,59 +11274,55 @@ msgstr "Code postal & Ville"
 msgid "Ex : 69001 Lyon"
 msgstr "Ex : 69001 Lyon"
 
-#: project/templates/school/quote.html:183
-msgid "Autre"
-msgstr "Autre"
-
-#: project/templates/school/quote.html:190
+#: project/templates/school/quote.html:188
 msgid "SIRET / IDE / N° TVA"
 msgstr "SIRET / IDE / N° TVA"
 
-#: project/templates/school/quote.html:190
-#: project/templates/school/quote.html:198
-#: project/templates/school/quote.html:209
-#: project/templates/school/quote.html:217
+#: project/templates/school/quote.html:188
+#: project/templates/school/quote.html:196
+#: project/templates/school/quote.html:207
+#: project/templates/school/quote.html:215
 #: project/templates/subscription/facture_ecole.html:216
 msgid "Facultatif"
 msgstr "Facultatif"
 
-#: project/templates/school/quote.html:192
+#: project/templates/school/quote.html:190
 msgid "Ex : 21690123400010 ou CHE-..."
 msgstr "Ex : 21690123400010 ou CHE-..."
 
-#: project/templates/school/quote.html:198
+#: project/templates/school/quote.html:196
 msgid "Réf. interne / Chorus"
 msgstr "Réf. interne / Chorus"
 
-#: project/templates/school/quote.html:200
+#: project/templates/school/quote.html:198
 msgid "Ex : BC-2026-01"
 msgstr "Ex : BC-2026-01"
 
-#: project/templates/school/quote.html:209
+#: project/templates/school/quote.html:207
 msgid "Nom du directeur / référent"
 msgstr "Nom du directeur / référent"
 
-#: project/templates/school/quote.html:211
+#: project/templates/school/quote.html:209
 msgid "Ex : Mme Claire Martin"
 msgstr "Ex : Mme Claire Martin"
 
-#: project/templates/school/quote.html:217
+#: project/templates/school/quote.html:215
 msgid "E-mail du secrétariat / direction"
 msgstr "E-mail du secrétariat / direction"
 
-#: project/templates/school/quote.html:219
+#: project/templates/school/quote.html:217
 msgid "direction@ecole.fr"
 msgstr "direction@ecole.fr"
 
-#: project/templates/school/quote.html:227
+#: project/templates/school/quote.html:225
 msgid "Télécharger le Devis / Bon de commande officiel (PDF)"
 msgstr "Télécharger le Devis / Bon de commande officiel (PDF)"
 
-#: project/templates/school/quote.html:236
+#: project/templates/school/quote.html:234
 msgid "Télécharger le DPA RGPD / nLPD (PDF)"
 msgstr "Télécharger le DPA RGPD / nLPD (PDF)"
 
-#: project/templates/school/quote.html:240
+#: project/templates/school/quote.html:238
 msgid "Prêt à commander ? Activer le Pack Établissement →"
 msgstr "Prêt à commander ? Activer le Pack Établissement →"
 
@@ -11975,14 +12189,14 @@ msgstr "100%% finançable par votre coopérative scolaire ou mairie"
 #: project/templates/subscription/tarifs.html:184
 msgid ""
 "Finançable par votre coopérative scolaire (OCCE, Sou des écoles), vos "
-"crédits mairie ou votre budget de classe. Facture acquittée officielle "
-"délivrée immédiatement pour remboursement, ou facture envoyée directement"
-" à votre secrétariat avec paiement sous 30 jours."
+"crédits mairie ou votre budget d'école. Reçu officiel PDF délivré "
+"immédiatement en individuel, ou facture administrative 30 jours avec "
+"accès anticipé immédiat dès 5 classes (Pack Établissement)."
 msgstr ""
 "Finançable par votre coopérative scolaire (OCCE, Sou des écoles), vos "
-"crédits mairie ou votre budget de classe. Facture acquittée officielle "
-"délivrée immédiatement pour remboursement, ou facture envoyée directement"
-" à votre secrétariat avec paiement sous 30 jours."
+"crédits mairie ou votre budget d'école. Reçu officiel PDF délivré "
+"immédiatement en individuel, ou facture administrative 30 jours avec "
+"accès anticipé immédiat dès 5 classes (Pack Établissement)."
 
 #: project/templates/subscription/tarifs.html:190
 #: project/templates/user/reglage.html:969
@@ -11990,8 +12204,9 @@ msgid "Faire financer par mon école / ma mairie"
 msgstr "Faire financer par mon école / ma mairie"
 
 #: project/templates/subscription/tarifs.html:194
-msgid "Facture école 30 jours"
-msgstr "Facture école 30 jours"
+#: project/templates/user/reglage.html:973
+msgid "Pack Établissement (dès 5 classes)"
+msgstr "Pack Établissement (dès 5 classes)"
 
 #: project/templates/subscription/tarifs.html:211
 msgid ""
@@ -12151,8 +12366,8 @@ msgid "Support prioritaire par e-mail"
 msgstr "Support prioritaire par e-mail"
 
 #: project/templates/subscription/tarifs.html:438
-msgid "Votre école règle directement ? Facture sous 30j"
-msgstr "Votre école règle directement ? Facture sous 30j"
+msgid "5 classes ou plus ? Facture administrative 30j dès 25 CHF/€"
+msgstr "5 classes ou plus ? Facture administrative 30j dès 25 CHF/€"
 
 #: project/templates/subscription/tarifs.html:450
 #, python-format
@@ -12927,10 +13142,6 @@ msgstr "Se réabonner à Premium"
 #: project/templates/user/reglage.html:965
 msgid "Passer à Premium (dès 3.- CHF/mois)"
 msgstr "Passer à Premium (dès 3.- CHF/mois)"
-
-#: project/templates/user/reglage.html:973
-msgid "Facture école 1 classe"
-msgstr "Facture école 1 classe"
 
 #: project/templates/user/reglage.html:990
 msgid "Coordonnées du compte"
@@ -13718,4 +13929,81 @@ msgstr "Emprunté par :"
 
 #~ msgid "100 % conforme RGPD & nLPD (hébergement Europe / Suisse, DPA PDF)"
 #~ msgstr "100 % conforme RGPD & nLPD (hébergement Europe / Suisse, DPA PDF)"
+
+#~ msgid "Destinataires et transferts à l'étranger :"
+#~ msgstr "Destinataires et transferts à l'étranger :"
+
+#~ msgid ""
+#~ "Les données collectées sont hébergées "
+#~ "sur des serveurs sécurisés situés en "
+#~ "Europe. Les paiements sont opérés par"
+#~ " notre sous-traitant Stripe (Stripe "
+#~ "Payments Europe, Ltd. en Irlande et "
+#~ "Stripe, Inc. aux États-Unis, sous "
+#~ "le couvert du Data Privacy Framework "
+#~ "Suisse-USA et UE-USA ou de "
+#~ "clauses contractuelles types). Aucune donnée"
+#~ " personnelle n'est vendue, louée, "
+#~ "commercialisée ni cédée à des tiers "
+#~ "à des fins publicitaires ou de "
+#~ "prospection."
+#~ msgstr ""
+#~ "Les données collectées sont hébergées "
+#~ "sur des serveurs sécurisés situés en "
+#~ "Europe. Les paiements sont opérés par"
+#~ " notre sous-traitant Stripe (Stripe "
+#~ "Payments Europe, Ltd. en Irlande et "
+#~ "Stripe, Inc. aux États-Unis, sous "
+#~ "le couvert du Data Privacy Framework "
+#~ "Suisse-USA et UE-USA ou de "
+#~ "clauses contractuelles types). Aucune donnée"
+#~ " personnelle n'est vendue, louée, "
+#~ "commercialisée ni cédée à des tiers "
+#~ "à des fins publicitaires ou de "
+#~ "prospection."
+
+#~ msgid "Données hébergées en Europe / Suisse"
+#~ msgstr "Données hébergées en Europe / Suisse"
+
+#~ msgid ""
+#~ "Les bases de données applicatives et "
+#~ "leurs sauvegardes sont hébergées exclusivement"
+#~ " en Europe et en Suisse, dans "
+#~ "le strict respect du RGPD (UE) et"
+#~ " de la nLPD suisse."
+#~ msgstr ""
+#~ "Les bases de données applicatives et "
+#~ "leurs sauvegardes sont hébergées exclusivement"
+#~ " en Europe et en Suisse, dans "
+#~ "le strict respect du RGPD (UE) et"
+#~ " de la nLPD suisse."
+
+#~ msgid "Autre"
+#~ msgstr "Autre"
+
+#~ msgid ""
+#~ "Finançable par votre coopérative scolaire "
+#~ "(OCCE, Sou des écoles), vos crédits "
+#~ "mairie ou votre budget de classe. "
+#~ "Facture acquittée officielle délivrée "
+#~ "immédiatement pour remboursement, ou facture"
+#~ " envoyée directement à votre secrétariat"
+#~ " avec paiement sous 30 jours."
+#~ msgstr ""
+#~ "Finançable par votre coopérative scolaire "
+#~ "(OCCE, Sou des écoles), vos crédits "
+#~ "mairie ou votre budget de classe. "
+#~ "Facture acquittée officielle délivrée "
+#~ "immédiatement pour remboursement, ou facture"
+#~ " envoyée directement à votre secrétariat"
+#~ " avec paiement sous 30 jours."
+
+#~ msgid "Facture école 30 jours"
+#~ msgstr "Facture école 30 jours"
+
+#~ msgid "Votre école règle directement ? Facture sous 30j"
+#~ msgstr "Votre école règle directement ? Facture sous 30j"
+
+#~ msgid "Facture école 1 classe"
+#~ msgstr "Facture école 1 classe"
 

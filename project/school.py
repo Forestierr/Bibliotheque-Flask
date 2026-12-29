@@ -34,6 +34,7 @@ from werkzeug.security import generate_password_hash
 from . import db
 from .config_plans import (
     DEFAULT_CURRENCY,
+    SCHOOL_COUNTRIES,
     SCHOOL_DEFAULT_SEATS,
     SCHOOL_GRACE_PERIOD_DAYS,
     SCHOOL_INVITATION_EXPIRY_DAYS,
@@ -41,6 +42,7 @@ from .config_plans import (
     SCHOOL_MIN_SEATS,
     SCHOOL_PRICE_PER_SEAT_CHF,
     SCHOOL_PRICE_PER_SEAT_EUR,
+    get_default_country_for_locale,
     get_school_seat_price,
     get_school_total_price,
     get_stripe_tax_notice,
@@ -326,6 +328,8 @@ def quote():
                 school_max_seats=SCHOOL_MAX_SEATS,
                 seat_price_chf=SCHOOL_PRICE_PER_SEAT_CHF,
                 seat_price_eur=SCHOOL_PRICE_PER_SEAT_EUR,
+                school_countries=SCHOOL_COUNTRIES,
+                default_country=get_default_country_for_locale(str(get_locale() or "fr")),
                 form_data=request.form,
             )
 
@@ -338,6 +342,8 @@ def quote():
                 school_max_seats=SCHOOL_MAX_SEATS,
                 seat_price_chf=SCHOOL_PRICE_PER_SEAT_CHF,
                 seat_price_eur=SCHOOL_PRICE_PER_SEAT_EUR,
+                school_countries=SCHOOL_COUNTRIES,
+                default_country=get_default_country_for_locale(str(get_locale() or "fr")),
                 form_data=request.form,
             )
 
@@ -383,6 +389,8 @@ def quote():
         school_max_seats=SCHOOL_MAX_SEATS,
         seat_price_chf=SCHOOL_PRICE_PER_SEAT_CHF,
         seat_price_eur=SCHOOL_PRICE_PER_SEAT_EUR,
+        school_countries=SCHOOL_COUNTRIES,
+        default_country=get_default_country_for_locale(str(get_locale() or "fr")),
         form_data={},
     )
 
@@ -392,7 +400,11 @@ def quote():
 @school_bp.route("/ecole/dpa", methods=["GET"])
 def dpa():
     """Page de réassurance institutionnelle RGPD & nLPD avec téléchargement du DPA PDF."""
-    return render_template("school/dpa.html")
+    return render_template(
+        "school/dpa.html",
+        school_countries=SCHOOL_COUNTRIES,
+        default_country=get_default_country_for_locale(str(get_locale() or "fr")),
+    )
 
 
 @school_bp.route("/school/dpa/pdf", methods=["GET", "POST"])
@@ -464,6 +476,8 @@ def order():
         seat_price_chf=SCHOOL_PRICE_PER_SEAT_CHF,
         seat_price_eur=SCHOOL_PRICE_PER_SEAT_EUR,
         grace_days=SCHOOL_GRACE_PERIOD_DAYS,
+        school_countries=SCHOOL_COUNTRIES,
+        default_country=get_default_country_for_locale(str(get_locale() or "fr")),
         existing_school=existing_school,
     )
 
@@ -486,6 +500,7 @@ def checkout():
     buyer_role_choice = (request.form.get("buyer_role") or "admin").strip().lower()
     buyer_has_class = buyer_role_choice != "manager"
     school_id_raw = request.form.get("school_id")
+    accept_terms = request.form.get("accept_terms") == "1"
 
     if seats_error:
         flash(seats_error, "error")
@@ -493,6 +508,22 @@ def checkout():
             url_for(
                 "school.order",
                 seats=SCHOOL_MIN_SEATS,
+                currency=currency.upper(),
+                buyer_role=buyer_role_choice,
+            )
+        )
+
+    if not accept_terms:
+        flash(
+            _(
+                "Veuillez confirmer votre habilitation et accepter les CGV ainsi que l'Accord de Sous-Traitance (DPA) avant de continuer."
+            ),
+            "error",
+        )
+        return redirect(
+            url_for(
+                "school.order",
+                seats=seats,
                 currency=currency.upper(),
                 buyer_role=buyer_role_choice,
             )
@@ -695,6 +726,7 @@ def create_invoice():
     buyer_role_choice = (request.form.get("buyer_role") or "admin").strip().lower()
     buyer_has_class = buyer_role_choice != "manager"
     school_id_raw = request.form.get("school_id")
+    accept_terms = request.form.get("accept_terms") == "1"
 
     if seats_error:
         flash(seats_error, "error")
@@ -702,6 +734,22 @@ def create_invoice():
             url_for(
                 "school.order",
                 seats=SCHOOL_MIN_SEATS,
+                currency=currency_upper,
+                buyer_role=buyer_role_choice,
+            )
+        )
+
+    if not accept_terms:
+        flash(
+            _(
+                "Veuillez confirmer votre habilitation et accepter les CGV ainsi que l'Accord de Sous-Traitance (DPA) avant de continuer."
+            ),
+            "error",
+        )
+        return redirect(
+            url_for(
+                "school.order",
+                seats=seats,
                 currency=currency_upper,
                 buyer_role=buyer_role_choice,
             )

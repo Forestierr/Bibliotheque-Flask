@@ -181,7 +181,7 @@
                         <i class="fas fa-school mr-2"></i>{{ _("100%% finançable par votre coopérative scolaire ou mairie")|replace("%%", "%") }}
                     </p>
                     <p class="is-size-6" style="color: #1e40af; margin-bottom: 0; line-height: 1.45;">
-                        {{ _("Finançable par votre coopérative scolaire (OCCE, Sou des écoles), vos crédits mairie ou votre budget de classe. Facture acquittée officielle délivrée immédiatement pour remboursement, ou facture envoyée directement à votre secrétariat avec paiement sous 30 jours.") }}
+                        {{ _("Finançable par votre coopérative scolaire (OCCE, Sou des écoles), vos crédits mairie ou votre budget d'école. Reçu officiel PDF délivré immédiatement en individuel, ou facture administrative 30 jours avec accès anticipé immédiat dès 5 classes (Pack Établissement).") }}
                     </p>
                 </div>
                 <div style="flex-shrink: 0;" class="buttons mb-0">
@@ -189,9 +189,9 @@
                         <span class="icon"><i class="fas fa-file-pdf"></i></span>
                         <span>{{ _("Faire financer par mon école / ma mairie") }}</span>
                     </a>
-                    <a href="{{ url_for('subscription.facture_ecole') }}" class="button is-link is-rounded has-text-weight-bold">
-                        <span class="icon"><i class="fas fa-file-invoice"></i></span>
-                        <span>{{ _("Facture école 30 jours") }}</span>
+                    <a href="{{ url_for('school.order') }}" class="button is-link is-rounded has-text-weight-bold">
+                        <span class="icon"><i class="fas fa-school"></i></span>
+                        <span>{{ _("Pack Établissement (dès 5 classes)") }}</span>
                     </a>
                 </div>
             </div>
@@ -434,8 +434,8 @@
                     {% endif %}
 
                     <div class="has-text-centered mt-3">
-                        <a href="{{ url_for('subscription.facture_ecole') }}" rel="nofollow" class="is-size-7 has-text-link has-text-weight-semibold">
-                            <i class="fas fa-file-invoice mr-1"></i>{{ _("Votre école règle directement ? Facture sous 30j") }} &rarr;
+                        <a href="#pack-etablissement" class="is-size-7 has-text-link has-text-weight-semibold">
+                            <i class="fas fa-school mr-1"></i>{{ _("5 classes ou plus ? Facture administrative 30j dès 25 CHF/€") }} &darr;
                         </a>
                     </div>
                 </div>

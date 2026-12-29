@@ -187,6 +187,21 @@ def _collect_school_admin_recipients(school: School) -> list[str]:
     return recipients
 
 
+def _resolve_school_locale(school: School) -> str:
+    """Détermine la langue préférée pour les e-mails automatiques d'un établissement (fr/en/de)."""
+    for m in school.members:
+        if m.is_admin_role and m.user:
+            pref = getattr(m.user, "preferred_language", None)
+            if isinstance(pref, str) and pref.lower() in ("fr", "en", "de"):
+                return pref.lower()
+    country = (school.country or "").strip().upper()
+    if country in ("DE", "AT"):
+        return "de"
+    if country in ("GB", "UK", "US", "IE", "AU", "NZ"):
+        return "en"
+    return "fr"
+
+
 def expire_lapsed_schools(app) -> int:
     """Bascule en statut 'expired' les établissements dont l'échéance est dépassée."""
     with app.app_context():
@@ -232,6 +247,8 @@ def send_school_grace_reminders(app, window_days: int = 7) -> int:
         if not candidates:
             return 0
 
+        from flask_babel import force_locale
+
         from .email import send_email_school_grace_reminder
 
         sent = 0
@@ -243,10 +260,12 @@ def send_school_grace_reminders(app, window_days: int = 7) -> int:
                 (inv for inv in school.invoices if inv.status == "pending"), None
             )
             hosted_url = pending_inv.hosted_invoice_url if pending_inv else None
+            school_lang = _resolve_school_locale(school)
             try:
-                send_email_school_grace_reminder(
-                    school, recipients, hosted_invoice_url=hosted_url
-                )
+                with force_locale(school_lang):
+                    send_email_school_grace_reminder(
+                        school, recipients, hosted_invoice_url=hosted_url
+                    )
                 school.grace_reminder_sent = True
                 sent += 1
             except Exception as e:  # noqa: BLE001
@@ -283,6 +302,8 @@ def send_school_renewal_reminders(app, window_days: int = 30) -> int:
         if not candidates:
             return 0
 
+        from flask_babel import force_locale
+
         from .email import send_email_school_renewal_reminder
 
         sent = 0
@@ -290,8 +311,10 @@ def send_school_renewal_reminders(app, window_days: int = 30) -> int:
             recipients = _collect_school_admin_recipients(school)
             if not recipients:
                 continue
+            school_lang = _resolve_school_locale(school)
             try:
-                send_email_school_renewal_reminder(school, recipients)
+                with force_locale(school_lang):
+                    send_email_school_renewal_reminder(school, recipients)
                 school.renewal_reminder_sent = True
                 sent += 1
             except Exception as e:  # noqa: BLE001

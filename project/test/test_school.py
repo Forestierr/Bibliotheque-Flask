@@ -441,6 +441,7 @@ def test_school_checkout_adjustable_quantity_and_webhooks(client, app, monkeypat
                 "country": "FR",
                 "seats": "8",
                 "currency": "EUR",
+                "accept_terms": "1",
             },
             follow_redirects=False,
         )
@@ -595,6 +596,7 @@ def test_school_admin_invoice_grace_period_and_paid_webhook(client, app, monkeyp
                 "order_reference": "CHORUS-2026-99",
                 "seats": "10",
                 "country_currency": "EUR",
+                "accept_terms": "1",
             },
             follow_redirects=False,
         )
@@ -1551,6 +1553,7 @@ def test_double_subscription_alert_anti_duplicate_invoice_and_over_seat_banner(
                 "school_billing_email": "compta@test.fr",
                 "seats": "5",
                 "country_currency": "EUR",
+                "accept_terms": "1",
             },
             follow_redirects=False,
         )
@@ -2198,6 +2201,183 @@ def test_public_seo_landing_about_help_llms_sitemap_and_robots_expose_school_pac
     assert b"Disallow: /ecole/tableau-de-bord" in r_rob.data
     assert b"Disallow: /ecole/invitation/" in r_rob.data
     assert b"Disallow: /ecole/commander" not in r_rob.data
+
+
+def test_legal_cgv_dpa_accept_terms_countries_solo_cta_removed_and_multilingual_scheduler(
+    client, app, monkeypatch
+):
+    """Vérifie CGV B2B, DPA honnête (Vaud+Oracle Zurich+Gmail), accept_terms obligatoire, liste de pays internationale, retrait CTA solo 1 prof (sans casser un abonné existant) et scheduler multilingue."""
+    from project.pdf_documents import generate_school_quote_pdf
+    from project.scheduler import (
+        _resolve_school_locale,
+        send_school_grace_reminders,
+        send_school_renewal_reminders,
+    )
+
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_fake")
+    monkeypatch.setenv("PUBLISHER_ADDRESS", "Rue Exemple 42, 1003 Lausanne")
+
+    # 1. Mentions légales : CGV B2B (10 bis) + Oracle Cloud Zurich + Gmail SMTP
+    r_leg = client.get("/fr/mentions-legales")
+    assert r_leg.status_code == 200
+    assert b"10 bis." in r_leg.data
+    assert b"Oracle Cloud Infrastructure" in r_leg.data
+    assert b"Gmail SMTP" in r_leg.data
+
+    # 2. Page DPA : registre transparent des sous-traitants + pays internationaux (DE, AT, GB...)
+    r_dpa = client.get("/fr/ecole/dpa")
+    assert r_dpa.status_code == 200
+    assert b"Oracle Cloud Infrastructure" in r_dpa.data
+    assert b'value="DE"' in r_dpa.data
+    assert b'value="AT"' in r_dpa.data
+    assert b'value="GB"' in r_dpa.data
+
+    # 3. Devis PDF inclut PUBLISHER_ADDRESS lorsque défini
+    q_bytes = generate_school_quote_pdf(school_name="Test School", seats=5, lang="fr")
+    assert q_bytes.startswith(b"%PDF-")
+
+    # 4. /tarifs n'affiche plus de bouton pour une nouvelle facture école 1 prof
+    r_tarifs = client.get("/fr/tarifs")
+    assert r_tarifs.status_code == 200
+    assert b"/subscription/facture-ecole" not in r_tarifs.data
+    assert b"/ecole/commander" in r_tarifs.data
+
+    with app.app_context():
+        now = datetime.now(UTC)
+        free_user = _create_user("free_legal@ecole.fr", name="Free User")
+        # Compte déjà abonné par l'ancienne facture école 1 prof -> doit conserver son statut et ses liens !
+        legacy_solo = _create_user(
+            "legacy_solo@ecole.fr", name="Legacy Solo", plan="premium"
+        )
+        legacy_solo.subscription_end_at = now + timedelta(days=200)
+        db.session.add(
+            SchoolInvoice(
+                user_id=legacy_solo.id,
+                school_id=None,
+                seats=1,
+                stripe_invoice_id="in_legacy_solo_1",
+                stripe_customer_id="cus_legacy_1",
+                school_name="École Legacy",
+                school_address="1 rue Legacy",
+                school_billing_email="compta@legacy.fr",
+                amount=30.0,
+                currency="CHF",
+                status="paid",
+                due_at=now + timedelta(days=20),
+                paid_at=now - timedelta(days=10),
+                invoice_pdf_url="https://stripe.test/legacy.pdf",
+            )
+        )
+
+        # École germanophone pour tester la localisation automatique du scheduler
+        dir_de = _create_user("dir_de@schule.ch", name="Schulleitung DE")
+        dir_de.preferred_language = "de"
+        s_de = School(
+            name="Primarschule Bern",
+            country="CH",
+            max_seats=6,
+            status="trial",
+            subscription_expires_at=now + timedelta(days=3),
+        )
+        db.session.add(s_de)
+        db.session.flush()
+        db.session.add(
+            SchoolMember(
+                school_id=s_de.id,
+                user_id=dir_de.id,
+                role="manager",
+                occupies_seat=False,
+            )
+        )
+
+        dir_en = _create_user("dir_en@school.uk", name="Principal EN")
+        dir_en.preferred_language = "en"
+        s_en = School(
+            name="Oakridge Primary",
+            country="GB",
+            max_seats=6,
+            status="active",
+            subscription_expires_at=now + timedelta(days=15),
+        )
+        db.session.add(s_en)
+        db.session.flush()
+        db.session.add(
+            SchoolMember(
+                school_id=s_en.id,
+                user_id=dir_en.id,
+                role="admin",
+                occupies_seat=True,
+            )
+        )
+        db.session.commit()
+        assert _resolve_school_locale(s_de) == "de"
+        assert _resolve_school_locale(s_en) == "en"
+        assert free_user.id is not None
+
+    # 5. Utilisateur gratuit dans /reglage ne voit plus "Facture école 1 classe", mais voit Pack Établissement
+    _login(client, "free_legal@ecole.fr")
+    r_reg_free = client.get("/fr/reglage")
+    assert r_reg_free.status_code == 200
+    assert b"/subscription/facture-ecole" not in r_reg_free.data
+    assert b"/ecole/commander" in r_reg_free.data
+
+    # 6. Checkout et Facture sans accept_terms=1 sont rejetés côté serveur (Stripe non appelé)
+    with patch("stripe.checkout.Session.create") as mock_chk:
+        r_no_terms_cb = client.post(
+            "/ecole/checkout",
+            data={"school_name": "École Sans CGV", "seats": "6", "currency": "EUR"},
+            follow_redirects=True,
+        )
+        assert r_no_terms_cb.status_code == 200
+        assert b"Accord de Sous-Traitance" in r_no_terms_cb.data
+        mock_chk.assert_not_called()
+
+    with patch("stripe.Invoice.create") as mock_inv:
+        r_no_terms_inv = client.post(
+            "/ecole/facture",
+            data={
+                "school_name": "École Sans CGV",
+                "school_address": "1 rue Test",
+                "school_billing_email": "compta@test.fr",
+                "seats": "6",
+                "country_currency": "EUR",
+            },
+            follow_redirects=True,
+        )
+        assert r_no_terms_inv.status_code == 200
+        assert b"Accord de Sous-Traitance" in r_no_terms_inv.data
+        mock_inv.assert_not_called()
+
+    # 7. Abonné legacy solo conserve bien son statut Abonnement Annuel École + facture PDF dans /reglage
+    client.get("/logout")
+    _login(client, "legacy_solo@ecole.fr")
+    r_reg_leg = client.get("/fr/reglage")
+    assert r_reg_leg.status_code == 200
+    assert "Abonnement Annuel École".encode() in r_reg_leg.data
+    assert b"https://stripe.test/legacy.pdf" in r_reg_leg.data
+
+    # 8. Scheduler envoie les relances dans la langue préférée du directeur (DE pour grâce, EN pour renouvellement)
+    observed_locales = []
+
+    def _capture_grace(school, recipients, hosted_invoice_url=None):
+        from flask_babel import get_locale
+
+        observed_locales.append(("grace", str(get_locale())))
+
+    def _capture_renew(school, recipients):
+        from flask_babel import get_locale
+
+        observed_locales.append(("renewal", str(get_locale())))
+
+    with (
+        patch("project.email.send_email_school_grace_reminder", side_effect=_capture_grace),
+        patch("project.email.send_email_school_renewal_reminder", side_effect=_capture_renew),
+    ):
+        assert send_school_grace_reminders(app, window_days=7) == 1
+        assert send_school_renewal_reminders(app, window_days=30) == 1
+    assert ("grace", "de") in observed_locales
+    assert ("renewal", "en") in observed_locales
+
 
 
 

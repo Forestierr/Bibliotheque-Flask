@@ -174,13 +174,11 @@
                         <div class="field">
                             <label class="label" for="country">{{ _("Pays") }}</label>
                             <div class="select is-fullwidth">
+                                {% set q_country = form_data.get('country') or default_country %}
                                 <select id="country" name="country">
-                                    <option value="FR" {% if form_data.get('country', 'FR') == 'FR' %}selected{% endif %}>France</option>
-                                    <option value="CH" {% if form_data.get('country') == 'CH' %}selected{% endif %}>Suisse</option>
-                                    <option value="BE" {% if form_data.get('country') == 'BE' %}selected{% endif %}>Belgique</option>
-                                    <option value="LU" {% if form_data.get('country') == 'LU' %}selected{% endif %}>Luxembourg</option>
-                                    <option value="CA" {% if form_data.get('country') == 'CA' %}selected{% endif %}>Canada</option>
-                                    <option value="OTHER" {% if form_data.get('country') == 'OTHER' %}selected{% endif %}>{{ _("Autre") }}</option>
+                                    {% for code, label in school_countries %}
+                                    <option value="{{ code }}" {% if q_country == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
                                 </select>
                             </div>
                         </div>

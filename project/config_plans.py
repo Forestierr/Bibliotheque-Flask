@@ -64,6 +64,36 @@ def get_stripe_tax_notice(currency="CHF"):
     return STRIPE_TAX_NOTICE_CH
 
 
+# Pays proposés dans les formulaires B2B (Devis, Commande, DPA) — codes ISO-2
+SCHOOL_COUNTRIES = [
+    ("CH", "Suisse / Schweiz / Switzerland"),
+    ("FR", "France"),
+    ("BE", "Belgique / België / Belgium"),
+    ("LU", "Luxembourg"),
+    ("DE", "Deutschland / Allemagne / Germany"),
+    ("AT", "Österreich / Autriche / Austria"),
+    ("CA", "Canada"),
+    ("GB", "United Kingdom / Royaume-Uni"),
+    ("US", "United States / États-Unis"),
+    ("ES", "España / Espagne / Spain"),
+    ("IT", "Italia / Italie / Italy"),
+    ("NL", "Nederland / Pays-Bas / Netherlands"),
+    ("PT", "Portugal"),
+    ("IE", "Ireland / Irlande"),
+    ("OTHER", "Autre / Other / Andere"),
+]
+
+
+def get_default_country_for_locale(lang: str | None) -> str:
+    """Retourne le code pays par défaut selon la langue active."""
+    short = str(lang or "fr").strip().lower().split("_")[0].split("-")[0]
+    if short == "de":
+        return "CH"
+    if short == "en":
+        return "GB"
+    return "FR"
+
+
 # Seuil d'alerte pour les jauges visuelles (en pourcentage)
 GAUGE_WARNING_PERCENT = 80
 

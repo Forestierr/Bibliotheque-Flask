@@ -209,12 +209,11 @@
                                 <div class="field mb-3">
                                     <label class="label is-small">{{ _("Pays") }}</label>
                                     <div class="select is-fullwidth">
+                                        {% set sel_country = existing_school.country if existing_school and existing_school.country else default_country %}
                                         <select name="country">
-                                            <option value="FR" {% if not existing_school or existing_school.country == 'FR' %}selected{% endif %}>France</option>
-                                            <option value="CH" {% if existing_school and existing_school.country == 'CH' %}selected{% endif %}>Suisse</option>
-                                            <option value="BE" {% if existing_school and existing_school.country == 'BE' %}selected{% endif %}>Belgique</option>
-                                            <option value="LU" {% if existing_school and existing_school.country == 'LU' %}selected{% endif %}>Luxembourg</option>
-                                            <option value="CA" {% if existing_school and existing_school.country == 'CA' %}selected{% endif %}>Canada</option>
+                                            {% for code, label in school_countries %}
+                                            <option value="{{ code }}" {% if sel_country == code %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
                                         </select>
                                     </div>
                                 </div>
@@ -242,6 +241,17 @@
                                 <label class="label is-small">{{ _("Réf. Bon de commande / Chorus") }}</label>
                                 <input class="input is-small" type="text" name="order_reference" placeholder="{{ _('Optionnel') }}">
                             </div>
+                        </div>
+
+                        <div class="field mb-3">
+                            <label class="checkbox is-size-7" style="display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.4;">
+                                <input type="checkbox" name="accept_terms" value="1" required style="margin-top: 2px;">
+                                <span>
+                                    {{ _("Je confirme être habilité(e) à engager l'établissement et j'accepte les") }}
+                                    <a href="{{ url_for('main.mentions_legales') }}#cgv-etablissement" target="_blank" class="has-text-link has-text-weight-semibold">{{ _("CGV Pack Établissement") }}</a>
+                                    {{ _("et l'") }}<a href="{{ url_for('school.dpa') }}" target="_blank" class="has-text-link has-text-weight-semibold">{{ _("Accord DPA (RGPD / nLPD)") }}</a>.
+                                </span>
+                            </label>
                         </div>
 
                         {% if current_user.is_authenticated %}
@@ -297,12 +307,11 @@
                                 <div class="field mb-3">
                                     <label class="label is-small">{{ _("Pays") }}</label>
                                     <div class="select is-fullwidth">
+                                        {% set sel_country = existing_school.country if existing_school and existing_school.country else default_country %}
                                         <select name="country">
-                                            <option value="FR" {% if not existing_school or existing_school.country == 'FR' %}selected{% endif %}>France</option>
-                                            <option value="CH" {% if existing_school and existing_school.country == 'CH' %}selected{% endif %}>Suisse</option>
-                                            <option value="BE" {% if existing_school and existing_school.country == 'BE' %}selected{% endif %}>Belgique</option>
-                                            <option value="LU" {% if existing_school and existing_school.country == 'LU' %}selected{% endif %}>Luxembourg</option>
-                                            <option value="CA" {% if existing_school and existing_school.country == 'CA' %}selected{% endif %}>Canada</option>
+                                            {% for code, label in school_countries %}
+                                            <option value="{{ code }}" {% if sel_country == code %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
                                         </select>
                                     </div>
                                 </div>
@@ -321,6 +330,17 @@
                                 <li>{{ _("Facture acquittée PDF avec SIRET / IDE disponible instantanément") }}</li>
                                 <li>{{ _("Ajout de classes supplémentaires possible en cours d'année") }}</li>
                             </ul>
+                        </div>
+
+                        <div class="field mb-3">
+                            <label class="checkbox is-size-7" style="display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.4;">
+                                <input type="checkbox" name="accept_terms" value="1" required style="margin-top: 2px;">
+                                <span>
+                                    {{ _("Je confirme être habilité(e) à engager l'établissement et j'accepte les") }}
+                                    <a href="{{ url_for('main.mentions_legales') }}#cgv-etablissement" target="_blank" class="has-text-link has-text-weight-semibold">{{ _("CGV Pack Établissement") }}</a>
+                                    {{ _("et l'") }}<a href="{{ url_for('school.dpa') }}" target="_blank" class="has-text-link has-text-weight-semibold">{{ _("Accord DPA (RGPD / nLPD)") }}</a>.
+                                </span>
+                            </label>
                         </div>
 
                         {% if current_user.is_authenticated %}
