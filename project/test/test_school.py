@@ -1545,4 +1545,291 @@ def test_double_subscription_alert_anti_duplicate_invoice_and_over_seat_banner(
         mock_inv_create.assert_not_called()
 
 
+# =============================================================================
+# TESTS P1 (V2) : LIBELLÉS DE CLASSE, INVITATIONS EN MASSE, CHANGEMENT DE COMPTE
+# SUR POSTE PARTAGÉ, PROTECTION SUPPRESSION DERNIER ADMIN & MODALE GUIDÉE
+# =============================================================================
+
+
+def test_member_class_label_edit_by_admin_and_self_only(client, app):
+    """Un admin peut éditer la classe de chaque membre ; un enseignant uniquement la sienne."""
+    with app.app_context():
+        now = datetime.now(UTC)
+        director = _create_user("dir_cls@ecole.fr", name="Dir Classe")
+        prof_a = _create_user("prof_cls_a@ecole.fr", name="Prof A")
+        prof_b = _create_user("prof_cls_b@ecole.fr", name="Prof B")
+
+        school = School(
+            name="École des Classes",
+            max_seats=5,
+            status="active",
+            subscription_expires_at=now + timedelta(days=365),
+        )
+        db.session.add(school)
+        db.session.flush()
+        m_dir = SchoolMember(school_id=school.id, user_id=director.id, role="admin")
+        m_a = SchoolMember(school_id=school.id, user_id=prof_a.id, role="teacher")
+        m_b = SchoolMember(school_id=school.id, user_id=prof_b.id, role="teacher")
+        db.session.add_all([m_dir, m_a, m_b])
+        db.session.commit()
+        school_id, m_a_id, m_b_id = school.id, m_a.id, m_b.id
+
+    # 1. Le directeur renseigne la classe de Prof A et Prof B
+    _login(client, "dir_cls@ecole.fr")
+    client.post(
+        f"/ecole/{school_id}/membres/{m_a_id}/classe",
+        data={"class_label": "CP-A"},
+        follow_redirects=True,
+    )
+    client.post(
+        f"/ecole/{school_id}/membres/{m_b_id}/classe",
+        data={"class_label": "CM2"},
+        follow_redirects=True,
+    )
+    with app.app_context():
+        assert db.session.get(SchoolMember, m_a_id).class_label == "CP-A"
+        assert db.session.get(SchoolMember, m_b_id).class_label == "CM2"
+
+    # 2. Prof A peut modifier SA propre classe, mais PAS celle de Prof B
+    client.get("/logout")
+    _login(client, "prof_cls_a@ecole.fr")
+    client.post(
+        f"/ecole/{school_id}/membres/{m_a_id}/classe",
+        data={"class_label": "CP/CE1"},
+        follow_redirects=True,
+    )
+    client.post(
+        f"/ecole/{school_id}/membres/{m_b_id}/classe",
+        data={"class_label": "Piraté"},
+        follow_redirects=True,
+    )
+    with app.app_context():
+        assert db.session.get(SchoolMember, m_a_id).class_label == "CP/CE1"
+        assert db.session.get(SchoolMember, m_b_id).class_label == "CM2"
+
+    # 3. Les libellés apparaissent sur /ecole/tableau-de-bord et /admin/ecoles/<id>
+    resp_dash = client.get(f"/ecole/tableau-de-bord?school_id={school_id}")
+    assert resp_dash.status_code == 200
+    assert b"CP/CE1" in resp_dash.data
+    assert b"CM2" in resp_dash.data
+
+    resp_admin = client.get(f"/admin/ecoles/{school_id}")
+    assert resp_admin.status_code == 200
+    assert b"CP/CE1" in resp_admin.data
+    assert b"CM2" in resp_admin.data
+
+
+def test_bulk_invitations_mixed_existing_new_invalid_and_seat_cap(client, app):
+    """L'invitation en masse rattache les existants, invite les nouveaux jusqu'au plafond et rapporte les ignorés/invalides."""
+    with app.app_context():
+        now = datetime.now(UTC)
+        director = _create_user("dir_bulk@ecole.fr", name="Dir Bulk")
+        existing_prof = _create_user("exist_bulk@ecole.fr", name="Prof Existant")
+        school = School(
+            name="École Bulk",
+            max_seats=4,  # 1 pris par director -> 3 sièges libres
+            status="active",
+            subscription_expires_at=now + timedelta(days=365),
+        )
+        db.session.add(school)
+        db.session.flush()
+        db.session.add(SchoolMember(school_id=school.id, user_id=director.id, role="admin"))
+        db.session.commit()
+        school_id, existing_id = school.id, existing_prof.id
+
+    _login(client, "dir_bulk@ecole.fr")
+    bulk_payload = (
+        "exist_bulk@ecole.fr\n"
+        "dir_bulk@ecole.fr, new1@ecole.fr; new2@ecole.fr\n"
+        "new1@ecole.fr overflow@ecole.fr pas-un-email"
+    )
+    with (
+        patch("project.school.send_email_school_member_added") as mock_added,
+        patch("project.school.send_email_school_invitation") as mock_invited,
+    ):
+        resp = client.post(
+            f"/ecole/{school_id}/inviter",
+            data={"emails": bulk_payload, "role": "teacher"},
+            follow_redirects=True,
+        )
+        assert resp.status_code == 200
+        assert mock_added.call_count == 1
+        assert mock_invited.call_count == 2
+
+    with app.app_context():
+        school_db = db.session.get(School, school_id)
+        assert school_db.used_seats == 2  # director + exist_bulk
+        assert school_db.available_seats_for_invite == 0  # + 2 invitations en attente = 4/4
+        assert db.session.get(User, existing_id).is_premium is True
+        invs = {
+            inv.email
+            for inv in SchoolInvitation.query.filter_by(school_id=school_id).all()
+        }
+        assert invs == {"new1@ecole.fr", "new2@ecole.fr"}
+        assert "overflow@ecole.fr" not in invs
+
+
+def test_invitation_switch_account_on_shared_computer(client, app):
+    """Sur un poste partagé connecté avec un autre compte, changer de compte déconnecte proprement et garde le lien d'invitation."""
+    with app.app_context():
+        now = datetime.now(UTC)
+        director = _create_user("dir_shared@ecole.fr", name="Dir Shared")
+        colleague = _create_user("collegue_shared@ecole.fr", name="Collègue Connecté")
+        school = School(
+            name="École Salle des Profs",
+            max_seats=5,
+            status="active",
+            subscription_expires_at=now + timedelta(days=365),
+        )
+        db.session.add(school)
+        db.session.flush()
+        db.session.add(SchoolMember(school_id=school.id, user_id=director.id, role="admin"))
+        token = SchoolInvitation.generate_token(
+            school.id, "nouvelle_prof@ecole.fr", secret_key=app.config["SECRET_KEY"]
+        )
+        db.session.add(
+            SchoolInvitation(
+                school_id=school.id,
+                email="nouvelle_prof@ecole.fr",
+                token=token,
+                role="teacher",
+                invited_by_user_id=director.id,
+                expires_at=now + timedelta(days=30),
+            )
+        )
+        db.session.commit()
+        school_id, colleague_id = school.id, colleague.id
+
+    # Connecté en tant que collègue sur l'ordinateur de la salle des profs
+    _login(client, "collegue_shared@ecole.fr")
+    resp_get = client.get(f"/ecole/invitation/{token}")
+    assert resp_get.status_code == 200
+    assert b"changer-compte" in resp_get.data or b"switch-account" in resp_get.data
+    assert b"nouvelle_prof@ecole.fr" in resp_get.data
+
+    # Clic sur "Se déconnecter et utiliser nouvelle_prof@ecole.fr"
+    resp_switch = client.post(
+        f"/ecole/invitation/{token}/changer-compte",
+        follow_redirects=True,
+    )
+    assert resp_switch.status_code == 200
+    # L'utilisateur est déconnecté et voit le formulaire de création de compte pour nouvelle_prof@ecole.fr
+    assert b'name="password"' in resp_switch.data
+    assert b"nouvelle_prof@ecole.fr" in resp_switch.data
+
+    with app.app_context():
+        assert (
+            SchoolMember.query.filter_by(school_id=school_id, user_id=colleague_id).first()
+            is None
+        )
+
+
+def test_delete_account_blocked_for_last_school_admin_with_other_members(client, app):
+    """Le seul admin/gestionnaire d'une école ayant d'autres membres ne peut pas supprimer son compte sans nommer de remplaçant."""
+    with app.app_context():
+        now = datetime.now(UTC)
+        sole_admin = _create_user("sole_admin@ecole.fr", name="Seul Directeur")
+        other_prof = _create_user("other_prof@ecole.fr", name="Prof Restant")
+        school = School(
+            name="École Protégée",
+            max_seats=5,
+            status="active",
+            subscription_expires_at=now + timedelta(days=365),
+        )
+        db.session.add(school)
+        db.session.flush()
+        db.session.add(
+            SchoolMember(school_id=school.id, user_id=sole_admin.id, role="admin")
+        )
+        m_other = SchoolMember(
+            school_id=school.id, user_id=other_prof.id, role="teacher"
+        )
+        db.session.add(m_other)
+        db.session.commit()
+        school_id, sole_admin_id, m_other_id = school.id, sole_admin.id, m_other.id
+
+    _login(client, "sole_admin@ecole.fr")
+
+    # 1. Suppression bloquée tant qu'il est seul administrateur avec un autre membre
+    resp_blocked = client.post(
+        "/delete_account",
+        data={"deletion_reason": "other"},
+        follow_redirects=False,
+    )
+    assert resp_blocked.status_code == 302
+    assert (
+        "/ecole/tableau-de-bord" in resp_blocked.headers["Location"]
+        or "/school/dashboard" in resp_blocked.headers["Location"]
+    )
+    with app.app_context():
+        assert db.session.get(User, sole_admin_id) is not None
+
+    # 2. Une fois un second gestionnaire/directeur nommé, la suppression aboutit proprement
+    client.post(
+        f"/ecole/{school_id}/membres/{m_other_id}/role",
+        data={"role": "manager"},
+    )
+    resp_ok = client.post(
+        "/delete_account",
+        data={"deletion_reason": "other"},
+        follow_redirects=False,
+    )
+    assert resp_ok.status_code == 302
+    with app.app_context():
+        assert db.session.get(User, sole_admin_id) is None
+        school_after = db.session.get(School, school_id)
+        assert school_after is not None
+        assert school_after.admins_count == 1
+
+
+def test_dashboard_exposes_active_loan_counts_and_guided_release_modal(client, app):
+    """Le tableau de bord école expose la modale guidée de libération et l'alerte de prêts en cours avant transfert."""
+    with app.app_context():
+        now = datetime.now(UTC)
+        director = _create_user("dir_modal@ecole.fr", name="Dir Modale")
+        departing = _create_user("prof_modal@ecole.fr", name="Prof Partant")
+        school = School(
+            name="École Passation",
+            max_seats=5,
+            status="active",
+            subscription_expires_at=now + timedelta(days=365),
+        )
+        db.session.add(school)
+        db.session.flush()
+        db.session.add_all(
+            [
+                SchoolMember(school_id=school.id, user_id=director.id, role="admin"),
+                SchoolMember(
+                    school_id=school.id,
+                    user_id=departing.id,
+                    role="teacher",
+                    class_label="CE2-B",
+                ),
+            ]
+        )
+        b1 = Book(title="Album 1", author="A", user_id=departing.id)
+        b2 = Book(title="Album 2", author="B", user_id=departing.id)
+        st = Student(name="Durand", firstname="Leo", user_id=departing.id)
+        db.session.add_all([b1, b2, st])
+        db.session.flush()
+        db.session.add_all(
+            [
+                Loan(student_id=st.id, book_id=b1.id, date_loan=date.today(), date_return=None),
+                Loan(student_id=st.id, book_id=b2.id, date_loan=date.today(), date_return=date.today()),
+            ]
+        )
+        db.session.commit()
+        school_id = school.id
+
+    _login(client, "dir_modal@ecole.fr")
+    resp = client.get(f"/ecole/tableau-de-bord?school_id={school_id}")
+    assert resp.status_code == 200
+    assert b'id="modalReleaseMember"' in resp.data
+    assert b'data-books-count="2"' in resp.data
+    assert b'data-active-loans-count="1"' in resp.data
+    assert b'data-class-label="CE2-B"' in resp.data
+    assert b'id="transferActiveLoansWarning"' in resp.data
+
+
+
 

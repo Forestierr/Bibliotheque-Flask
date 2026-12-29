@@ -208,28 +208,27 @@
             </div>
         </div>
 
-        <!-- Bloc Attribution / Invitation simplifiée -->
+        <!-- Bloc Attribution / Invitation simplifiée (unitaire ou en masse) -->
         <div class="school-panel-card">
             <h2 class="title is-5 mb-2" style="color: #0f172a;">
                 <span class="icon has-text-link mr-1"><i class="fas fa-user-plus"></i></span>
-                {{ _("Attribuer une licence ou inviter un enseignant") }}
+                {{ _("Attribuer des licences ou inviter des enseignants") }}
             </h2>
             <p class="is-size-7 has-text-grey mb-4">
-                {{ _("Saisissez l'adresse e-mail de votre collègue. S'il possède déjà un compte, il passe Premium instantanément ; sinon, il reçoit un lien d'invitation sécurisé.") }}
+                {{ _("Saisissez une ou plusieurs adresses e-mail (séparées par un retour à la ligne, une virgule ou un point-virgule). Les comptes existants passent Premium instantanément ; les autres reçoivent un lien d'invitation sécurisé.") }}
             </p>
 
             <form method="POST" action="{{ url_for('school.invite_member', school_id=school.id) }}" hx-boost="false">
                 {% include 'utils/csrf.html' %}
                 <div class="columns is-variable is-2 is-vcentered">
-                    <div class="column is-5">
-                        <div class="control has-icons-left">
-                            <input class="input" type="email" name="email" required
-                                   placeholder="{{ _('prenom.nom@ac-academie.fr ou @edu-vd.ch') }}"
-                                   {% if not school.is_active %}disabled{% endif %}>
-                            <span class="icon is-small is-left"><i class="fas fa-envelope"></i></span>
+                    <div class="column is-6">
+                        <div class="control">
+                            <textarea class="textarea is-small" name="emails" rows="2" required
+                                      placeholder="{{ _('Ex : marie@ac-academie.fr, lucas@edu-vd.ch (un par ligne ou séparés par une virgule)') }}"
+                                      {% if not school.is_active %}disabled{% endif %}></textarea>
                         </div>
                     </div>
-                    <div class="column is-4">
+                    <div class="column is-3">
                         <div class="select is-fullwidth">
                             <select name="role" {% if not school.is_active %}disabled{% endif %}>
                                 <option value="teacher">{{ _("Enseignant (1 siège)") }}</option>
@@ -262,6 +261,7 @@
                     <thead>
                         <tr>
                             <th>{{ _("Enseignant") }}</th>
+                            <th>{{ _("Classe") }}</th>
                             <th>{{ _("E-mail") }}</th>
                             <th>{{ _("Rôle") }}</th>
                             <th>{{ _("Livres") }}</th>
@@ -282,6 +282,32 @@
                                 {{ m.user.name or _("Enseignant") }}
                                 {% if m.user_id == current_user.id %}
                                     <span class="tag is-light is-small is-rounded ml-1">{{ _("Vous") }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if is_admin or m.user_id == current_user.id %}
+                                <form method="POST" action="{{ url_for('school.update_member_class_label', school_id=school.id, member_id=m.id) }}" hx-boost="false">
+                                    {% include 'utils/csrf.html' %}
+                                    <div class="field has-addons mb-0" style="min-width: 145px; max-width: 190px;">
+                                        <div class="control is-expanded">
+                                            <input class="input is-small is-rounded" type="text" name="class_label"
+                                                   value="{{ m.class_label or '' }}" maxlength="80"
+                                                   placeholder="{{ _('Ex : CP-A') }}"
+                                                   aria-label="{{ _('Nom de la classe') }}">
+                                        </div>
+                                        <div class="control">
+                                            <button type="submit" class="button is-small is-light is-rounded" title="{{ _('Enregistrer la classe') }}">
+                                                <span class="icon is-small"><i class="fas fa-check"></i></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                                {% else %}
+                                    {% if m.class_label %}
+                                        <span class="tag is-light is-rounded">{{ m.class_label }}</span>
+                                    {% else %}
+                                        <span class="has-text-grey-light">—</span>
+                                    {% endif %}
                                 {% endif %}
                             </td>
                             <td class="is-size-7 has-text-grey">{{ m.user.email }}</td>
@@ -320,16 +346,20 @@
                                             </select>
                                         </div>
                                     </form>
-                                    <!-- Libérer la licence -->
-                                    <form method="POST" action="{{ url_for('school.remove_member', school_id=school.id, member_id=m.id) }}" hx-boost="false" style="display:inline;"
-                                          onsubmit="return confirm('{{ _('Libérer la licence de cet enseignant ? Aucune de ses données personnelles ne sera supprimée ; son compte repassera simplement en formule gratuite et le siège sera immédiatement libre.') }}');">
-                                        {% include 'utils/csrf.html' %}
-                                        <button type="submit" class="button is-small is-danger is-light is-rounded"
-                                                {% if m.is_admin_role and school.admins_count <= 1 %}disabled title="{{ _('Impossible de retirer le dernier administrateur') }}"{% endif %}>
-                                            <span class="icon is-small"><i class="fas fa-user-minus"></i></span>
-                                            <span>{{ _("Libérer") }}</span>
-                                        </button>
-                                    </form>
+                                    <!-- Libérer la licence (modale guidée : Transférer puis Libérer ou Libérer seul) -->
+                                    <button type="button"
+                                            class="button is-small is-danger is-light is-rounded js-open-release-modal"
+                                            data-member-id="{{ m.id }}"
+                                            data-user-id="{{ m.user_id }}"
+                                            data-member-name="{{ m.user.name or m.user.email }}"
+                                            data-class-label="{{ m.class_label or '' }}"
+                                            data-books-count="{{ book_counts.get(m.user_id, 0) }}"
+                                            data-active-loans-count="{{ active_loan_counts.get(m.user_id, 0) }}"
+                                            data-remove-url="{{ url_for('school.remove_member', school_id=school.id, member_id=m.id) }}"
+                                            {% if m.is_admin_role and school.admins_count <= 1 %}disabled title="{{ _('Impossible de retirer le dernier administrateur') }}"{% endif %}>
+                                        <span class="icon is-small"><i class="fas fa-user-minus"></i></span>
+                                        <span>{{ _("Libérer") }}</span>
+                                    </button>
                                 </div>
                             </td>
                             {% endif %}
@@ -363,7 +393,13 @@
                             <td class="has-text-weight-semibold">{{ inv.email }}</td>
                             <td>
                                 <span class="tag is-light is-rounded">
-                                    {{ _("Directeur / Référent") if inv.role == 'admin' else _("Enseignant") }}
+                                    {% if inv.role == 'manager' %}
+                                        {{ _("Gestionnaire (0 siège)") }}
+                                    {% elif inv.role == 'admin' %}
+                                        {{ _("Directeur / Référent") }}
+                                    {% else %}
+                                        {{ _("Enseignant") }}
+                                    {% endif %}
                                 </span>
                             </td>
                             <td class="is-size-7 has-text-grey">{{ inv.expires_at|format_date }}</td>
@@ -418,17 +454,17 @@
                             <label class="label is-small">{{ _("De (enseignant partant)") }}</label>
                             {% if is_admin %}
                             <div class="select is-fullwidth">
-                                <select name="from_user_id" required>
+                                <select name="from_user_id" id="transferFromUser" required>
                                     {% for m in school.members %}
                                     <option value="{{ m.user_id }}">
-                                        {{ m.user.name or m.user.email }} ({{ book_counts.get(m.user_id, 0) }} {{ _("livres") }})
+                                        {{ m.user.name or m.user.email }}{% if m.class_label %} — {{ m.class_label }}{% endif %} ({{ book_counts.get(m.user_id, 0) }} {{ _("livres") }})
                                     </option>
                                     {% endfor %}
                                 </select>
                             </div>
                             {% else %}
-                            <input type="hidden" name="from_user_id" value="{{ current_user.id }}">
-                            <input class="input" type="text" value="{{ current_user.name or current_user.email }} ({{ book_counts.get(current_user.id, 0) }} {{ _('livres') }})" disabled>
+                            <input type="hidden" name="from_user_id" id="transferFromUser" value="{{ current_user.id }}">
+                            <input class="input" type="text" value="{{ current_user.name or current_user.email }}{% if membership.class_label %} — {{ membership.class_label }}{% endif %} ({{ book_counts.get(current_user.id, 0) }} {{ _('livres') }})" disabled>
                             {% endif %}
                         </div>
                     </div>
@@ -441,7 +477,7 @@
                                     {% for m in school.members %}
                                         {% if is_admin or m.user_id != current_user.id %}
                                         <option value="{{ m.user_id }}">
-                                            {{ m.user.name or m.user.email }} ({{ m.user.email }})
+                                            {{ m.user.name or m.user.email }}{% if m.class_label %} — {{ m.class_label }}{% endif %} ({{ m.user.email }})
                                         </option>
                                         {% endif %}
                                     {% endfor %}
@@ -455,6 +491,11 @@
                             <input class="input" type="text" name="note" placeholder="{{ _('Ex : Fonds classe CE1 — Rentrée 2026') }}">
                         </div>
                     </div>
+                </div>
+
+                <div id="transferActiveLoansWarning" class="notification is-warning is-light is-size-7 mb-3" style="display: none; border-radius: 10px; border-left: 4px solid #d97706;">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    {{ _("Attention : %(count)s prêt(s) en cours non rendu(s) sur cette classe seront clôturés lors du transfert (les fiches élèves restent intactes).", count='<strong id="transferActiveLoansCount">0</strong>'|safe) }}
                 </div>
 
                 {% if is_admin %}
@@ -605,6 +646,101 @@
     </div>
 </section>
 
+{% if is_admin %}
+<!-- Modale guidée de libération de licence : Transférer puis Libérer ou Libérer uniquement -->
+<div class="modal" id="modalReleaseMember" aria-hidden="true">
+    <div class="modal-background js-close-release-modal"></div>
+    <div class="modal-card" style="max-width: 560px; border-radius: 14px; overflow: hidden;">
+        <header class="modal-card-head" style="background: #f8fafc;">
+            <p class="modal-card-title is-size-5 has-text-weight-bold" style="color: #0f172a;">
+                <span class="icon has-text-danger mr-1"><i class="fas fa-user-minus"></i></span>
+                {{ _("Libérer la licence") }} — <span id="releaseModalMemberName"></span>
+            </p>
+            <button type="button" class="delete js-close-release-modal" aria-label="{{ _('Fermer') }}"></button>
+        </header>
+        <section class="modal-card-body">
+            <!-- Cas A : le membre a des livres ET il existe au moins un successeur dans l'école -->
+            <div id="releaseTransferBlock" style="display: none;">
+                <div class="notification is-info is-light is-size-7 mb-4" style="border-radius: 10px;">
+                    <i class="fas fa-book mr-1"></i>
+                    {{ _("Cet enseignant possède actuellement %(count)s livre(s) dans sa bibliothèque de classe.", count='<strong id="releaseModalBooksCount">0</strong>'|safe) }}
+                    {{ _("Souhaitez-vous transférer les livres de la classe à un successeur avant de libérer la licence ?") }}
+                </div>
+
+                <div id="releaseModalActiveLoansAlert" class="notification is-warning is-light is-size-7 mb-4" style="display: none; border-radius: 10px; border-left: 4px solid #d97706;">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    {{ _("Attention : %(count)s prêt(s) en cours non rendu(s) sur cette classe seront clôturés lors du transfert (les fiches élèves restent intactes).", count='<strong id="releaseModalActiveLoansCount">0</strong>'|safe) }}
+                </div>
+
+                <div class="box mb-4" style="border: 1.5px solid #bfdbfe; background: #f8fbff; border-radius: 12px;">
+                    <p class="is-size-7 has-text-weight-bold has-text-link mb-2">
+                        <i class="fas fa-star mr-1"></i> {{ _("Option 1 (Recommandée) : Transférer la bibliothèque puis libérer la licence") }}
+                    </p>
+                    <form method="POST" action="{{ url_for('school.transfer_library', school_id=school.id) }}" hx-boost="false">
+                        {% include 'utils/csrf.html' %}
+                        <input type="hidden" name="from_user_id" id="releaseTransferFromUserId" value="">
+                        <input type="hidden" name="release_seat_after" value="1">
+                        <div class="field mb-2">
+                            <label class="label is-small">{{ _("Successeur dans l'établissement") }}</label>
+                            <div class="select is-small is-fullwidth">
+                                <select name="to_user_id" id="releaseTransferToSelect" required>
+                                    <option value="">{{ _("Choisir un collègue...") }}</option>
+                                    {% for m in school.members %}
+                                    <option value="{{ m.user_id }}">
+                                        {{ m.user.name or m.user.email }}{% if m.class_label %} — {{ m.class_label }}{% endif %} ({{ m.user.email }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field mb-3">
+                            <input class="input is-small" type="text" name="note" placeholder="{{ _('Note facultative (ex : Passation classe CE1)') }}">
+                        </div>
+                        <button type="submit" class="button is-link is-small is-fullwidth is-rounded has-text-weight-bold">
+                            <span class="icon"><i class="fas fa-people-arrows"></i></span>
+                            <span>{{ _("Transférer les livres et libérer la licence") }}</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="box mb-0" style="border: 1px solid #fecaca; background: #fffafb; border-radius: 12px;">
+                    <p class="is-size-7 has-text-weight-bold has-text-danger mb-2">
+                        {{ _("Option 2 : Libérer la licence uniquement") }}
+                    </p>
+                    <p class="is-size-7 has-text-grey mb-3">
+                        {{ _("Aucune donnée n'est supprimée : l'enseignant conserve ses livres sur son compte personnel (qui repasse en formule gratuite) et le siège est libéré immédiatement.") }}
+                    </p>
+                    <form method="POST" id="releaseOnlyForm" action="" hx-boost="false">
+                        {% include 'utils/csrf.html' %}
+                        <button type="submit" class="button is-danger is-outlined is-small is-fullwidth is-rounded has-text-weight-semibold">
+                            <span class="icon"><i class="fas fa-user-minus"></i></span>
+                            <span>{{ _("Libérer la licence sans transférer les livres") }}</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Cas B : 0 livre ou pas d'autre membre -->
+            <div id="releaseSimpleBlock" style="display: none;">
+                <p class="is-size-6 mb-4">
+                    {{ _("Libérer la licence de cet enseignant ? Aucune de ses données personnelles ne sera supprimée ; son compte repassera simplement en formule gratuite et le siège sera immédiatement libre.") }}
+                </p>
+                <form method="POST" id="releaseSimpleForm" action="" hx-boost="false">
+                    {% include 'utils/csrf.html' %}
+                    <div class="buttons is-right mb-0">
+                        <button type="button" class="button is-light is-rounded js-close-release-modal">{{ _("Annuler") }}</button>
+                        <button type="submit" class="button is-danger is-rounded has-text-weight-bold">
+                            <span class="icon"><i class="fas fa-user-minus"></i></span>
+                            <span>{{ _("Confirmer la libération") }}</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+{% endif %}
+
 <script>
 function copyInviteLink(url, btn) {
     if (navigator.clipboard) {
@@ -618,5 +754,104 @@ function copyInviteLink(url, btn) {
         });
     }
 }
+
+(function () {
+    var activeLoansByUser = {{ active_loan_counts|tojson }};
+    var totalMembers = {{ school.members|length }};
+
+    // Alerte dynamique "prêts en cours" dans la section Transfert
+    var transferFromEl = document.getElementById('transferFromUser');
+    var transferWarningEl = document.getElementById('transferActiveLoansWarning');
+    var transferCountEl = document.getElementById('transferActiveLoansCount');
+
+    function refreshTransferLoansWarning() {
+        if (!transferFromEl || !transferWarningEl || !transferCountEl) return;
+        var uid = String(transferFromEl.value || '');
+        var count = Number(activeLoansByUser[uid] || activeLoansByUser[Number(uid)] || 0);
+        if (count > 0) {
+            transferCountEl.textContent = String(count);
+            transferWarningEl.style.display = 'block';
+        } else {
+            transferWarningEl.style.display = 'none';
+        }
+    }
+
+    if (transferFromEl) {
+        transferFromEl.addEventListener('change', refreshTransferLoansWarning);
+        refreshTransferLoansWarning();
+    }
+
+    // Modale guidée "Transférer puis Libérer"
+    var modal = document.getElementById('modalReleaseMember');
+    if (!modal) return;
+
+    var nameEl = document.getElementById('releaseModalMemberName');
+    var transferBlock = document.getElementById('releaseTransferBlock');
+    var simpleBlock = document.getElementById('releaseSimpleBlock');
+    var booksCountEl = document.getElementById('releaseModalBooksCount');
+    var loansAlertEl = document.getElementById('releaseModalActiveLoansAlert');
+    var loansCountEl = document.getElementById('releaseModalActiveLoansCount');
+    var fromUserIdInput = document.getElementById('releaseTransferFromUserId');
+    var toSelect = document.getElementById('releaseTransferToSelect');
+    var releaseOnlyForm = document.getElementById('releaseOnlyForm');
+    var releaseSimpleForm = document.getElementById('releaseSimpleForm');
+
+    function closeReleaseModal() {
+        modal.classList.remove('is-active');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.querySelectorAll('.js-open-release-modal').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (btn.disabled) return;
+            var userId = btn.dataset.userId || '';
+            var memberName = btn.dataset.memberName || '';
+            var classLabel = btn.dataset.classLabel || '';
+            var booksCount = parseInt(btn.dataset.booksCount || '0', 10) || 0;
+            var activeLoansCount = parseInt(btn.dataset.activeLoansCount || '0', 10) || 0;
+            var removeUrl = btn.dataset.removeUrl || '';
+
+            nameEl.textContent = classLabel ? (memberName + ' (' + classLabel + ')') : memberName;
+            releaseOnlyForm.action = removeUrl;
+            releaseSimpleForm.action = removeUrl;
+
+            if (booksCount > 0 && totalMembers >= 2) {
+                booksCountEl.textContent = String(booksCount);
+                fromUserIdInput.value = userId;
+                if (activeLoansCount > 0) {
+                    loansCountEl.textContent = String(activeLoansCount);
+                    loansAlertEl.style.display = 'block';
+                } else {
+                    loansAlertEl.style.display = 'none';
+                }
+                // Masquer l'enseignant partant dans la liste des successeurs
+                Array.prototype.forEach.call(toSelect.options, function (opt) {
+                    var isSelf = opt.value === userId;
+                    opt.hidden = isSelf;
+                    opt.disabled = isSelf;
+                });
+                toSelect.value = '';
+                transferBlock.style.display = 'block';
+                simpleBlock.style.display = 'none';
+            } else {
+                transferBlock.style.display = 'none';
+                simpleBlock.style.display = 'block';
+            }
+
+            modal.classList.add('is-active');
+            modal.setAttribute('aria-hidden', 'false');
+        });
+    });
+
+    document.querySelectorAll('.js-close-release-modal').forEach(function (el) {
+        el.addEventListener('click', closeReleaseModal);
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('is-active')) {
+            closeReleaseModal();
+        }
+    });
+})();
 </script>
 {% endblock %}

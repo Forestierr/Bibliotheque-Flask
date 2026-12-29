@@ -113,6 +113,7 @@
       <thead>
         <tr>
           <th>Utilisateur</th>
+          <th>Classe</th>
           <th>Rôle</th>
           <th>Siège</th>
           <th>Livres</th>
@@ -128,6 +129,7 @@
             <a href="{{ url_for('admin.user_detail', user_id=m.user.id) }}" class="has-text-weight-semibold">{{ m.user.name or m.user.email }}</a>
             <div class="has-text-grey">{{ m.user.email }}</div>
           </td>
+          <td>{{ m.class_label or '—' }}</td>
           <td>{{ m.role }}</td>
           <td>
             {% if m.occupies_seat %}

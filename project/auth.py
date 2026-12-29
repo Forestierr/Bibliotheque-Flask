@@ -325,6 +325,24 @@ def delete_account():
     if not user:
         return redirect(url_for("main.index"))
 
+    # Protection B2B : empêcher la suppression du dernier administrateur d'une école ayant d'autres membres
+    for membership in getattr(user, "school_memberships", []) or []:
+        school = getattr(membership, "school", None)
+        if (
+            school is not None
+            and membership.is_admin_role
+            and school.admins_count <= 1
+            and len(school.members) > 1
+        ):
+            flash(
+                _(
+                    "Impossible de supprimer votre compte : vous êtes le seul administrateur de « %(school)s ». Nommez d'abord un autre directeur ou gestionnaire dans Mon École.",
+                    school=school.name,
+                ),
+                "warning",
+            )
+            return redirect(url_for("school.dashboard", school_id=school.id))
+
     reason = request.form.get("deletion_reason", "").strip() or "non_specifie"
     details = request.form.get("deletion_details", "").strip()
 

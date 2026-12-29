@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 13:49+0100\n"
+"POT-Creation-Date: 2026-12-29 13:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -32,7 +32,7 @@ msgid "Établissement « %(name)s » créé avec %(seats)d licences."
 msgstr ""
 
 #: project/admin.py:1354 project/admin.py:1407 project/admin.py:1446
-#: project/school.py:1030 project/school.py:1364 project/school.py:1575
+#: project/school.py:1033 project/school.py:1531 project/school.py:1752
 msgid "Établissement introuvable."
 msgstr ""
 
@@ -195,7 +195,7 @@ msgid ""
 "vous connecter."
 msgstr ""
 
-#: project/auth.py:265 project/auth.py:357
+#: project/auth.py:265 project/auth.py:375
 msgid "Vous devez indiquer votre email."
 msgstr ""
 
@@ -213,7 +213,7 @@ msgstr ""
 msgid "Le lien de réinitialisation de mot de passe est invalide ou a expiré."
 msgstr ""
 
-#: project/auth.py:302 project/auth.py:398
+#: project/auth.py:302 project/auth.py:416
 msgid "Vous devez indiquer un nouveau mot de passe."
 msgstr ""
 
@@ -225,31 +225,39 @@ msgstr ""
 msgid "Votre mot de passe a été réinitialisé avec succès."
 msgstr ""
 
-#: project/auth.py:334
+#: project/auth.py:339
+#, python-format
+msgid ""
+"Impossible de supprimer votre compte : vous êtes le seul administrateur "
+"de « %(school)s ». Nommez d'abord un autre directeur ou gestionnaire dans"
+" Mon École."
+msgstr ""
+
+#: project/auth.py:352
 msgid "Votre compte et vos données personnelles ont été supprimés avec succès."
 msgstr ""
 
-#: project/auth.py:353
+#: project/auth.py:371
 msgid "Vous devez indiquer votre nom."
 msgstr ""
 
-#: project/auth.py:363
+#: project/auth.py:381
 msgid "Cette adresse email est déjà utilisée."
 msgstr ""
 
-#: project/auth.py:369
+#: project/auth.py:387
 msgid "Un e-mail de vérification a été envoyé à votre nouvelle adresse."
 msgstr ""
 
-#: project/auth.py:395
+#: project/auth.py:413
 msgid "Votre mot de passe est incorrect."
 msgstr ""
 
-#: project/auth.py:403
+#: project/auth.py:421
 msgid "Vous devez indiquer votre mot de passe actuel."
 msgstr ""
 
-#: project/auth.py:407
+#: project/auth.py:425
 msgid "Vos informations ont été mises à jour."
 msgstr ""
 
@@ -583,26 +591,26 @@ msgid ""
 "le Pack Établissement !"
 msgstr ""
 
-#: project/school.py:1025 project/school.py:1197 project/school.py:1238
-#: project/school.py:1288 project/school.py:1319 project/school.py:1359
+#: project/school.py:1028 project/school.py:1335 project/school.py:1376
+#: project/school.py:1455 project/school.py:1486 project/school.py:1526
 msgid "Action réservée au directeur ou référent de l'établissement."
 msgstr ""
 
-#: project/school.py:1036
+#: project/school.py:1039
 msgid ""
 "La licence de l'établissement a expiré. Renouvelez votre abonnement pour "
 "attribuer de nouveaux sièges."
 msgstr ""
 
-#: project/school.py:1049
+#: project/school.py:1056 project/school.py:1063
 msgid "Veuillez saisir une adresse e-mail valide."
 msgstr ""
 
-#: project/school.py:1061
+#: project/school.py:1073
 msgid "Cet enseignant fait déjà partie de votre établissement."
 msgstr ""
 
-#: project/school.py:1085
+#: project/school.py:1100
 #, python-format
 msgid ""
 "Toutes les licences disponibles (%(used)d/%(max)d) sont utilisées ou "
@@ -610,28 +618,28 @@ msgid ""
 " classes."
 msgstr ""
 
-#: project/school.py:1096 project/school.py:1262
+#: project/school.py:1111 project/school.py:1400
 #, python-format
 msgid ""
 "Aucun siège libre disponible (%(used)d/%(max)d). Libérez une licence ou "
 "ajoutez des classes."
 msgstr ""
 
-#: project/school.py:1124
+#: project/school.py:1140
 #, python-format
 msgid ""
 "%(email)s a été rattaché(e) à %(school)s et bénéficie immédiatement du "
 "statut Premium !"
 msgstr ""
 
-#: project/school.py:1140
+#: project/school.py:1155
 #, python-format
 msgid ""
 "Une invitation est déjà en attente pour %(email)s. Vous pouvez la "
 "renvoyer depuis la liste ci-dessous."
 msgstr ""
 
-#: project/school.py:1150
+#: project/school.py:1165
 #, python-format
 msgid ""
 "Toutes vos licences (%(max)d) sont occupées ou réservées par des "
@@ -639,153 +647,196 @@ msgid ""
 "ajoutez des classes."
 msgstr ""
 
-#: project/school.py:1182
+#: project/school.py:1197
 #, python-format
 msgid ""
 "Invitation envoyée à %(email)s. Son compte passera automatiquement en "
 "Premium dès l'inscription."
 msgstr ""
 
-#: project/school.py:1203
+#: project/school.py:1305
+#, python-format
+msgid "%(n)d compte(s) existant(s) rattaché(s)"
+msgstr ""
+
+#: project/school.py:1309
+#, python-format
+msgid "%(n)d invitation(s) envoyée(s)"
+msgstr ""
+
+#: project/school.py:1312
+#, python-format
+msgid "%(n)d déjà membre(s)"
+msgstr ""
+
+#: project/school.py:1314
+#, python-format
+msgid "%(n)d déjà invité(s)"
+msgstr ""
+
+#: project/school.py:1316
+#, python-format
+msgid "%(n)d ignoré(s) faute de siège"
+msgstr ""
+
+#: project/school.py:1318
+#, python-format
+msgid "%(n)d adresse(s) invalide(s)"
+msgstr ""
+
+#: project/school.py:1322
+#, python-format
+msgid "Import d'invitations terminé : %(summary)s."
+msgstr ""
+
+#: project/school.py:1341 project/school.py:1427
 msgid "Membre introuvable dans cet établissement."
 msgstr ""
 
-#: project/school.py:1209
+#: project/school.py:1347
 msgid ""
 "Impossible de libérer la licence du dernier administrateur de "
 "l'établissement. Nommez d'abord un autre directeur/référent."
 msgstr ""
 
-#: project/school.py:1221
+#: project/school.py:1359
 #, python-format
 msgid ""
 "La licence de %(email)s a été libérée. Ses livres et élèves personnels "
 "restent intacts et le siège est immédiatement réutilisable."
 msgstr ""
 
-#: project/school.py:1246
+#: project/school.py:1384
 msgid "Paramètres invalides."
 msgstr ""
 
-#: project/school.py:1252
+#: project/school.py:1390
 msgid ""
 "L'établissement doit conserver au moins un administrateur "
 "(directeur/référent)."
 msgstr ""
 
-#: project/school.py:1273
+#: project/school.py:1411
 msgid "Le rôle du membre a été mis à jour."
 msgstr ""
 
-#: project/school.py:1295
+#: project/school.py:1432
+msgid "Vous ne pouvez modifier que le nom de votre propre classe."
+msgstr ""
+
+#: project/school.py:1440
+msgid "Le nom de la classe a été enregistré."
+msgstr ""
+
+#: project/school.py:1462
 msgid "Invitation introuvable."
 msgstr ""
 
-#: project/school.py:1302
+#: project/school.py:1469
 #, python-format
 msgid "L'invitation envoyée à %(email)s a été annulée."
 msgstr ""
 
-#: project/school.py:1327
+#: project/school.py:1494
 msgid "Invitation introuvable ou déjà acceptée."
 msgstr ""
 
-#: project/school.py:1346
+#: project/school.py:1513
 #, python-format
 msgid "Invitation renvoyée à %(email)s."
 msgstr ""
 
-#: project/school.py:1369
+#: project/school.py:1536
 msgid "Le nom de l'établissement ne peut pas être vide."
 msgstr ""
 
-#: project/school.py:1380
+#: project/school.py:1547
 msgid "Les informations de l'établissement ont été enregistrées."
 msgstr ""
 
-#: project/school.py:1406
+#: project/school.py:1573
 msgid "Ce lien d'invitation est invalide ou a expiré."
 msgstr ""
 
-#: project/school.py:1410
+#: project/school.py:1577
 msgid "Cette invitation a déjà été acceptée."
 msgstr ""
 
-#: project/school.py:1418
+#: project/school.py:1585
 msgid ""
 "Cette invitation a expiré. Demandez au directeur de votre établissement "
 "de vous en renvoyer une nouvelle."
 msgstr ""
 
-#: project/school.py:1427
+#: project/school.py:1594
 msgid "La licence de cet établissement n'est actuellement pas active."
 msgstr ""
 
-#: project/school.py:1436
+#: project/school.py:1603
 #, python-format
 msgid ""
 "Toutes les licences de l'établissement %(name)s sont actuellement "
 "occupées. Contactez la direction."
 msgstr ""
 
-#: project/school.py:1469
+#: project/school.py:1636
 #, python-format
 msgid ""
 "Bienvenue dans l'établissement « %(name)s » ! Votre accès Premium est "
 "désormais actif."
 msgstr ""
 
-#: project/school.py:1483
+#: project/school.py:1650
 #, python-format
 msgid ""
 "Un compte existe déjà pour %(email)s. Connectez-vous pour rejoindre "
 "l'établissement."
 msgstr ""
 
-#: project/school.py:1495
+#: project/school.py:1662
 msgid ""
 "Veuillez indiquer votre nom complet et choisir un mot de passe d'au moins"
 " 6 caractères."
 msgstr ""
 
-#: project/school.py:1536
+#: project/school.py:1703
 #, python-format
 msgid ""
 "Votre compte a été créé et rattaché à « %(name)s » avec accès Premium "
 "illimité !"
 msgstr ""
 
-#: project/school.py:1570
+#: project/school.py:1747
 msgid "Vous n'appartenez pas à cet établissement."
 msgstr ""
 
-#: project/school.py:1587
+#: project/school.py:1764
 msgid "Vous ne pouvez transférer que votre propre bibliothèque de classe."
 msgstr ""
 
-#: project/school.py:1596
+#: project/school.py:1773
 msgid ""
 "Veuillez sélectionner un collègue destinataire différent de l'enseignant "
 "d'origine."
 msgstr ""
 
-#: project/school.py:1607
+#: project/school.py:1784
 msgid "Les deux enseignants doivent être membres actifs du même établissement."
 msgstr ""
 
-#: project/school.py:1628
+#: project/school.py:1805
 #, python-format
 msgid "Aucun livre à transférer dans la bibliothèque de %(email)s."
 msgstr ""
 
-#: project/school.py:1649
+#: project/school.py:1826
 #, python-format
 msgid ""
 "%(books)d livre(s) et %(tags)d étiquette(s) transférés de %(src)s vers "
 "%(dst)s, et la licence a été libérée."
 msgstr ""
 
-#: project/school.py:1660
+#: project/school.py:1837
 #, python-format
 msgid ""
 "%(books)d livre(s) et %(tags)d étiquette(s) transférés avec succès de "
@@ -989,7 +1040,7 @@ msgstr ""
 
 #: project/templates/aide.html:198 project/templates/emprunt/emprunt.html:15
 #: project/templates/user/dashboard.html:92
-#: project/templates/utils/footer.html:76
+#: project/templates/utils/footer.html:103
 #: project/templates/utils/navbar.html:412
 msgid "Emprunts"
 msgstr ""
@@ -1019,7 +1070,7 @@ msgstr ""
 #: project/templates/livre/livre_scann.html:8
 #: project/templates/user/dashboard.html:114
 #: project/templates/user/dashboard.html:338
-#: project/templates/utils/footer.html:64
+#: project/templates/utils/footer.html:91
 #: project/templates/utils/search_bar.html:37
 msgid "Scanner un livre"
 msgstr ""
@@ -1523,11 +1574,11 @@ msgstr ""
 
 #: project/templates/feedback.html:31
 #: project/templates/school/dashboard.html:105
-#: project/templates/school/dashboard.html:264
+#: project/templates/school/dashboard.html:263
 #: project/templates/school/dashboard.html:282
-#: project/templates/school/dashboard.html:294
-#: project/templates/school/dashboard.html:317
-#: project/templates/school/dashboard.html:366
+#: project/templates/school/dashboard.html:320
+#: project/templates/school/dashboard.html:343
+#: project/templates/school/dashboard.html:401
 msgid "Enseignant"
 msgstr ""
 
@@ -2825,9 +2876,9 @@ msgstr ""
 #: project/templates/archive/print_summary.html:251
 #: project/templates/archive/wizard.html:441
 #: project/templates/eleve/eleve_list.html:11
-#: project/templates/school/dashboard.html:424
-#: project/templates/school/dashboard.html:431
-#: project/templates/school/dashboard.html:497
+#: project/templates/school/dashboard.html:460
+#: project/templates/school/dashboard.html:467
+#: project/templates/school/dashboard.html:538
 msgid "livres"
 msgstr ""
 
@@ -2855,7 +2906,7 @@ msgstr ""
 
 #: project/templates/archive/detail.html:227
 #: project/templates/school/dashboard.html:274
-#: project/templates/school/dashboard.html:357
+#: project/templates/school/dashboard.html:387
 msgid "Actions"
 msgstr ""
 
@@ -2899,6 +2950,7 @@ msgstr ""
 #: project/templates/archive/detail.html:286
 #: project/templates/livre/livre_scann.html:647
 #: project/templates/ressources/livret_pdf.html:504
+#: project/templates/school/dashboard.html:659
 #: project/templates/user/reglage.html:1674
 msgid "Fermer"
 msgstr ""
@@ -2932,7 +2984,8 @@ msgstr ""
 #: project/templates/livre/livre_edit.html:185
 #: project/templates/livre/livre_info.html:145
 #: project/templates/livre/livre_info.html:310
-#: project/templates/school/dashboard.html:388
+#: project/templates/school/dashboard.html:424
+#: project/templates/school/dashboard.html:731
 #: project/templates/user/reglage.html:1449
 #: project/templates/user/reglage.html:1476
 #: project/templates/user/reglage.html:1497
@@ -3986,7 +4039,7 @@ msgstr ""
 #: project/templates/components/stats_counter.html:13
 #: project/templates/school/dashboard.html:267
 #: project/templates/user/dashboard.html:208
-#: project/templates/utils/footer.html:52
+#: project/templates/utils/footer.html:79
 #: project/templates/utils/navbar.html:404
 msgid "Livres"
 msgstr ""
@@ -3995,7 +4048,7 @@ msgstr ""
 #: project/templates/school/dashboard.html:269
 #: project/templates/user/dashboard.html:222
 #: project/templates/user/dashboard.html:548
-#: project/templates/utils/footer.html:60
+#: project/templates/utils/footer.html:87
 #: project/templates/utils/navbar.html:408
 msgid "Élèves"
 msgstr ""
@@ -4807,7 +4860,7 @@ msgstr ""
 
 #: project/templates/livre/livre_ajout.html:151
 #: project/templates/livre/livre_edit.html:154
-#: project/templates/school/dashboard.html:599
+#: project/templates/school/dashboard.html:640
 #: project/templates/user/reglage.html:1453
 msgid "Enregistrer"
 msgstr ""
@@ -6326,8 +6379,8 @@ msgid "Classe de CM1-B"
 msgstr ""
 
 #: project/templates/ressources/diplome.html:183
-#: project/templates/school/dashboard.html:484
-#: project/templates/school/dashboard.html:520
+#: project/templates/school/dashboard.html:525
+#: project/templates/school/dashboard.html:561
 msgid "Date"
 msgstr ""
 
@@ -8643,57 +8696,71 @@ msgid ""
 "Excel)."
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:35
-#, python-format
-msgid ""
-"Note : cette invitation a été envoyée à %(inv_email)s et vous êtes "
-"connecté(e) en tant que %(cur_email)s. En confirmant, votre compte actuel"
-" sera rattaché à l'établissement."
+#: project/templates/school/accept_invitation.html:37
+msgid "Session d'un autre compte détectée"
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:42
-msgid "Accepter et activer mon accès Premium"
+#: project/templates/school/accept_invitation.html:40
+#, python-format
+msgid ""
+"Cette invitation a été envoyée à %(inv_email)s, mais vous êtes "
+"actuellement connecté(e) en tant que %(cur_email)s (ordinateur partagé en"
+" salle des professeurs ?)."
 msgstr ""
 
 #: project/templates/school/accept_invitation.html:47
+#, python-format
+msgid "Se déconnecter et utiliser %(email)s"
+msgstr ""
+
+#: project/templates/school/accept_invitation.html:54
+#, python-format
+msgid "Continuer malgré tout avec %(email)s"
+msgstr ""
+
+#: project/templates/school/accept_invitation.html:62
+msgid "Accepter et activer mon accès Premium"
+msgstr ""
+
+#: project/templates/school/accept_invitation.html:68
 #, python-format
 msgid ""
 "Un compte Livres en Classe existe déjà pour %(email)s. Connectez-vous "
 "pour rattacher votre classe à l'établissement."
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:51
+#: project/templates/school/accept_invitation.html:72
 msgid "Me connecter pour rejoindre l'école"
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:55
+#: project/templates/school/accept_invitation.html:76
 msgid ""
 "Créez votre compte enseignant en 30 secondes pour activer immédiatement "
 "votre licence établissement."
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:60
+#: project/templates/school/accept_invitation.html:81
 #: project/templates/user/reglage.html:1005
 msgid "Adresse e-mail"
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:64
+#: project/templates/school/accept_invitation.html:85
 msgid "Votre prénom et nom"
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:65
+#: project/templates/school/accept_invitation.html:86
 msgid "Ex : Sophie Bernard"
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:68
+#: project/templates/school/accept_invitation.html:89
 msgid "Choisissez un mot de passe"
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:69
+#: project/templates/school/accept_invitation.html:90
 msgid "Au moins 6 caractères"
 msgstr ""
 
-#: project/templates/school/accept_invitation.html:73
+#: project/templates/school/accept_invitation.html:94
 msgid "Créer mon compte & Activer Premium"
 msgstr ""
 
@@ -8703,6 +8770,7 @@ msgid "Mon École & Licences"
 msgstr ""
 
 #: project/templates/school/dashboard.html:9
+#: project/templates/utils/footer.html:53
 #: project/templates/utils/navbar.html:391
 #: project/templates/utils/navbar.html:421
 #: project/templates/utils/navbar.html:430
@@ -8736,14 +8804,15 @@ msgid "Licence expirée"
 msgstr ""
 
 #: project/templates/school/dashboard.html:101
-#: project/templates/school/dashboard.html:290
-#: project/templates/school/dashboard.html:319
+#: project/templates/school/dashboard.html:316
+#: project/templates/school/dashboard.html:345
+#: project/templates/school/dashboard.html:397
 msgid "Gestionnaire (0 siège)"
 msgstr ""
 
 #: project/templates/school/dashboard.html:103
-#: project/templates/school/dashboard.html:292
-#: project/templates/school/dashboard.html:366
+#: project/templates/school/dashboard.html:318
+#: project/templates/school/dashboard.html:399
 msgid "Directeur / Référent"
 msgstr ""
 
@@ -8820,39 +8889,46 @@ msgid "%(active)d prêt(s) en cours"
 msgstr ""
 
 #: project/templates/school/dashboard.html:215
-msgid "Attribuer une licence ou inviter un enseignant"
+msgid "Attribuer des licences ou inviter des enseignants"
 msgstr ""
 
 #: project/templates/school/dashboard.html:218
 msgid ""
-"Saisissez l'adresse e-mail de votre collègue. S'il possède déjà un "
-"compte, il passe Premium instantanément ; sinon, il reçoit un lien "
-"d'invitation sécurisé."
+"Saisissez une ou plusieurs adresses e-mail (séparées par un retour à la "
+"ligne, une virgule ou un point-virgule). Les comptes existants passent "
+"Premium instantanément ; les autres reçoivent un lien d'invitation "
+"sécurisé."
 msgstr ""
 
 #: project/templates/school/dashboard.html:227
-msgid "prenom.nom@ac-academie.fr ou @edu-vd.ch"
+msgid ""
+"Ex : marie@ac-academie.fr, lucas@edu-vd.ch (un par ligne ou séparés par "
+"une virgule)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:235
+#: project/templates/school/dashboard.html:234
 msgid "Enseignant (1 siège)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:236
+#: project/templates/school/dashboard.html:235
 msgid "Directeur avec classe (1 siège)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:237
+#: project/templates/school/dashboard.html:236
 msgid "Gestionnaire / Mairie sans classe (0 siège)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:245
+#: project/templates/school/dashboard.html:244
 msgid "Attribuer / Inviter"
 msgstr ""
 
-#: project/templates/school/dashboard.html:257
+#: project/templates/school/dashboard.html:256
 #, python-format
 msgid "Enseignants rattachés (%(count)d)"
+msgstr ""
+
+#: project/templates/school/dashboard.html:264
+msgid "Classe"
 msgstr ""
 
 #: project/templates/school/dashboard.html:265
@@ -8860,7 +8936,7 @@ msgid "E-mail"
 msgstr ""
 
 #: project/templates/school/dashboard.html:266
-#: project/templates/school/dashboard.html:355
+#: project/templates/school/dashboard.html:385
 msgid "Rôle"
 msgstr ""
 
@@ -8872,55 +8948,60 @@ msgstr ""
 msgid "Vous"
 msgstr ""
 
-#: project/templates/school/dashboard.html:316
+#: project/templates/school/dashboard.html:295
+msgid "Ex : CP-A"
+msgstr ""
+
+#: project/templates/school/dashboard.html:296
+msgid "Nom de la classe"
+msgstr ""
+
+#: project/templates/school/dashboard.html:299
+msgid "Enregistrer la classe"
+msgstr ""
+
+#: project/templates/school/dashboard.html:342
 msgid "Changer le rôle"
 msgstr ""
 
-#: project/templates/school/dashboard.html:318
+#: project/templates/school/dashboard.html:344
 msgid "Directeur (1 siège)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:325
-msgid ""
-"Libérer la licence de cet enseignant ? Aucune de ses données personnelles"
-" ne sera supprimée ; son compte repassera simplement en formule gratuite "
-"et le siège sera immédiatement libre."
-msgstr ""
-
-#: project/templates/school/dashboard.html:328
+#: project/templates/school/dashboard.html:359
 msgid "Impossible de retirer le dernier administrateur"
 msgstr ""
 
-#: project/templates/school/dashboard.html:330
+#: project/templates/school/dashboard.html:361
 msgid "Libérer"
 msgstr ""
 
-#: project/templates/school/dashboard.html:348
+#: project/templates/school/dashboard.html:378
 #, python-format
 msgid "Invitations en attente (%(count)d)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:354
+#: project/templates/school/dashboard.html:384
 msgid "E-mail invité"
 msgstr ""
 
-#: project/templates/school/dashboard.html:356
+#: project/templates/school/dashboard.html:386
 msgid "Expire le"
 msgstr ""
 
-#: project/templates/school/dashboard.html:375
+#: project/templates/school/dashboard.html:411
 msgid "Copier le lien"
 msgstr ""
 
-#: project/templates/school/dashboard.html:381
+#: project/templates/school/dashboard.html:417
 msgid "Renvoyer"
 msgstr ""
 
-#: project/templates/school/dashboard.html:406
+#: project/templates/school/dashboard.html:442
 msgid "Transférer une bibliothèque de classe au successeur"
 msgstr ""
 
-#: project/templates/school/dashboard.html:409
+#: project/templates/school/dashboard.html:445
 msgid ""
 "Lors d'un changement de classe ou d'une mutation, transférez en 1 clic "
 "tous les livres, codes-barres et étiquettes/bacs vers le compte du nouvel"
@@ -8928,87 +9009,96 @@ msgid ""
 "n'est transférée."
 msgstr ""
 
-#: project/templates/school/dashboard.html:413
+#: project/templates/school/dashboard.html:449
 msgid ""
 "Confirmer le transfert de tous les livres et étiquettes vers le collègue "
 "sélectionné ?"
 msgstr ""
 
-#: project/templates/school/dashboard.html:418
+#: project/templates/school/dashboard.html:454
 msgid "De (enseignant partant)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:437
+#: project/templates/school/dashboard.html:473
 msgid "Vers (successeur dans l'école)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:440
+#: project/templates/school/dashboard.html:476
+#: project/templates/school/dashboard.html:687
 msgid "Choisir un collègue..."
 msgstr ""
 
-#: project/templates/school/dashboard.html:454
+#: project/templates/school/dashboard.html:490
 msgid "Note de passation (facultatif)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:455
+#: project/templates/school/dashboard.html:491
 msgid "Ex : Fonds classe CE1 — Rentrée 2026"
 msgstr ""
 
-#: project/templates/school/dashboard.html:464
+#: project/templates/school/dashboard.html:498
+#: project/templates/school/dashboard.html:672
+#, python-format
+msgid ""
+"Attention : %(count)s prêt(s) en cours non rendu(s) sur cette classe "
+"seront clôturés lors du transfert (les fiches élèves restent intactes)."
+msgstr ""
+
+#: project/templates/school/dashboard.html:505
 msgid ""
 "Libérer automatiquement la licence de l'enseignant partant juste après le"
 " transfert"
 msgstr ""
 
-#: project/templates/school/dashboard.html:471
+#: project/templates/school/dashboard.html:512
 msgid "Transférer la bibliothèque de classe"
 msgstr ""
 
-#: project/templates/school/dashboard.html:478
+#: project/templates/school/dashboard.html:519
 msgid "Journal d'audit des passations de classe"
 msgstr ""
 
-#: project/templates/school/dashboard.html:485
+#: project/templates/school/dashboard.html:526
 msgid "De"
 msgstr ""
 
-#: project/templates/school/dashboard.html:486
+#: project/templates/school/dashboard.html:527
 msgid "Vers"
 msgstr ""
 
-#: project/templates/school/dashboard.html:487
+#: project/templates/school/dashboard.html:528
 msgid "Volume transféré"
 msgstr ""
 
-#: project/templates/school/dashboard.html:488
+#: project/templates/school/dashboard.html:529
 msgid "Note"
 msgstr ""
 
-#: project/templates/school/dashboard.html:497
+#: project/templates/school/dashboard.html:538
 msgid "étiquettes"
 msgstr ""
 
-#: project/templates/school/dashboard.html:514
+#: project/templates/school/dashboard.html:555
 msgid "Factures de l'établissement"
 msgstr ""
 
-#: project/templates/school/dashboard.html:521
+#: project/templates/school/dashboard.html:562
 msgid "Licences"
 msgstr ""
 
-#: project/templates/school/dashboard.html:522
+#: project/templates/school/dashboard.html:563
 msgid "Montant HT"
 msgstr ""
 
-#: project/templates/school/dashboard.html:523
+#: project/templates/school/dashboard.html:564
 msgid "Statut"
 msgstr ""
 
-#: project/templates/school/dashboard.html:524
+#: project/templates/school/dashboard.html:565
 msgid "Documents"
 msgstr ""
 
-#: project/templates/school/dashboard.html:531
+#: project/templates/school/dashboard.html:572
 #: project/templates/school/order.html:107
 #: project/templates/school/order.html:359
 #: project/templates/school/quote.html:109
@@ -9016,34 +9106,34 @@ msgstr ""
 msgid "classes"
 msgstr ""
 
-#: project/templates/school/dashboard.html:535
+#: project/templates/school/dashboard.html:576
 #: project/templates/subscription/facture_ecole_confirmation.html:105
 msgid "Payée"
 msgstr ""
 
-#: project/templates/school/dashboard.html:537
+#: project/templates/school/dashboard.html:578
 #, python-format
 msgid "En attente (échéance %(date)s)"
 msgstr ""
 
-#: project/templates/school/dashboard.html:545
+#: project/templates/school/dashboard.html:586
 msgid "Lien de paiement"
 msgstr ""
 
-#: project/templates/school/dashboard.html:567
+#: project/templates/school/dashboard.html:608
 msgid "Modifier les coordonnées de l'établissement"
 msgstr ""
 
-#: project/templates/school/dashboard.html:573
+#: project/templates/school/dashboard.html:614
 #: project/templates/school/order.html:266
 msgid "Nom de l'établissement"
 msgstr ""
 
-#: project/templates/school/dashboard.html:577
+#: project/templates/school/dashboard.html:618
 msgid "Ville / Commune"
 msgstr ""
 
-#: project/templates/school/dashboard.html:581
+#: project/templates/school/dashboard.html:622
 #: project/templates/school/dpa.html:105
 #: project/templates/school/order.html:194
 #: project/templates/school/order.html:282
@@ -9051,20 +9141,81 @@ msgstr ""
 msgid "Pays"
 msgstr ""
 
-#: project/templates/school/dashboard.html:585
+#: project/templates/school/dashboard.html:626
 msgid "Adresse"
 msgstr ""
 
-#: project/templates/school/dashboard.html:589
+#: project/templates/school/dashboard.html:630
 msgid "E-mail facturation"
 msgstr ""
 
-#: project/templates/school/dashboard.html:593
+#: project/templates/school/dashboard.html:634
 #: project/templates/school/order.html:220
 msgid "SIRET / IDE / TVA"
 msgstr ""
 
-#: project/templates/school/dashboard.html:615
+#: project/templates/school/dashboard.html:657
+msgid "Libérer la licence"
+msgstr ""
+
+#: project/templates/school/dashboard.html:666
+#, python-format
+msgid ""
+"Cet enseignant possède actuellement %(count)s livre(s) dans sa "
+"bibliothèque de classe."
+msgstr ""
+
+#: project/templates/school/dashboard.html:667
+msgid ""
+"Souhaitez-vous transférer les livres de la classe à un successeur avant "
+"de libérer la licence ?"
+msgstr ""
+
+#: project/templates/school/dashboard.html:677
+msgid ""
+"Option 1 (Recommandée) : Transférer la bibliothèque puis libérer la "
+"licence"
+msgstr ""
+
+#: project/templates/school/dashboard.html:684
+msgid "Successeur dans l'établissement"
+msgstr ""
+
+#: project/templates/school/dashboard.html:697
+msgid "Note facultative (ex : Passation classe CE1)"
+msgstr ""
+
+#: project/templates/school/dashboard.html:701
+msgid "Transférer les livres et libérer la licence"
+msgstr ""
+
+#: project/templates/school/dashboard.html:708
+msgid "Option 2 : Libérer la licence uniquement"
+msgstr ""
+
+#: project/templates/school/dashboard.html:711
+msgid ""
+"Aucune donnée n'est supprimée : l'enseignant conserve ses livres sur son "
+"compte personnel (qui repasse en formule gratuite) et le siège est libéré"
+" immédiatement."
+msgstr ""
+
+#: project/templates/school/dashboard.html:717
+msgid "Libérer la licence sans transférer les livres"
+msgstr ""
+
+#: project/templates/school/dashboard.html:726
+msgid ""
+"Libérer la licence de cet enseignant ? Aucune de ses données personnelles"
+" ne sera supprimée ; son compte repassera simplement en formule gratuite "
+"et le siège sera immédiatement libre."
+msgstr ""
+
+#: project/templates/school/dashboard.html:734
+msgid "Confirmer la libération"
+msgstr ""
+
+#: project/templates/school/dashboard.html:751
 msgid "Copié !"
 msgstr ""
 
@@ -11004,7 +11155,8 @@ msgid "Mon Compte"
 msgstr ""
 
 #: project/templates/user/reglage.html:773
-#: project/templates/utils/footer.html:84
+#: project/templates/utils/footer.html:71
+#: project/templates/utils/footer.html:111
 msgid "Compte"
 msgstr ""
 
@@ -11785,7 +11937,17 @@ msgstr ""
 msgid "Navigation mobile"
 msgstr ""
 
-#: project/templates/utils/footer.html:68
+#: project/templates/utils/footer.html:59
+#: project/templates/utils/navbar.html:399
+msgid "Devis PDF"
+msgstr ""
+
+#: project/templates/utils/footer.html:65
+#: project/templates/utils/navbar.html:395
+msgid "RGPD / DPA"
+msgstr ""
+
+#: project/templates/utils/footer.html:95
 msgid "Scan"
 msgstr ""
 
@@ -11802,14 +11964,6 @@ msgstr ""
 #: project/templates/utils/navbar.html:502
 #, python-format
 msgid "Essai (%(days)sj)"
-msgstr ""
-
-#: project/templates/utils/navbar.html:395
-msgid "RGPD / DPA"
-msgstr ""
-
-#: project/templates/utils/navbar.html:399
-msgid "Devis PDF"
 msgstr ""
 
 #: project/templates/utils/navbar.html:435

@@ -26,7 +26,7 @@ from flask import (
     url_for,
 )
 from flask_babel import gettext as _
-from flask_login import current_user, login_required, login_user
+from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import func
 from werkzeug.security import generate_password_hash
 
@@ -953,6 +953,7 @@ def dashboard():
     book_counts = {}
     student_counts = {}
     loan_counts = {}
+    active_loan_counts = {}
     active_loans_total = 0
     if member_user_ids:
         book_counts = dict(
@@ -977,16 +978,17 @@ def dashboard():
             .group_by(Book.user_id)
             .all()
         )
-        active_loans_total = (
-            db.session.query(func.count(Loan.id))
-            .join(Book, Loan.book_id == Book.id)
+        active_loan_counts = dict(
+            db.session.query(Book.user_id, func.count(Loan.id))
+            .join(Loan, Loan.book_id == Book.id)
             .filter(
                 Book.user_id.in_(member_user_ids),
                 Loan.date_return.is_(None),
             )
-            .scalar()
-            or 0
+            .group_by(Book.user_id)
+            .all()
         )
+        active_loans_total = sum(active_loan_counts.values())
 
     school_stats = {
         "total_books": sum(book_counts.values()),
@@ -1007,6 +1009,7 @@ def dashboard():
         book_counts=book_counts,
         student_counts=student_counts,
         loan_counts=loan_counts,
+        active_loan_counts=active_loan_counts,
         school_stats=school_stats,
         pending_invitations=pending_invitations,
         transfer_logs=transfer_logs,
@@ -1019,7 +1022,7 @@ def dashboard():
 @school_bp.route("/ecole/<int:school_id>/inviter", methods=["POST"])
 @login_required
 def invite_member(school_id: int):
-    """Rattache un enseignant existant instantanément ou envoie une invitation sécurisée."""
+    """Rattache un ou plusieurs enseignants existants ou envoie des invitations sécurisées (unitaire ou en masse)."""
     membership = _get_user_membership_for_school(current_user.id, school_id)
     if not membership or not membership.is_admin_role:
         flash(_("Action réservée au directeur ou référent de l'établissement."), "error")
@@ -1039,62 +1042,127 @@ def invite_member(school_id: int):
         )
         return redirect(url_for("school.dashboard", school_id=school.id))
 
-    email = (request.form.get("email") or "").strip().lower()
+    raw_input = request.form.get("emails") or request.form.get("email") or ""
+    tokens = [tok.strip().lower() for tok in re.split(r"[,;\s\r\n]+", raw_input) if tok.strip()]
+    # Dédupliquer tout en conservant l'ordre
+    unique_emails = list(dict.fromkeys(tokens))
+
     role = (request.form.get("role") or "teacher").strip().lower()
     if role not in ("teacher", "admin", "manager"):
         role = "teacher"
     needs_seat = role != "manager"
 
-    if not email or not EMAIL_REGEX.match(email):
+    if not unique_emails:
         flash(_("Veuillez saisir une adresse e-mail valide."), "error")
         return redirect(url_for("school.dashboard", school_id=school.id))
 
-    # Vérifier si un compte utilisateur existe déjà (insensible à la casse)
-    existing_user = User.query.filter(func.lower(User.email) == email).first()
+    # --- Traitement unitaire (1 seul e-mail) : messages détaillés classiques ---
+    if len(unique_emails) == 1:
+        email = unique_emails[0]
+        if not EMAIL_REGEX.match(email):
+            flash(_("Veuillez saisir une adresse e-mail valide."), "error")
+            return redirect(url_for("school.dashboard", school_id=school.id))
 
-    if existing_user:
-        already_member = SchoolMember.query.filter_by(
-            school_id=school.id, user_id=existing_user.id
-        ).first()
-        if already_member:
+        existing_user = User.query.filter(func.lower(User.email) == email).first()
+        if existing_user:
+            already_member = SchoolMember.query.filter_by(
+                school_id=school.id, user_id=existing_user.id
+            ).first()
+            if already_member:
+                flash(
+                    _("Cet enseignant fait déjà partie de votre établissement."),
+                    "info",
+                )
+                return redirect(url_for("school.dashboard", school_id=school.id))
+
+            matching_pending_inv = (
+                SchoolInvitation.query.filter(
+                    SchoolInvitation.school_id == school.id,
+                    func.lower(SchoolInvitation.email) == email,
+                    SchoolInvitation.accepted_at.is_(None),
+                )
+                .order_by(SchoolInvitation.created_at.desc())
+                .first()
+            )
+            has_reserved_slot = bool(
+                matching_pending_inv
+                and matching_pending_inv.is_pending
+                and matching_pending_inv.role != "manager"
+            )
+
+            if (
+                needs_seat
+                and not has_reserved_slot
+                and school.available_seats_for_invite <= 0
+            ):
+                flash(
+                    _(
+                        "Toutes les licences disponibles (%(used)d/%(max)d) sont utilisées ou réservées par des invitations en attente. Libérez un siège ou ajoutez des classes.",
+                        used=school.used_seats + school.pending_invitations_count,
+                        max=school.max_seats,
+                    ),
+                    "warning",
+                )
+                return redirect(url_for("school.dashboard", school_id=school.id))
+
+            if needs_seat and school.available_seats <= 0:
+                flash(
+                    _(
+                        "Aucun siège libre disponible (%(used)d/%(max)d). Libérez une licence ou ajoutez des classes.",
+                        used=school.used_seats,
+                        max=school.max_seats,
+                    ),
+                    "warning",
+                )
+                return redirect(url_for("school.dashboard", school_id=school.id))
+
+            now = datetime.now(UTC)
+            db.session.add(
+                SchoolMember(
+                    school_id=school.id,
+                    user_id=existing_user.id,
+                    role=role,
+                    occupies_seat=needs_seat,
+                    joined_at=now,
+                )
+            )
+            if matching_pending_inv and matching_pending_inv.accepted_at is None:
+                matching_pending_inv.accepted_at = now
+            db.session.commit()
+
+            try:
+                send_email_school_member_added(existing_user, school, current_user)
+            except Exception as mail_err:  # noqa: BLE001
+                logger.warning("Erreur envoi email ajout membre école : %s", mail_err)
+
             flash(
-                _("Cet enseignant fait déjà partie de votre établissement."),
+                _(
+                    "%(email)s a été rattaché(e) à %(school)s et bénéficie immédiatement du statut Premium !",
+                    email=existing_user.email,
+                    school=school.name,
+                ),
+                "success",
+            )
+            return redirect(url_for("school.dashboard", school_id=school.id))
+
+        existing_pending = next(
+            (inv for inv in school.pending_invitations if inv.email.lower() == email),
+            None,
+        )
+        if existing_pending:
+            flash(
+                _(
+                    "Une invitation est déjà en attente pour %(email)s. Vous pouvez la renvoyer depuis la liste ci-dessous.",
+                    email=email,
+                ),
                 "info",
             )
             return redirect(url_for("school.dashboard", school_id=school.id))
 
-        # Consommer une éventuelle invitation en attente pour cet e-mail
-        matching_pending_inv = (
-            SchoolInvitation.query.filter(
-                SchoolInvitation.school_id == school.id,
-                func.lower(SchoolInvitation.email) == email,
-                SchoolInvitation.accepted_at.is_(None),
-            )
-            .order_by(SchoolInvitation.created_at.desc())
-            .first()
-        )
-        has_reserved_slot = bool(
-            matching_pending_inv
-            and matching_pending_inv.is_pending
-            and matching_pending_inv.role != "manager"
-        )
-
-        if needs_seat and not has_reserved_slot and school.available_seats_for_invite <= 0:
+        if needs_seat and school.available_seats_for_invite <= 0:
             flash(
                 _(
-                    "Toutes les licences disponibles (%(used)d/%(max)d) sont utilisées ou réservées par des invitations en attente. Libérez un siège ou ajoutez des classes.",
-                    used=school.used_seats + school.pending_invitations_count,
-                    max=school.max_seats,
-                ),
-                "warning",
-            )
-            return redirect(url_for("school.dashboard", school_id=school.id))
-
-        if needs_seat and school.available_seats <= 0:
-            flash(
-                _(
-                    "Aucun siège libre disponible (%(used)d/%(max)d). Libérez une licence ou ajoutez des classes.",
-                    used=school.used_seats,
+                    "Toutes vos licences (%(max)d) sont occupées ou réservées par des invitations en attente. Libérez un siège, annulez une invitation ou ajoutez des classes.",
                     max=school.max_seats,
                 ),
                 "warning",
@@ -1102,87 +1170,171 @@ def invite_member(school_id: int):
             return redirect(url_for("school.dashboard", school_id=school.id))
 
         now = datetime.now(UTC)
-        new_member = SchoolMember(
+        token = SchoolInvitation.generate_token(
             school_id=school.id,
-            user_id=existing_user.id,
-            role=role,
-            occupies_seat=needs_seat,
-            joined_at=now,
+            email=email,
+            secret_key=current_app.config.get("SECRET_KEY"),
         )
-        db.session.add(new_member)
-        if matching_pending_inv and matching_pending_inv.accepted_at is None:
-            matching_pending_inv.accepted_at = now
+        invitation = SchoolInvitation(
+            school_id=school.id,
+            email=email,
+            token=token,
+            role=role,
+            invited_by_user_id=current_user.id,
+            expires_at=now + timedelta(days=SCHOOL_INVITATION_EXPIRY_DAYS),
+            created_at=now,
+        )
+        db.session.add(invitation)
         db.session.commit()
 
         try:
-            send_email_school_member_added(existing_user, school, current_user)
+            send_email_school_invitation(invitation, school, current_user)
         except Exception as mail_err:  # noqa: BLE001
-            logger.warning("Erreur envoi email ajout membre école : %s", mail_err)
+            logger.warning("Erreur envoi email invitation école : %s", mail_err)
 
         flash(
             _(
-                "%(email)s a été rattaché(e) à %(school)s et bénéficie immédiatement du statut Premium !",
-                email=existing_user.email,
-                school=school.name,
+                "Invitation envoyée à %(email)s. Son compte passera automatiquement en Premium dès l'inscription.",
+                email=email,
             ),
             "success",
         )
         return redirect(url_for("school.dashboard", school_id=school.id))
 
-    # Cas 2 : L'enseignant n'a pas encore de compte -> créer une invitation sécurisée
-    existing_pending = next(
-        (inv for inv in school.pending_invitations if inv.email.lower() == email),
-        None,
-    )
-    if existing_pending:
-        flash(
-            _(
-                "Une invitation est déjà en attente pour %(email)s. Vous pouvez la renvoyer depuis la liste ci-dessous.",
-                email=email,
-            ),
-            "info",
-        )
-        return redirect(url_for("school.dashboard", school_id=school.id))
-
-    if needs_seat and school.available_seats_for_invite <= 0:
-        flash(
-            _(
-                "Toutes vos licences (%(max)d) sont occupées ou réservées par des invitations en attente. Libérez un siège, annulez une invitation ou ajoutez des classes.",
-                max=school.max_seats,
-            ),
-            "warning",
-        )
-        return redirect(url_for("school.dashboard", school_id=school.id))
-
+    # --- Traitement en masse (multi-e-mails) ---
     now = datetime.now(UTC)
-    token = SchoolInvitation.generate_token(
-        school_id=school.id,
-        email=email,
-        secret_key=current_app.config.get("SECRET_KEY"),
-    )
-    invitation = SchoolInvitation(
-        school_id=school.id,
-        email=email,
-        token=token,
-        role=role,
-        invited_by_user_id=current_user.id,
-        expires_at=now + timedelta(days=SCHOOL_INVITATION_EXPIRY_DAYS),
-        created_at=now,
-    )
-    db.session.add(invitation)
+    attached_users = []
+    created_invitations = []
+    already_members = 0
+    already_invited = 0
+    skipped_no_seat = 0
+    invalid_count = 0
+
+    seats_left = school.available_seats
+    invite_slots_left = school.available_seats_for_invite
+    pending_emails = {inv.email.lower() for inv in school.pending_invitations}
+
+    for email in unique_emails:
+        if not EMAIL_REGEX.match(email):
+            invalid_count += 1
+            continue
+
+        existing_user = User.query.filter(func.lower(User.email) == email).first()
+        if existing_user:
+            if SchoolMember.query.filter_by(
+                school_id=school.id, user_id=existing_user.id
+            ).first():
+                already_members += 1
+                continue
+
+            matching_pending_inv = (
+                SchoolInvitation.query.filter(
+                    SchoolInvitation.school_id == school.id,
+                    func.lower(SchoolInvitation.email) == email,
+                    SchoolInvitation.accepted_at.is_(None),
+                )
+                .order_by(SchoolInvitation.created_at.desc())
+                .first()
+            )
+            has_reserved_slot = bool(
+                matching_pending_inv
+                and matching_pending_inv.is_pending
+                and matching_pending_inv.role != "manager"
+            )
+            if needs_seat and (
+                seats_left <= 0
+                or (not has_reserved_slot and invite_slots_left <= 0)
+            ):
+                skipped_no_seat += 1
+                continue
+
+            db.session.add(
+                SchoolMember(
+                    school_id=school.id,
+                    user_id=existing_user.id,
+                    role=role,
+                    occupies_seat=needs_seat,
+                    joined_at=now,
+                )
+            )
+            if matching_pending_inv and matching_pending_inv.accepted_at is None:
+                matching_pending_inv.accepted_at = now
+            if needs_seat:
+                seats_left -= 1
+                if not has_reserved_slot:
+                    invite_slots_left -= 1
+            elif has_reserved_slot:
+                invite_slots_left += 1
+            pending_emails.discard(email)
+            db.session.flush()
+            attached_users.append(existing_user)
+            continue
+
+        if email in pending_emails:
+            already_invited += 1
+            continue
+
+        if needs_seat and invite_slots_left <= 0:
+            skipped_no_seat += 1
+            continue
+
+        token = SchoolInvitation.generate_token(
+            school_id=school.id,
+            email=email,
+            secret_key=current_app.config.get("SECRET_KEY"),
+        )
+        inv = SchoolInvitation(
+            school_id=school.id,
+            email=email,
+            token=token,
+            role=role,
+            invited_by_user_id=current_user.id,
+            expires_at=now + timedelta(days=SCHOOL_INVITATION_EXPIRY_DAYS),
+            created_at=now,
+        )
+        db.session.add(inv)
+        if needs_seat:
+            invite_slots_left -= 1
+        pending_emails.add(email)
+        db.session.flush()
+        created_invitations.append(inv)
+
     db.session.commit()
 
-    try:
-        send_email_school_invitation(invitation, school, current_user)
-    except Exception as mail_err:  # noqa: BLE001
-        logger.warning("Erreur envoi email invitation école : %s", mail_err)
+    for u in attached_users:
+        try:
+            send_email_school_member_added(u, school, current_user)
+        except Exception as mail_err:  # noqa: BLE001
+            logger.warning("Erreur envoi email ajout en masse : %s", mail_err)
 
+    for inv in created_invitations:
+        try:
+            send_email_school_invitation(inv, school, current_user)
+        except Exception as mail_err:  # noqa: BLE001
+            logger.warning("Erreur envoi email invitation en masse : %s", mail_err)
+
+    summary_parts = []
+    if attached_users:
+        summary_parts.append(
+            _("%(n)d compte(s) existant(s) rattaché(s)", n=len(attached_users))
+        )
+    if created_invitations:
+        summary_parts.append(
+            _("%(n)d invitation(s) envoyée(s)", n=len(created_invitations))
+        )
+    if already_members:
+        summary_parts.append(_("%(n)d déjà membre(s)", n=already_members))
+    if already_invited:
+        summary_parts.append(_("%(n)d déjà invité(s)", n=already_invited))
+    if skipped_no_seat:
+        summary_parts.append(_("%(n)d ignoré(s) faute de siège", n=skipped_no_seat))
+    if invalid_count:
+        summary_parts.append(_("%(n)d adresse(s) invalide(s)", n=invalid_count))
+
+    category = "success" if (attached_users or created_invitations) else "warning"
     flash(
-        _(
-            "Invitation envoyée à %(email)s. Son compte passera automatiquement en Premium dès l'inscription.",
-            email=email,
-        ),
-        "success",
+        _("Import d'invitations terminé : %(summary)s.", summary=" • ".join(summary_parts)),
+        category,
     )
     return redirect(url_for("school.dashboard", school_id=school.id))
 
@@ -1271,6 +1423,35 @@ def update_member_role(school_id: int, member_id: int):
     target.occupies_seat = new_occupies_seat
     db.session.commit()
     flash(_("Le rôle du membre a été mis à jour."), "success")
+    return redirect(url_for("school.dashboard", school_id=school_id))
+
+
+@school_bp.route(
+    "/school/<int:school_id>/members/<int:member_id>/class-label", methods=["POST"]
+)
+@school_bp.route(
+    "/ecole/<int:school_id>/membres/<int:member_id>/classe", methods=["POST"]
+)
+@login_required
+def update_member_class_label(school_id: int, member_id: int):
+    """Met à jour le libellé de classe (ex: CP-A, CE1/CE2) d'un membre (admin ou soi-même)."""
+    actor_membership = _get_user_membership_for_school(current_user.id, school_id)
+    target = SchoolMember.query.filter_by(id=member_id, school_id=school_id).first()
+    if not actor_membership or not target:
+        flash(_("Membre introuvable dans cet établissement."), "error")
+        return redirect(url_for("school.dashboard"))
+
+    if not actor_membership.is_admin_role and target.user_id != current_user.id:
+        flash(
+            _("Vous ne pouvez modifier que le nom de votre propre classe."),
+            "error",
+        )
+        return redirect(url_for("school.dashboard", school_id=school_id))
+
+    class_label = (request.form.get("class_label") or "").strip()[:80] or None
+    target.class_label = class_label
+    db.session.commit()
+    flash(_("Le nom de la classe a été enregistré."), "success")
     return redirect(url_for("school.dashboard", school_id=school_id))
 
 
@@ -1553,6 +1734,16 @@ def accept_invitation(token: str):
         existing_account=existing_account,
         token=token,
     )
+
+
+@school_bp.route("/school/invitation/<token>/switch-account", methods=["POST"])
+@school_bp.route("/ecole/invitation/<token>/changer-compte", methods=["POST"])
+def switch_account_for_invitation(token: str):
+    """Déconnecte le compte courant sur poste partagé et renvoie sur le lien d'invitation."""
+    if current_user.is_authenticated:
+        logout_user()
+    session["pending_school_invitation_token"] = token
+    return redirect(url_for("school.accept_invitation", token=token))
 
 
 # =============================================================================
