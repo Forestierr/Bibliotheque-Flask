@@ -35,6 +35,13 @@
           "priceCurrency": "CHF",
           "category": "Premium Plan",
           "priceValidUntil": "2030-12-31"
+        },
+        {
+          "@type": "Offer",
+          "price": "25",
+          "priceCurrency": "CHF",
+          "category": "School Pack (per class/year, min. 5 classes)",
+          "priceValidUntil": "2030-12-31"
         }
       ]
     },
@@ -86,6 +93,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": {{ _("Absolument. L'interface est conçue pour tous les écrans. De plus, vous pouvez l'installer comme une véritable application sur Android ou iOS pour une gestion encore plus rapide de votre bibliothèque.")|tojson }}
+          }
+        },
+        {
+          "@type": "Question",
+          "name": {{ _("Proposez-vous une offre pour toute une école ou une commune ?")|tojson }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ _("Oui, le Pack Établissement équipe toute votre école dès 5 classes au tarif dégressif de 25.- CHF ou 25 € HT par classe et par an. Il inclut un espace direction / mairie (0 licence consommée sans classe), le transfert de bibliothèque en 1 clic lors des mutations, un devis PDF immédiat, un accord RGPD/nLPD (DPA) et le règlement sur facture administrative 30 jours avec accès anticipé immédiat.")|tojson }}
           }
         }
       ]
@@ -403,6 +418,46 @@
                 </div>
             </div>
 
+            <!-- Encart Pack Établissement (Écoles, RPI & Communes) -->
+            <div class="box mt-5" style="border-radius: 16px; padding: 2rem 2.2rem; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%); border: 1.5px solid #bfdbfe; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.08);">
+                <div class="columns is-vcentered is-variable is-5">
+                    <div class="column is-7">
+                        <span class="tag is-link is-light is-rounded has-text-weight-bold mb-2">
+                            <i class="fas fa-school mr-1"></i> {{ _("Offre Écoles, RPI & Communes") }}
+                        </span>
+                        <h3 class="title is-4 mb-2" style="color: #0f172a; font-weight: 800;">
+                            {{ _("Pack Établissement — Dès 5 classes (25.- CHF / 25 € HT par classe / an)") }}
+                        </h3>
+                        <p class="is-size-6 has-text-grey-dark mb-3" style="line-height: 1.55;">
+                            {{ _("Centralisez les licences de toute votre école avec un compte Direction / Mairie gratuit (0 licence consommée sans classe), le transfert de bibliothèque en 1 clic lors des mutations et la facturation administrative 30 jours (accès anticipé immédiat).") }}
+                        </p>
+                        <div class="tags mb-0">
+                            <span class="tag is-white is-rounded" style="border: 1px solid #dbeafe;"><i class="fas fa-check has-text-success mr-1"></i> {{ _("Gestionnaire sans classe (0 siège)") }}</span>
+                            <span class="tag is-white is-rounded" style="border: 1px solid #dbeafe;"><i class="fas fa-check has-text-success mr-1"></i> {{ _("Passation de classe 1 clic") }}</span>
+                            <span class="tag is-white is-rounded" style="border: 1px solid #dbeafe;"><i class="fas fa-shield-alt has-text-link mr-1"></i> {{ _("RGPD & nLPD (DPA PDF)") }}</span>
+                        </div>
+                    </div>
+                    <div class="column is-5">
+                        <div class="buttons is-right" style="flex-direction: column; align-items: stretch; gap: 0.55rem;">
+                            <a href="{{ url_for('school.order') }}" class="button is-link is-rounded has-text-weight-bold">
+                                <span class="icon"><i class="fas fa-school"></i></span>
+                                <span>{{ _("Commander le Pack Établissement") }}</span>
+                            </a>
+                            <div class="is-flex" style="gap: 0.5rem;">
+                                <a href="{{ url_for('school.quote') }}" class="button is-white is-rounded is-small has-text-weight-semibold is-flex-grow-1" style="border: 1px solid #bfdbfe; color: #1e3a8a;">
+                                    <span class="icon is-small"><i class="fas fa-file-pdf"></i></span>
+                                    <span>{{ _("Devis PDF gratuit") }}</span>
+                                </a>
+                                <a href="{{ url_for('school.dpa') }}" class="button is-white is-rounded is-small has-text-weight-semibold is-flex-grow-1" style="border: 1px solid #bbf7d0; color: #166534;">
+                                    <span class="icon is-small"><i class="fas fa-shield-alt"></i></span>
+                                    <span>{{ _("DPA RGPD / nLPD") }}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Lien discret vers comparatif complet -->
             <div class="has-text-centered mt-6 pt-2">
                 <a href="{{ url_for('subscription.tarifs') }}" class="has-text-weight-semibold has-text-link is-size-6">
@@ -648,6 +703,12 @@
                 <hr>
                 <h3 class="title is-4 mt-5">{{ _("Est-ce compatible sur tablette et téléphone ?") }}</h3>
                 <p>{{ _("Absolument. L'interface est conçue pour tous les écrans. De plus, vous pouvez l'installer comme une véritable application sur Android ou iOS pour une gestion encore plus rapide de votre bibliothèque.") }}</p>
+                <hr>
+                <h3 class="title is-4 mt-5">{{ _("Proposez-vous une offre pour toute une école ou une commune ?") }}</h3>
+                <p>
+                    {{ _("Oui, le Pack Établissement équipe toute votre école dès 5 classes au tarif dégressif de 25.- CHF ou 25 € HT par classe et par an. Il inclut un espace direction / mairie (0 licence consommée sans classe), le transfert de bibliothèque en 1 clic lors des mutations, un devis PDF immédiat, un accord RGPD/nLPD (DPA) et le règlement sur facture administrative 30 jours avec accès anticipé immédiat.") }}
+                    <a href="{{ url_for('school.order') }}" class="has-text-weight-semibold">{{ _("Découvrir le Pack Établissement") }} &rarr;</a>
+                </p>
             </div>
         </div>
 

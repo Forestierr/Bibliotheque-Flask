@@ -203,10 +203,13 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 _TEMPLATES_ROOT = Path(__file__).resolve().parent / "templates"
 
 _SITEMAP_BASELINE_LASTMOD = {
-    "index.html": "2026-11-27",
-    "subscription/tarifs.html": "2026-11-25",
-    "aide.html": "2026-09-13",
-    "apropos.html": "2026-10-13",
+    "index.html": "2026-12-29",
+    "subscription/tarifs.html": "2026-12-29",
+    "school/order.html": "2026-12-29",
+    "school/quote.html": "2026-12-29",
+    "school/dpa.html": "2026-12-29",
+    "aide.html": "2026-12-29",
+    "apropos.html": "2026-12-29",
     "mentions-legales.html": "2026-10-16",
     "contact.html": "2026-10-13",
     "enseignants/index.html": "2026-11-25",
@@ -220,7 +223,7 @@ _SITEMAP_BASELINE_LASTMOD = {
     "ressources/livret_pdf.html": "2026-11-25",
     "blog/index.html": "2026-12-22",
     "utils/app_install.html": "2026-11-25",
-    "utils/llms.txt": "2026-11-25",
+    "utils/llms.txt": "2026-12-29",
     "blog/application-scan-code-barre-livre.html": "2026-11-24",
     "blog/archivage-classe-fin-annee.html": "2026-11-24",
     "blog/bilan-2026-livres-en-classe.html": "2026-12-22",
@@ -251,6 +254,9 @@ _SITEMAP_BASELINE_LASTMOD = {
 _SITEMAP_PAGE_TEMPLATES = {
     "index": "index.html",
     "tarifs": "subscription/tarifs.html",
+    "school/order": "school/order.html",
+    "school/quote": "school/quote.html",
+    "school/dpa": "school/dpa.html",
     "aide": "aide.html",
     "apropos": "apropos.html",
     "mentions-legales": "mentions-legales.html",

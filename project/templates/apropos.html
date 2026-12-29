@@ -83,6 +83,24 @@
 
                 <hr class="my-6">
 
+                <h3 class="title is-3">{{ _("Pour les écoles, directions et communes (Pack Établissement)") }}</h3>
+                <p>
+                    {{ _("Au-delà de la classe individuelle, Livres en Classe propose un Pack Établissement dédié aux écoles primaires, RPI, communes et coopératives scolaires dès 5 classes (25.- CHF ou 25 € HT par classe et par an).") }}
+                </p>
+                <ul>
+                    <li>{{ _("Un espace de pilotage dédié pour la direction ou la mairie, sans consommer de licence si vous n'avez pas de classe.") }}</li>
+                    <li>{{ _("Invitations en masse, attribution et libération instantanée des licences lors des remplacements ou mutations.") }}</li>
+                    <li>{{ _("Transfert de bibliothèque de classe en 1 clic vers le successeur : les livres et étiquettes restent dans l'école sans transférer aucune donnée d'élève.") }}</li>
+                    <li>{{ _("Hébergement en Europe / Suisse, conformité RGPD & nLPD, devis officiel PDF et Accord de Sous-Traitance (DPA) téléchargeables en 1 clic.") }}</li>
+                </ul>
+                <div class="buttons mt-4">
+                    <a href="{{ url_for('school.order') }}" class="button is-link is-rounded is-small has-text-weight-bold">{{ _("Pack Établissement") }}</a>
+                    <a href="{{ url_for('school.quote') }}" class="button is-link is-light is-rounded is-small has-text-weight-semibold">{{ _("Générer un devis PDF") }}</a>
+                    <a href="{{ url_for('school.dpa') }}" class="button is-success is-light is-rounded is-small has-text-weight-semibold">{{ _("Accord RGPD / nLPD (DPA)") }}</a>
+                </div>
+
+                <hr class="my-6">
+
                 <h3 class="title is-3">{{ _("Code source disponible") }}</h3>
                 <p>
                     {{ _("Livres en Classe est développé par") }} <strong>Robin Forestier</strong>.

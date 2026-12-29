@@ -65,6 +65,22 @@
         "@type": "Answer",
         "text": {{ _("Ouvrez la fiche du livre ou de l'élève, puis utilisez le bouton Supprimer en bas de la page. Attention : supprimer un élève supprime aussi l'historique de ses emprunts.")|tojson }}
       }
+    },
+    {
+      "@type": "Question",
+      "name": {{ _("Comment équiper toute une école ou une commune (Pack Établissement) ?")|tojson }},
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": {{ _("Le Pack Établissement est disponible dès 5 classes à 25.- CHF ou 25 € HT par classe et par an. La direction ou la mairie peut gérer les licences sans consommer de siège, inviter l'équipe par e-mail, télécharger un devis PDF et régler par facture administrative 30 jours avec accès anticipé immédiat.")|tojson }}
+      }
+    },
+    {
+      "@type": "Question",
+      "name": {{ _("Que se passe-t-il si un enseignant quitte l'école ou change de classe ?")|tojson }},
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": {{ _("Depuis l'espace Mon École, la direction peut transférer en 1 clic tous les livres et étiquettes d'une classe vers le compte du successeur, puis libérer la licence. Conformément au RGPD et à la nLPD, aucune donnée personnelle d'élève n'est transférée et les données personnelles de l'enseignant partant restent intactes.")|tojson }}
+      }
     }
   ]
 }
@@ -481,6 +497,33 @@
                         </div>
                         <div class="faq-answer">
                             {{ _("Ouvrez la fiche du livre ou de l'élève, puis utilisez le bouton Supprimer en bas de la page. Attention : supprimer un élève supprime aussi l'historique de ses emprunts.") }}
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">
+                            <span>{{ _("Comment équiper toute une école ou une commune (Pack Établissement) ?") }}</span>
+                            <span class="icon faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                        <div class="faq-answer">
+                            {{ _("Le Pack Établissement est disponible dès 5 classes à 25.- CHF ou 25 € HT par classe et par an. La direction ou la mairie peut gérer les licences sans consommer de siège, inviter l'équipe par e-mail, télécharger un devis PDF et régler par facture administrative 30 jours avec accès anticipé immédiat.") }}
+                            <div class="mt-2">
+                                <a href="{{ url_for('school.order') }}" class="has-text-link has-text-weight-semibold mr-3">{{ _("Commander le Pack Établissement") }} &rarr;</a>
+                                <a href="{{ url_for('school.quote') }}" class="has-text-link">{{ _("Devis PDF") }}</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">
+                            <span>{{ _("Que se passe-t-il si un enseignant quitte l'école ou change de classe ?") }}</span>
+                            <span class="icon faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                        <div class="faq-answer">
+                            {{ _("Depuis l'espace Mon École, la direction peut transférer en 1 clic tous les livres et étiquettes d'une classe vers le compte du successeur, puis libérer la licence. Conformément au RGPD et à la nLPD, aucune donnée personnelle d'élève n'est transférée et les données personnelles de l'enseignant partant restent intactes.") }}
+                            <div class="mt-2">
+                                <a href="{{ url_for('school.dpa') }}" class="has-text-link">{{ _("Consulter notre accord RGPD / nLPD (DPA)") }} &rarr;</a>
+                            </div>
                         </div>
                     </div>
 

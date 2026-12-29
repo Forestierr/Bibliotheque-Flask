@@ -30,6 +30,51 @@
     </url>
     {% endfor %}
 
+    <!-- Pack Établissement B2B : Commande multi-classes -->
+    {% set school_order_urls = {'fr': 'https://livresenclasse.com/fr/ecole/commander', 'en': 'https://livresenclasse.com/en/school/order', 'de': 'https://livresenclasse.com/de/schule/bestellen'} %}
+    {% for l in ['fr', 'en', 'de'] %}
+    <url>
+        <loc>{{ school_order_urls[l] }}</loc>
+        <xhtml:link rel="alternate" hreflang="fr" href="{{ school_order_urls['fr'] }}"/>
+        <xhtml:link rel="alternate" hreflang="en" href="{{ school_order_urls['en'] }}"/>
+        <xhtml:link rel="alternate" hreflang="de" href="{{ school_order_urls['de'] }}"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ school_order_urls['fr'] }}"/>
+        <lastmod>{{ sitemap_lastmod('school/order', l) }}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    {% endfor %}
+
+    <!-- Pack Établissement B2B : Devis / Bon de commande officiel PDF -->
+    {% set school_quote_urls = {'fr': 'https://livresenclasse.com/fr/ecole/devis', 'en': 'https://livresenclasse.com/en/school/quote', 'de': 'https://livresenclasse.com/de/schule/angebot'} %}
+    {% for l in ['fr', 'en', 'de'] %}
+    <url>
+        <loc>{{ school_quote_urls[l] }}</loc>
+        <xhtml:link rel="alternate" hreflang="fr" href="{{ school_quote_urls['fr'] }}"/>
+        <xhtml:link rel="alternate" hreflang="en" href="{{ school_quote_urls['en'] }}"/>
+        <xhtml:link rel="alternate" hreflang="de" href="{{ school_quote_urls['de'] }}"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ school_quote_urls['fr'] }}"/>
+        <lastmod>{{ sitemap_lastmod('school/quote', l) }}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    {% endfor %}
+
+    <!-- Pack Établissement B2B : Conformité RGPD / nLPD / DSG (DPA / AVV) -->
+    {% set school_dpa_urls = {'fr': 'https://livresenclasse.com/fr/ecole/dpa', 'en': 'https://livresenclasse.com/en/school/dpa', 'de': 'https://livresenclasse.com/de/schule/avv'} %}
+    {% for l in ['fr', 'en', 'de'] %}
+    <url>
+        <loc>{{ school_dpa_urls[l] }}</loc>
+        <xhtml:link rel="alternate" hreflang="fr" href="{{ school_dpa_urls['fr'] }}"/>
+        <xhtml:link rel="alternate" hreflang="en" href="{{ school_dpa_urls['en'] }}"/>
+        <xhtml:link rel="alternate" hreflang="de" href="{{ school_dpa_urls['de'] }}"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ school_dpa_urls['fr'] }}"/>
+        <lastmod>{{ sitemap_lastmod('school/dpa', l) }}</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    {% endfor %}
+
     <!-- Centre d'aide -->
     {% for l in ['fr', 'en', 'de'] %}
     <url>

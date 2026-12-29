@@ -2144,6 +2144,63 @@ def test_strict_min_5_seats_rejected_on_checkout_and_invoice_and_admin_custom_ex
     assert b"Passation CE2" in r_admin.data
 
 
+def test_public_seo_landing_about_help_llms_sitemap_and_robots_expose_school_pack(
+    client,
+):
+    """Vérifie que l'accueil, /apropos, /aide, /llms.txt, /sitemap.xml et /robots.txt reflètent le Pack Établissement B2B."""
+    # 1. Landing page (FR) : encart Pack Établissement, FAQ et JSON-LD
+    r_home = client.get("/fr/")
+    assert r_home.status_code == 200
+    assert "Pack Établissement".encode() in r_home.data
+    assert b"/fr/ecole/commander" in r_home.data
+    assert b"/fr/ecole/devis" in r_home.data
+    assert b"/fr/ecole/dpa" in r_home.data
+    assert b"School Pack (per class/year, min. 5 classes)" in r_home.data
+
+    # 2. À propos et Centre d'aide
+    r_about = client.get("/fr/apropos")
+    assert r_about.status_code == 200
+    assert "Pack Établissement".encode() in r_about.data
+    assert b"/fr/ecole/dpa" in r_about.data
+
+    r_aide = client.get("/fr/aide")
+    assert r_aide.status_code == 200
+    assert "Pack Établissement".encode() in r_aide.data
+    assert b"/fr/ecole/commander" in r_aide.data
+
+    # 3. llms.txt multilingue (FR / EN / DE)
+    r_llms = client.get("/llms.txt")
+    assert r_llms.status_code == 200
+    assert b"/fr/ecole/commander" in r_llms.data
+    assert b"/en/school/order" in r_llms.data
+    assert b"/de/schule/bestellen" in r_llms.data
+    assert b"/de/schule/avv" in r_llms.data
+
+    # 4. sitemap.xml contient les 3 pages publiques B2B en FR/EN/DE avec hreflang
+    r_map = client.get("/sitemap.xml")
+    assert r_map.status_code == 200
+    for loc in (
+        b"https://livresenclasse.com/fr/ecole/commander",
+        b"https://livresenclasse.com/en/school/order",
+        b"https://livresenclasse.com/de/schule/bestellen",
+        b"https://livresenclasse.com/fr/ecole/devis",
+        b"https://livresenclasse.com/en/school/quote",
+        b"https://livresenclasse.com/de/schule/angebot",
+        b"https://livresenclasse.com/fr/ecole/dpa",
+        b"https://livresenclasse.com/en/school/dpa",
+        b"https://livresenclasse.com/de/schule/avv",
+    ):
+        assert loc in r_map.data
+
+    # 5. robots.txt bloque les espaces privés/transactionnels école mais laisse les pages publiques indexables
+    r_rob = client.get("/robots.txt")
+    assert r_rob.status_code == 200
+    assert b"Disallow: /ecole/tableau-de-bord" in r_rob.data
+    assert b"Disallow: /ecole/invitation/" in r_rob.data
+    assert b"Disallow: /ecole/commander" not in r_rob.data
+
+
+
 
 
 
