@@ -228,7 +228,9 @@
                         <i class="fas fa-exchange-alt has-text-info mr-1"></i> {{ _("Prêts enregistrés") }}
                     </p>
                     <p class="title is-3 mb-0" style="color: #0f172a;">{{ school_stats.total_loans }}</p>
-                    <p class="is-size-7 has-text-grey mt-1 mb-0">{{ _("%(active)d prêt(s) en cours", active=school_stats.active_loans) }}</p>
+                    <p class="is-size-7 has-text-grey mt-1 mb-0">
+                        {{ _("%(year)d cette année scolaire", year=school_stats.year_loans) }} &bull; {{ _("%(active)d prêt(s) en cours", active=school_stats.active_loans) }}
+                    </p>
                 </div>
             </div>
         </div>

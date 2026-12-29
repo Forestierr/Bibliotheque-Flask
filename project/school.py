@@ -11,7 +11,7 @@ import logging
 import os
 import re
 import unicodedata
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import stripe
 from flask import (
@@ -25,6 +25,7 @@ from flask import (
     session,
     url_for,
 )
+from flask_babel import get_locale
 from flask_babel import gettext as _
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import func
@@ -58,7 +59,11 @@ from .models import (
     Tags,
     User,
 )
-from .pdf_documents import generate_dpa_pdf, generate_school_quote_pdf
+from .pdf_documents import (
+    generate_dpa_pdf,
+    generate_school_quote_pdf,
+    normalize_pdf_lang,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -302,6 +307,7 @@ def quote():
 
         requester_name = current_user.name if current_user.is_authenticated else ""
         requester_email = current_user.email if current_user.is_authenticated else ""
+        pdf_lang = normalize_pdf_lang(request.form.get("lang") or str(get_locale() or "fr"))
 
         pdf_bytes = generate_school_quote_pdf(
             school_name=school_name,
@@ -316,9 +322,14 @@ def quote():
             order_reference=order_reference,
             requester_name=requester_name,
             requester_email=requester_email,
+            lang=pdf_lang,
         )
 
-        filename = f"Devis_LivresEnClasse_{_slugify_filename(school_name)}_{seats}_classes.pdf"
+        quote_prefix = {"fr": "Devis", "en": "Quote", "de": "Offerte"}[pdf_lang]
+        classes_unit = {"fr": "classes", "en": "classes", "de": "Klassen"}[pdf_lang]
+        filename = (
+            f"{quote_prefix}_LivresEnClasse_{_slugify_filename(school_name)}_{seats}_{classes_unit}.pdf"
+        )
         return Response(
             pdf_bytes,
             mimetype="application/pdf",
@@ -357,14 +368,21 @@ def dpa_pdf():
     school_name = (source.get("school_name") or "").strip()
     school_address = (source.get("school_address") or "").strip()
     country = (source.get("country") or "FR").strip().upper()[:10]
+    pdf_lang = normalize_pdf_lang(source.get("lang") or str(get_locale() or "fr"))
 
     pdf_bytes = generate_dpa_pdf(
         school_name=school_name,
         school_address=school_address,
         country=country,
+        lang=pdf_lang,
     )
     suffix = f"_{_slugify_filename(school_name)}" if school_name else ""
-    filename = f"DPA_LivresEnClasse_RGPD_nLPD{suffix}.pdf"
+    dpa_prefix = {
+        "fr": "DPA_LivresEnClasse_RGPD_nLPD",
+        "en": "DPA_LivresEnClasse_GDPR_FADP",
+        "de": "AVV_LivresEnClasse_DSGVO_DSG",
+    }[pdf_lang]
+    filename = f"{dpa_prefix}{suffix}.pdf"
     return Response(
         pdf_bytes,
         mimetype="application/pdf",
@@ -955,6 +973,11 @@ def dashboard():
     loan_counts = {}
     active_loan_counts = {}
     active_loans_total = 0
+    year_loans_total = 0
+    today = date.today()
+    school_year_start = (
+        date(today.year, 8, 1) if today.month >= 8 else date(today.year - 1, 8, 1)
+    )
     if member_user_ids:
         book_counts = dict(
             db.session.query(Book.user_id, func.count(Book.id))
@@ -989,12 +1012,23 @@ def dashboard():
             .all()
         )
         active_loans_total = sum(active_loan_counts.values())
+        year_loans_total = (
+            db.session.query(func.count(Loan.id))
+            .join(Book, Loan.book_id == Book.id)
+            .filter(
+                Book.user_id.in_(member_user_ids),
+                Loan.date_loan >= school_year_start,
+            )
+            .scalar()
+            or 0
+        )
 
     school_stats = {
         "total_books": sum(book_counts.values()),
         "total_students": sum(student_counts.values()),
         "total_loans": sum(loan_counts.values()),
         "active_loans": active_loans_total,
+        "year_loans": year_loans_total,
     }
 
     pending_invitations = school.pending_invitations

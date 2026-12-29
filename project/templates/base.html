@@ -186,7 +186,7 @@
         </main>
     </div>
 
-    {% if request.endpoint in ['main.index', 'main.install', 'auth.login', 'auth.signup', 'main.mentions_legales', 'main.apropos'] or (request.endpoint in ['school.quote', 'school.dpa', 'school.order', 'school.accept_invitation'] and not current_user.is_authenticated) %}
+    {% if request.endpoint in ['main.index', 'main.install', 'auth.login', 'auth.signup', 'main.mentions_legales', 'main.apropos', 'school.accept_invitation'] or (request.endpoint and request.endpoint.startswith('admin.')) or (request.endpoint in ['school.quote', 'school.dpa', 'school.order'] and not current_user.is_authenticated) %}
         {# pass #}
     {% elif request.endpoint == 'livre.livre_db' or (request.endpoint and request.endpoint.startswith('livre.') and request.endpoint != 'livre.livre_scann') %}
         {{ footer_mobile(1) }}

@@ -1831,5 +1831,133 @@ def test_dashboard_exposes_active_loan_counts_and_guided_release_modal(client, a
     assert b'id="transferActiveLoansWarning"' in resp.data
 
 
+# =============================================================================
+# TESTS P2 (V2) : PDFs MULTILINGUES FR/EN/DE, STATS ANNÉE SCOLAIRE & MOBILE CHROME
+# =============================================================================
+
+
+def test_multilingual_quote_and_dpa_pdfs_fr_en_de(client):
+    """Les devis PDF et DPA/AVV PDF s'adaptent à la langue active (FR, EN, DE) et tiennent chacun sur 1 page A4."""
+    import re
+
+    from project.pdf_documents import generate_dpa_pdf, generate_school_quote_pdf
+
+    # 1. Routes HTTP multilingues pour le devis
+    quote_cases = [
+        ("/fr/ecole/devis", "Devis_LivresEnClasse_", "_classes.pdf"),
+        ("/en/school/quote", "Quote_LivresEnClasse_", "_classes.pdf"),
+        ("/de/schule/angebot", "Offerte_LivresEnClasse_", "_Klassen.pdf"),
+    ]
+    for url, expected_prefix, expected_suffix in quote_cases:
+        resp = client.post(
+            url,
+            data={
+                "school_name": "Primarschule Zürich",
+                "seats": "8",
+                "currency": "CHF",
+            },
+        )
+        assert resp.status_code == 200
+        assert resp.mimetype == "application/pdf"
+        assert resp.data.startswith(b"%PDF-")
+        disp = resp.headers.get("Content-Disposition", "")
+        assert expected_prefix in disp
+        assert expected_suffix in disp
+        assert len(re.findall(rb"/Type\s*/Page\b", resp.data)) == 1
+
+    # 2. Routes HTTP multilingues pour le DPA / AVV
+    dpa_cases = [
+        ("/fr/ecole/dpa/pdf?school_name=Ecole+Test", "DPA_LivresEnClasse_RGPD_nLPD"),
+        ("/en/school/dpa/pdf?school_name=School+Test", "DPA_LivresEnClasse_GDPR_FADP"),
+        ("/de/schule/avv/pdf?school_name=Schule+Test", "AVV_LivresEnClasse_DSGVO_DSG"),
+    ]
+    for url, expected_prefix in dpa_cases:
+        resp = client.get(url)
+        assert resp.status_code == 200
+        assert resp.mimetype == "application/pdf"
+        assert resp.data.startswith(b"%PDF-")
+        assert expected_prefix in resp.headers.get("Content-Disposition", "")
+        assert len(re.findall(rb"/Type\s*/Page\b", resp.data)) == 1
+
+    # 3. Normalisation des locales régionales (de_CH, en-US, inconnu -> fr)
+    for lang in ("fr", "en_US", "de_CH", "unknown"):
+        q_bytes = generate_school_quote_pdf(school_name="Test", seats=5, lang=lang)
+        d_bytes = generate_dpa_pdf(school_name="Test", lang=lang)
+        assert q_bytes.startswith(b"%PDF-")
+        assert d_bytes.startswith(b"%PDF-")
+        assert len(re.findall(rb"/Type\s*/Page\b", q_bytes)) == 1
+        assert len(re.findall(rb"/Type\s*/Page\b", d_bytes)) == 1
+
+
+def test_school_dashboard_year_loans_and_mobile_chrome_hidden_on_guest_and_invite(
+    client, app
+):
+    """Vérifie le compteur agrégé de prêts de l'année scolaire et le masquage de footer-mobile sur invitation/pages invités."""
+    with app.app_context():
+        now = datetime.now(UTC)
+        director = _create_user("dir_p2@ecole.fr", name="Dir P2")
+        school = School(
+            name="École P2",
+            max_seats=5,
+            status="active",
+            subscription_expires_at=now + timedelta(days=365),
+        )
+        db.session.add(school)
+        db.session.flush()
+        db.session.add(SchoolMember(school_id=school.id, user_id=director.id, role="admin"))
+
+        b1 = Book(title="Livre Actuel", author="A", user_id=director.id)
+        b2 = Book(title="Livre Ancien", author="B", user_id=director.id)
+        st = Student(name="Martin", firstname="Ines", user_id=director.id)
+        db.session.add_all([b1, b2, st])
+        db.session.flush()
+        db.session.add_all(
+            [
+                # Prêt de l'année scolaire en cours (non rendu)
+                Loan(student_id=st.id, book_id=b1.id, date_loan=date.today(), date_return=None),
+                # Prêt ancien (il y a 2 ans, rendu)
+                Loan(
+                    student_id=st.id,
+                    book_id=b2.id,
+                    date_loan=date.today() - timedelta(days=730),
+                    date_return=date.today() - timedelta(days=720),
+                ),
+            ]
+        )
+        token = SchoolInvitation.generate_token(
+            school.id, "invite_mobile@ecole.fr", secret_key=app.config["SECRET_KEY"]
+        )
+        db.session.add(
+            SchoolInvitation(
+                school_id=school.id,
+                email="invite_mobile@ecole.fr",
+                token=token,
+                role="teacher",
+                expires_at=now + timedelta(days=30),
+            )
+        )
+        db.session.commit()
+        school_id = school.id
+
+    # 1. Visiteur anonyme sur /ecole/devis, /ecole/dpa et /ecole/invitation/<token> -> pas de footer-mobile
+    for url in ("/ecole/devis", "/ecole/dpa", f"/ecole/invitation/{token}"):
+        r = client.get(url)
+        assert r.status_code == 200
+        assert b'class="footer-mobile' not in r.data
+
+    # 2. Même connecté, la page d'invitation masque footer-mobile
+    _login(client, "dir_p2@ecole.fr")
+    r_inv_auth = client.get(f"/ecole/invitation/{token}")
+    assert r_inv_auth.status_code == 200
+    assert b'class="footer-mobile' not in r_inv_auth.data
+
+    # 3. Dashboard école affiche 1 prêt sur l'année scolaire (sur 2 au total) et 1 en cours
+    r_dash = client.get(f"/ecole/tableau-de-bord?school_id={school_id}")
+    assert r_dash.status_code == 200
+    assert "1 cette année scolaire".encode() in r_dash.data
+    assert "1 prêt(s) en cours".encode() in r_dash.data
+
+
+
 
 
