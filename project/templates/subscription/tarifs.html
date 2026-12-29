@@ -184,7 +184,11 @@
                         {{ _("Finançable par votre coopérative scolaire (OCCE, Sou des écoles), vos crédits mairie ou votre budget de classe. Facture acquittée officielle délivrée immédiatement pour remboursement, ou facture envoyée directement à votre secrétariat avec paiement sous 30 jours.") }}
                     </p>
                 </div>
-                <div style="flex-shrink: 0;">
+                <div style="flex-shrink: 0;" class="buttons mb-0">
+                    <a href="{{ url_for('school.quote') }}" class="button is-white is-rounded has-text-weight-bold" style="color: #1e3a8a; border: 1px solid #bfdbfe;">
+                        <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                        <span>{{ _("Faire financer par mon école / ma mairie") }}</span>
+                    </a>
                     <a href="{{ url_for('subscription.facture_ecole') }}" class="button is-link is-rounded has-text-weight-bold">
                         <span class="icon"><i class="fas fa-file-invoice"></i></span>
                         <span>{{ _("Facture école 30 jours") }}</span>
@@ -206,6 +210,26 @@
                         <p class="is-size-6" style="color: #744210;">
                             {{ _("En tant qu'utilisateur historique, vous bénéficiez d'un accès illimité et gratuit permanent à l'ensemble des fonctionnalités présentes et futures. Aucun abonnement ne vous sera jamais demandé.") }}
                         </p>
+                    </div>
+                </div>
+            </div>
+            {% elif current_user.has_active_school_license is sameas true %}
+            <div class="notification is-success is-light mb-6" style="border-radius: 12px; border-left: 5px solid #48c774; padding: 1.4rem 1.6rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+                    <div style="flex: 1 1 520px; min-width: 0;">
+                        <p class="title is-5 mb-1">
+                            <span class="icon mr-1"><i class="fas fa-school"></i></span>
+                            {{ _("Votre licence est prise en charge par %(school)s", school=current_user.active_school.name) }}
+                        </p>
+                        <p class="is-size-6 has-text-grey" style="line-height: 1.5; margin-bottom: 0;">
+                            {{ _("Vous bénéficiez d'un accès Premium illimité grâce au Pack Établissement de votre école.") }}
+                        </p>
+                    </div>
+                    <div style="flex-shrink: 0;">
+                        <a href="{{ url_for('school.dashboard') }}" class="button is-link is-light is-rounded has-text-weight-bold">
+                            <span class="icon"><i class="fas fa-school"></i></span>
+                            <span>{{ _("Accéder à mon espace École") }}</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -303,6 +327,11 @@
                         <button class="button is-light is-fullwidth is-rounded" disabled>
                             {{ _("Inclus à vie (Fondateur)") }}
                         </button>
+                        {% elif current_user.has_active_school_license is sameas true %}
+                        <a href="{{ url_for('school.dashboard') }}" class="button is-success is-light is-fullwidth is-rounded has-text-weight-semibold">
+                            <span class="icon"><i class="fas fa-school"></i></span>
+                            <span>{{ _("Inclus (Pack Établissement)") }}</span>
+                        </a>
                         {% elif current_user.is_canceling is sameas true %}
                         <a href="{{ url_for('subscription.portail_abonne') }}" class="button is-warning is-light is-fullwidth is-rounded has-text-weight-bold">
                             <span class="icon"><i class="fas fa-undo"></i></span>
@@ -379,6 +408,11 @@
                         <button class="button is-light is-fullwidth is-rounded" disabled>
                             {{ _("Inclus à vie (Fondateur)") }}
                         </button>
+                        {% elif current_user.has_active_school_license is sameas true %}
+                        <a href="{{ url_for('school.dashboard') }}" class="button is-success is-light is-fullwidth is-rounded has-text-weight-semibold">
+                            <span class="icon"><i class="fas fa-school"></i></span>
+                            <span>{{ _("Inclus (Pack Établissement)") }}</span>
+                        </a>
                         {% elif current_user.is_canceling is sameas true %}
                         <a href="{{ url_for('subscription.portail_abonne') }}" class="button is-warning is-light is-fullwidth is-rounded has-text-weight-bold">
                             <span class="icon"><i class="fas fa-undo"></i></span>
@@ -402,6 +436,67 @@
                     <div class="has-text-centered mt-3">
                         <a href="{{ url_for('subscription.facture_ecole') }}" rel="nofollow" class="is-size-7 has-text-link has-text-weight-semibold">
                             <i class="fas fa-file-invoice mr-1"></i>{{ _("Votre école règle directement ? Facture sous 30j") }} &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offre B2B : Pack Établissement (Multi-classes dès 5 classes) -->
+        <div class="box mb-6 p-5" id="pack-etablissement" style="border-radius: 18px; border: 2px solid #2563eb; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); box-shadow: 0 10px 30px rgba(37, 99, 235, 0.1);">
+            <div class="columns is-vcentered">
+                <div class="column is-7">
+                    <span class="tag is-link is-rounded has-text-weight-bold mb-2" style="white-space: normal; height: auto; padding: 0.35rem 0.75rem; line-height: 1.3;">
+                        <i class="fas fa-school mr-1"></i> {{ _("Écoles, RPI & Communes — Dès %(min)d classes", min=school_min_seats) }}
+                    </span>
+                    <h2 class="title is-3 mb-2" style="color: #1e3a8a; font-weight: 800;">
+                        {{ _("Pack Établissement (Multi-classes)") }}
+                    </h2>
+                    <p class="is-size-6 has-text-grey-dark mb-4" style="line-height: 1.5;">
+                        {{ _("Équipez toute votre école avec une facturation unique, un tableau de bord pour la direction et la gestion autonome des remplacements d'enseignants.") }}
+                    </p>
+                    <ul class="feature-list mb-0" style="margin: 0;">
+                        <li>
+                            <span class="icon has-text-link"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>{{ _("Accès Premium illimité pour chaque classe") }}</strong> {{ _("(élèves, livres, scans, exports, étiquettes)") }}</span>
+                        </li>
+                        <li>
+                            <span class="icon has-text-link"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>{{ _("Gestion centralisée des licences") }}</strong> : {{ _("invitez ou libérez un siège en 1 clic lors des mutations, sans perte de données") }}</span>
+                        </li>
+                        <li>
+                            <span class="icon has-text-link"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>{{ _("Transfert de bibliothèque de classe") }}</strong> : {{ _("transmettez livres et bacs au successeur en fin d'année") }}</span>
+                        </li>
+                        <li>
+                            <span class="icon has-text-link"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>{{ _("Facture administrative / virement SEPA / mandat (30j)") }}</strong> {{ _("avec accès anticipé immédiat ou paiement par carte") }}</span>
+                        </li>
+                        <li>
+                            <span class="icon has-text-link"><i class="fas fa-shield-alt"></i></span>
+                            <span><strong>{{ _("Conforme RGPD & nLPD Suisse") }}</strong> — <a href="{{ url_for('school.dpa') }}" class="has-text-link has-text-weight-semibold" style="text-decoration: underline;">{{ _("Accord DPA téléchargeable en PDF") }}</a></span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="column is-5">
+                    <div class="box has-text-centered p-5" style="border-radius: 14px; border: 1px solid #bfdbfe; background: white;">
+                        <p class="is-size-7 has-text-grey has-text-weight-semibold is-uppercase mb-1">{{ _("Tarif dégressif au siège") }}</p>
+                        <div class="price-tag has-text-link my-2" style="font-size: 2.5rem;">
+                            {{ school_price_per_seat }}.- <small>{{ currency }} HT / {{ _("classe") }} / {{ _("an") }}</small>
+                        </div>
+                        <p class="is-size-7 has-text-grey mb-4">
+                            {{ _("Soit %(ex10)d.- CHF ou %(ex10)d € / an pour 10 classes (minimum %(min)d classes).", ex10=school_price_per_seat * 10, min=school_min_seats) }}
+                        </p>
+                        <a href="{{ url_for('school.order') }}" class="button is-link is-fullwidth is-rounded has-text-weight-bold mb-3" style="white-space: normal; height: auto; padding: 0.65rem 1rem; line-height: 1.3;">
+                            <span class="icon"><i class="fas fa-bolt"></i></span>
+                            <span>{{ _("Activer le Pack Établissement") }}</span>
+                        </a>
+                        <a href="{{ url_for('school.quote') }}" class="button is-link is-light is-fullwidth is-rounded has-text-weight-bold mb-2" style="white-space: normal; height: auto; padding: 0.65rem 1rem; line-height: 1.3;">
+                            <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                            <span>{{ _("Générer un Devis / Bon de commande PDF") }}</span>
+                        </a>
+                        <a href="{{ url_for('school.dpa') }}" class="is-size-7 has-text-grey" style="text-decoration: underline;">
+                            <i class="fas fa-shield-alt mr-1"></i>{{ _("Consulter nos garanties RGPD / nLPD & DPA") }}
                         </a>
                     </div>
                 </div>

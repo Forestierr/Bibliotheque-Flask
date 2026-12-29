@@ -3,11 +3,12 @@
 
 import logging
 import os
+import secrets
 from datetime import UTC, datetime, timedelta
 
 from flask_login import UserMixin
-from itsdangerous import BadSignature, URLSafeTimedSerializer
-from sqlalchemy import ForeignKey
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
+from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from . import db
@@ -342,7 +343,8 @@ class User(UserMixin, db.Model):
     def effective_plan(self) -> str:
         if self.plan == "founder":
             return "founder"
-        # Si abonnement premium avec date de fin échue -> free (sauf si en trial)
+        # Si abonnement premium personnel actif et non expiré
+        personal_premium_expired = False
         if self.plan == "premium" and self.subscription_end_at:
             end_dt = (
                 self.subscription_end_at.replace(tzinfo=UTC)
@@ -350,9 +352,18 @@ class User(UserMixin, db.Model):
                 else self.subscription_end_at
             )
             if datetime.now(UTC) >= end_dt:
-                return "trial" if self.is_in_trial else "free"
-        if self.plan == "premium" and self.stripe_subscription_status == "active":
+                personal_premium_expired = True
+        if (
+            not personal_premium_expired
+            and self.plan == "premium"
+            and self.stripe_subscription_status == "active"
+        ):
             return "premium"
+        # Abonnement établissement (Pack École multi-classes)
+        if self.has_active_school_license:
+            return "school"
+        if personal_premium_expired:
+            return "trial" if self.is_in_trial else "free"
         # Abonnement résilié mais encore dans la période payée (cancel_at_period_end)
         # L'accès est maintenu (is_premium=True) mais on retourne "premium" pour cohérence UI
         if self.is_canceling:
@@ -364,6 +375,9 @@ class User(UserMixin, db.Model):
     @property
     def is_premium(self) -> bool:
         if self.plan == "founder":
+            return True
+        # Membre actif d'un établissement dont la licence est en cours de validité
+        if self.has_active_school_license:
             return True
         # Si abonnement premium avec date de fin échue -> False (sauf si en trial)
         if self.plan == "premium" and self.subscription_end_at:
@@ -412,6 +426,59 @@ class User(UserMixin, db.Model):
         cascade="all, delete-orphan",
         order_by="desc(SchoolInvoice.created_at)",
     )
+    # Appartenance à un ou plusieurs établissements scolaires (Pack Établissement)
+    school_memberships = relationship(
+        "SchoolMember",
+        backref="user",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="desc(SchoolMember.joined_at)",
+    )
+
+    @property
+    def active_school_membership(self):
+        """Retourne le rattachement SchoolMember actif si l'utilisateur appartient à une école valide."""
+        try:
+            memberships = self.school_memberships
+        except Exception:  # noqa: BLE001
+            return None
+        for membership in memberships:
+            school = getattr(membership, "school", None)
+            if school is not None and getattr(school, "is_active", False):
+                return membership
+        return None
+
+    @property
+    def active_school(self):
+        """Retourne l'établissement actif qui couvre l'accès Premium de l'utilisateur."""
+        membership = self.active_school_membership
+        return membership.school if membership else None
+
+    @property
+    def primary_school_membership(self):
+        """Retourne le rattachement actif ou, à défaut, le dernier rattachement (ex. école expirée pour renouvellement)."""
+        active = self.active_school_membership
+        if active is not None:
+            return active
+        try:
+            memberships = self.school_memberships
+        except Exception:  # noqa: BLE001
+            return None
+        return memberships[0] if memberships else None
+
+    @property
+    def has_active_school_license(self) -> bool:
+        """Indique si l'utilisateur bénéficie d'une licence via un établissement actif."""
+        return self.active_school is not None
+
+    @property
+    def is_school_admin(self) -> bool:
+        """Indique si l'utilisateur est directeur ou référent administrateur d'un établissement."""
+        try:
+            memberships = self.school_memberships
+        except Exception:  # noqa: BLE001
+            return False
+        return any(getattr(m, "role", None) == "admin" for m in memberships)
 
     @property
     def active_pending_school_invoice(self):
@@ -421,7 +488,10 @@ class User(UserMixin, db.Model):
         except Exception:  # noqa: BLE001
             return None
         for inv in invoices:
-            if getattr(inv, "status", None) == "pending":
+            if (
+                getattr(inv, "status", None) == "pending"
+                and getattr(inv, "school_id", None) is None
+            ):
                 return inv
         return None
 
@@ -448,7 +518,10 @@ class User(UserMixin, db.Model):
         for inv in sorted(
             invoices, key=lambda x: getattr(x, "id", 0) or 0, reverse=True
         ):
-            if getattr(inv, "status", None) == "paid":
+            if (
+                getattr(inv, "status", None) == "paid"
+                and getattr(inv, "school_id", None) is None
+            ):
                 return inv
         return None
 
@@ -766,6 +839,259 @@ class NewsletterDelivery(db.Model):
     user = relationship("User", backref="newsletter_deliveries", lazy=True)
 
 
+class School(db.Model):
+    """Entité payeuse B2B représentant un établissement scolaire, un RPI ou une commune."""
+
+    __tablename__ = "school"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), nullable=False)
+    city = db.Column(db.String(120), nullable=True)
+    country = db.Column(
+        db.String(10), nullable=False, default="FR", server_default="FR"
+    )
+    address = db.Column(db.Text, nullable=True)
+    billing_email = db.Column(db.String(120), nullable=True)
+    siret_or_tax_id = db.Column(db.String(50), nullable=True)
+    max_seats = db.Column(db.Integer, nullable=False, default=5, server_default="5")
+    subscription_expires_at = db.Column(db.DateTime, nullable=True)
+    stripe_customer_id = db.Column(db.String(120), nullable=True, index=True)
+    stripe_subscription_id = db.Column(db.String(120), nullable=True, index=True)
+    status = db.Column(
+        db.String(30), nullable=False, default="active", server_default="active"
+    )  # "active", "trial", "expired", "canceled"
+    created_by_user_id = db.Column(
+        db.Integer,
+        ForeignKey("user.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    created_at = db.Column(
+        db.DateTime, default=lambda: datetime.now(UTC), nullable=False
+    )
+    updated_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+
+    members = relationship(
+        "SchoolMember",
+        backref="school",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="SchoolMember.joined_at",
+    )
+    invitations = relationship(
+        "SchoolInvitation",
+        backref="school",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="desc(SchoolInvitation.created_at)",
+    )
+    invoices = relationship(
+        "SchoolInvoice",
+        backref="school",
+        lazy=True,
+        order_by="desc(SchoolInvoice.created_at)",
+    )
+    transfer_logs = relationship(
+        "LibraryTransferLog",
+        backref="school",
+        lazy=True,
+        cascade="all, delete-orphan",
+        order_by="desc(LibraryTransferLog.transferred_at)",
+    )
+
+    @property
+    def is_active(self) -> bool:
+        """Retourne True si l'établissement dispose d'une licence valide (active ou période de grâce)."""
+        if self.status not in ("active", "trial"):
+            return False
+        if self.subscription_expires_at is None:
+            return self.status == "active"
+        exp = (
+            self.subscription_expires_at.replace(tzinfo=UTC)
+            if self.subscription_expires_at.tzinfo is None
+            else self.subscription_expires_at
+        )
+        return exp > datetime.now(UTC)
+
+    @property
+    def days_left(self) -> int:
+        if not self.subscription_expires_at:
+            return 0
+        exp = (
+            self.subscription_expires_at.replace(tzinfo=UTC)
+            if self.subscription_expires_at.tzinfo is None
+            else self.subscription_expires_at
+        )
+        delta = exp - datetime.now(UTC)
+        if delta.total_seconds() <= 0:
+            return 0
+        return max(0, delta.days + (1 if delta.seconds > 0 else 0))
+
+    @property
+    def used_seats(self) -> int:
+        return len(self.members)
+
+    @property
+    def pending_invitations(self) -> list:
+        return [inv for inv in self.invitations if inv.is_pending]
+
+    @property
+    def pending_invitations_count(self) -> int:
+        return len(self.pending_invitations)
+
+    @property
+    def available_seats(self) -> int:
+        return max(0, (self.max_seats or 0) - self.used_seats)
+
+    @property
+    def available_seats_for_invite(self) -> int:
+        return max(
+            0, (self.max_seats or 0) - self.used_seats - self.pending_invitations_count
+        )
+
+    @property
+    def admins_count(self) -> int:
+        return sum(1 for m in self.members if m.role == "admin")
+
+
+class SchoolMember(db.Model):
+    """Association entre un utilisateur (enseignant/directeur) et un siège de l'établissement."""
+
+    __tablename__ = "school_member"
+    __table_args__ = (
+        UniqueConstraint("school_id", "user_id", name="uq_school_member_school_user"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    school_id = db.Column(
+        db.Integer,
+        ForeignKey("school.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id = db.Column(
+        db.Integer,
+        ForeignKey("user.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    role = db.Column(
+        db.String(20), nullable=False, default="teacher", server_default="teacher"
+    )  # "admin" (directeur/référent) ou "teacher"
+    joined_at = db.Column(
+        db.DateTime, default=lambda: datetime.now(UTC), nullable=False
+    )
+
+
+class SchoolInvitation(db.Model):
+    """Invitation sécurisée par jeton itsdangerous pour rattacher un enseignant à une école."""
+
+    __tablename__ = "school_invitation"
+    id = db.Column(db.Integer, primary_key=True)
+    school_id = db.Column(
+        db.Integer,
+        ForeignKey("school.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    email = db.Column(db.String(120), nullable=False, index=True)
+    token = db.Column(db.String(255), unique=True, nullable=False, index=True)
+    role = db.Column(
+        db.String(20), nullable=False, default="teacher", server_default="teacher"
+    )
+    invited_by_user_id = db.Column(
+        db.Integer,
+        ForeignKey("user.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    expires_at = db.Column(db.DateTime, nullable=False)
+    accepted_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(
+        db.DateTime, default=lambda: datetime.now(UTC), nullable=False
+    )
+
+    @property
+    def is_accepted(self) -> bool:
+        return self.accepted_at is not None
+
+    @property
+    def is_expired(self) -> bool:
+        if not self.expires_at:
+            return True
+        exp = (
+            self.expires_at.replace(tzinfo=UTC)
+            if self.expires_at.tzinfo is None
+            else self.expires_at
+        )
+        return datetime.now(UTC) >= exp
+
+    @property
+    def is_pending(self) -> bool:
+        return not self.is_accepted and not self.is_expired
+
+    @staticmethod
+    def generate_token(school_id: int, email: str, secret_key: str | None = None) -> str:
+        key = secret_key or os.getenv("SECRET_KEY") or "dev-secret-key"
+        serializer = URLSafeTimedSerializer(key)
+        payload = {
+            "school_id": int(school_id),
+            "email": email.strip().lower(),
+            "nonce": secrets.token_hex(8),
+        }
+        return serializer.dumps(payload, salt="school-invitation")
+
+    @staticmethod
+    def verify_token(
+        token: str,
+        max_age_days: int = 30,
+        secret_key: str | None = None,
+    ) -> dict | None:
+        key = secret_key or os.getenv("SECRET_KEY") or "dev-secret-key"
+        serializer = URLSafeTimedSerializer(key)
+        try:
+            data = serializer.loads(
+                token, salt="school-invitation", max_age=max_age_days * 86400
+            )
+            if isinstance(data, dict) and "school_id" in data and "email" in data:
+                return data
+            return None
+        except (BadSignature, SignatureExpired):
+            return None
+
+
+class LibraryTransferLog(db.Model):
+    """Journal d'audit traçant les passations de bibliothèque de classe entre enseignants d'une même école."""
+
+    __tablename__ = "library_transfer_log"
+    id = db.Column(db.Integer, primary_key=True)
+    school_id = db.Column(
+        db.Integer,
+        ForeignKey("school.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    from_user_id = db.Column(
+        db.Integer, ForeignKey("user.id", ondelete="SET NULL"), nullable=True
+    )
+    to_user_id = db.Column(
+        db.Integer, ForeignKey("user.id", ondelete="SET NULL"), nullable=True
+    )
+    performed_by_user_id = db.Column(
+        db.Integer, ForeignKey("user.id", ondelete="SET NULL"), nullable=True
+    )
+    from_user_email = db.Column(db.String(120), nullable=False)
+    to_user_email = db.Column(db.String(120), nullable=False)
+    books_transferred = db.Column(db.Integer, default=0, nullable=False)
+    tags_transferred = db.Column(db.Integer, default=0, nullable=False)
+    note = db.Column(db.String(255), nullable=True)
+    transferred_at = db.Column(
+        db.DateTime, default=lambda: datetime.now(UTC), nullable=False
+    )
+
+
 class SchoolInvoice(db.Model):
     __tablename__ = "school_invoice"
     id = db.Column(db.Integer, primary_key=True)
@@ -775,6 +1101,13 @@ class SchoolInvoice(db.Model):
         nullable=False,
         index=True,
     )
+    school_id = db.Column(
+        db.Integer,
+        ForeignKey("school.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    seats = db.Column(db.Integer, nullable=False, default=1, server_default="1")
     stripe_invoice_id = db.Column(
         db.String(120), unique=True, nullable=False, index=True
     )

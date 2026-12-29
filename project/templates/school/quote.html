@@ -1,0 +1,248 @@
+<!-- templates/school/quote.html -->
+{% from "utils/navbar.html" import navbar %}
+{% extends "base.html" %}
+
+{% block title %}{{ _("Devis & Bon de commande Pack Établissement (PDF) | Livres en Classe") }}{% endblock %}
+{% block meta_description %}{{ _("Générez en 1 clic un devis / bon de commande officiel PDF pour faire financer Livres en Classe par votre école, mairie ou coopérative scolaire dès 5 classes (25 CHF/€ par classe/an).") }}{% endblock %}
+
+{% block navbar %}
+    {{ navbar(current_user, _("Devis École")) }}
+{% endblock %}
+
+{% block content %}
+<style>
+    .quote-card {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid hsl(0, 0%, 88%);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        padding: 2.2rem 2rem;
+    }
+    .quote-summary-box {
+        background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+        border: 1.5px solid #bfdbfe;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+    }
+    .quote-card .select select {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+    @media (max-width: 768px) {
+        .quote-card { padding: 1.4rem 1.1rem; }
+    }
+</style>
+
+<section class="section">
+    <div class="container" style="max-width: 820px; margin: 0 auto;">
+
+        {% include "utils/flash_message.html" %}
+
+        <div class="has-text-centered mb-5">
+            <span class="tag is-link is-light is-rounded has-text-weight-bold mb-2">
+                <i class="fas fa-file-pdf mr-1"></i> {{ _("Document officiel prêt à faire signer") }}
+            </span>
+            <h1 class="title is-2 mb-2" style="font-weight: 800; color: hsl(0, 0%, 15%);">
+                {{ _("Faire financer par mon école ou ma mairie") }}
+            </h1>
+            <p class="subtitle is-5 has-text-grey" style="max-width: 640px; margin: 0 auto;">
+                {{ _("Générez instantanément un Devis / Bon de commande officiel PDF au tarif établissement (25.- CHF ou 25 € / classe / an dès 5 classes) à transmettre à votre direction, mairie ou coopérative.") }}
+            </p>
+        </div>
+
+        <div class="quote-card mb-5">
+            <form method="POST" action="{{ url_for('school.quote') }}" hx-boost="false">
+                {% include 'utils/csrf.html' %}
+
+                <!-- Nombre de classes & devise -->
+                <div class="columns is-variable is-4 mb-4">
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label" for="seats">
+                                {{ _("Nombre de classes / enseignants") }} <span class="has-text-danger">*</span>
+                            </label>
+                            <div class="control has-icons-left">
+                                <input class="input is-medium" type="number" id="seats" name="seats"
+                                       min="{{ school_min_seats }}" max="{{ school_max_seats }}"
+                                       value="{{ form_data.get('seats', school_default_seats) }}"
+                                       required oninput="updateQuoteTotal()">
+                                <span class="icon is-left"><i class="fas fa-chalkboard-teacher"></i></span>
+                            </div>
+                            <p class="help has-text-grey">
+                                {{ _("Minimum %(min)d classes • 25.- CHF ou 25 € HT / classe / an.", min=school_min_seats) }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label" for="currency">{{ _("Devise de facturation") }}</label>
+                            <div class="control has-icons-left">
+                                <div class="select is-medium is-fullwidth">
+                                    <select id="currency" name="currency" onchange="updateQuoteTotal()">
+                                        <option value="EUR" {% if form_data.get('currency', 'EUR') == 'EUR' %}selected{% endif %}>
+                                            {{ _("Euros (€) — France, Belgique, UE") }}
+                                        </option>
+                                        <option value="CHF" {% if form_data.get('currency') == 'CHF' %}selected{% endif %}>
+                                            {{ _("Francs suisses (CHF) — Suisse") }}
+                                        </option>
+                                    </select>
+                                </div>
+                                <span class="icon is-left"><i class="fas fa-coins"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Récapitulatif dynamique -->
+                <div class="quote-summary-box mb-5">
+                    <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 0.75rem;">
+                        <div>
+                            <p class="has-text-weight-bold mb-1" style="color: #1e3a8a;">
+                                {{ _("Pack Établissement — Licence annuelle (12 mois)") }}
+                            </p>
+                            <p class="is-size-7 has-text-grey" id="quoteDetailLine">
+                                10 {{ _("classes") }} × 25.00 € HT / {{ _("an") }}
+                            </p>
+                        </div>
+                        <div class="has-text-right">
+                            <span class="title is-3 has-text-link mb-0" id="quoteTotalDisplay">250.00 € HT</span>
+                            <span class="is-block is-size-7 has-text-grey">{{ _("Exonéré de TVA — Net à payer") }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coordonnées de l'établissement -->
+                <div class="field mb-4">
+                    <label class="label" for="school_name">
+                        {{ _("Nom officiel de l'école, mairie ou coopérative") }} <span class="has-text-danger">*</span>
+                    </label>
+                    <div class="control has-icons-left">
+                        <input class="input" type="text" id="school_name" name="school_name"
+                               placeholder="{{ _('Ex : École primaire Victor Hugo / Mairie de Lausanne / OCCE') }}"
+                               value="{{ form_data.get('school_name', '') }}" required>
+                        <span class="icon is-small is-left"><i class="fas fa-school"></i></span>
+                    </div>
+                </div>
+
+                <div class="columns is-variable is-3 mb-2">
+                    <div class="column is-8">
+                        <div class="field">
+                            <label class="label" for="school_address">{{ _("Adresse postale") }}</label>
+                            <div class="control has-icons-left">
+                                <input class="input" type="text" id="school_address" name="school_address"
+                                       placeholder="{{ _('Numéro et nom de rue') }}"
+                                       value="{{ form_data.get('school_address', '') }}">
+                                <span class="icon is-small is-left"><i class="fas fa-map-marker-alt"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="column is-4">
+                        <div class="field">
+                            <label class="label" for="city">{{ _("Code postal & Ville") }}</label>
+                            <div class="control">
+                                <input class="input" type="text" id="city" name="city"
+                                       placeholder="{{ _('Ex : 69001 Lyon') }}"
+                                       value="{{ form_data.get('city', '') }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="columns is-variable is-3 mb-2 is-align-items-flex-end">
+                    <div class="column is-4">
+                        <div class="field">
+                            <label class="label" for="country">{{ _("Pays") }}</label>
+                            <div class="select is-fullwidth">
+                                <select id="country" name="country">
+                                    <option value="FR" {% if form_data.get('country', 'FR') == 'FR' %}selected{% endif %}>France</option>
+                                    <option value="CH" {% if form_data.get('country') == 'CH' %}selected{% endif %}>Suisse</option>
+                                    <option value="BE" {% if form_data.get('country') == 'BE' %}selected{% endif %}>Belgique</option>
+                                    <option value="LU" {% if form_data.get('country') == 'LU' %}selected{% endif %}>Luxembourg</option>
+                                    <option value="CA" {% if form_data.get('country') == 'CA' %}selected{% endif %}>Canada</option>
+                                    <option value="OTHER" {% if form_data.get('country') == 'OTHER' %}selected{% endif %}>{{ _("Autre") }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="column is-4">
+                        <div class="field">
+                            <label class="label" for="siret_or_tax_id">{{ _("SIRET / IDE / N° TVA") }} <span class="has-text-grey has-text-weight-normal">({{ _("Facultatif") }})</span></label>
+                            <input class="input" type="text" id="siret_or_tax_id" name="siret_or_tax_id"
+                                   placeholder="{{ _('Ex : 21690123400010 ou CHE-...') }}"
+                                   value="{{ form_data.get('siret_or_tax_id', '') }}">
+                        </div>
+                    </div>
+                    <div class="column is-4">
+                        <div class="field">
+                            <label class="label" for="order_reference">{{ _("Réf. interne / Chorus") }} <span class="has-text-grey has-text-weight-normal">({{ _("Facultatif") }})</span></label>
+                            <input class="input" type="text" id="order_reference" name="order_reference"
+                                   placeholder="{{ _('Ex : BC-2026-01') }}"
+                                   value="{{ form_data.get('order_reference', '') }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="columns is-variable is-3 mb-5">
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label" for="contact_name">{{ _("Nom du directeur / référent") }} <span class="has-text-grey has-text-weight-normal">({{ _("Facultatif") }})</span></label>
+                            <input class="input" type="text" id="contact_name" name="contact_name"
+                                   placeholder="{{ _('Ex : Mme Claire Martin') }}"
+                                   value="{{ form_data.get('contact_name', '') }}">
+                        </div>
+                    </div>
+                    <div class="column is-6">
+                        <div class="field">
+                            <label class="label" for="contact_email">{{ _("E-mail du secrétariat / direction") }} <span class="has-text-grey has-text-weight-normal">({{ _("Facultatif") }})</span></label>
+                            <input class="input" type="email" id="contact_email" name="contact_email"
+                                   placeholder="{{ _('direction@ecole.fr') }}"
+                                   value="{{ form_data.get('contact_email', '') }}">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="button is-link is-medium is-fullwidth is-rounded has-text-weight-bold">
+                    <span class="icon"><i class="fas fa-file-download"></i></span>
+                    <span>{{ _("Télécharger le Devis / Bon de commande officiel (PDF)") }}</span>
+                </button>
+            </form>
+
+            <hr class="my-5">
+
+            <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 0.75rem;">
+                <a href="{{ url_for('school.dpa') }}" class="button is-light is-rounded is-small">
+                    <span class="icon has-text-link"><i class="fas fa-shield-alt"></i></span>
+                    <span>{{ _("Télécharger le DPA RGPD / nLPD (PDF)") }}</span>
+                </a>
+                <a href="{{ url_for('school.order') }}" class="button is-link is-light is-rounded is-small has-text-weight-bold">
+                    <span class="icon"><i class="fas fa-bolt"></i></span>
+                    <span>{{ _("Prêt à commander ? Activer le Pack Établissement →") }}</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function updateQuoteTotal() {
+    var seatsEl = document.getElementById('seats');
+    var currEl = document.getElementById('currency');
+    var detailEl = document.getElementById('quoteDetailLine');
+    var totalEl = document.getElementById('quoteTotalDisplay');
+    if (!seatsEl || !currEl) return;
+    var seats = Math.max({{ school_min_seats }}, parseInt(seatsEl.value || {{ school_default_seats }}, 10) || {{ school_default_seats }});
+    var curr = currEl.value === 'CHF' ? 'CHF' : 'EUR';
+    var symbol = curr === 'EUR' ? '€' : 'CHF';
+    var unitPrice = curr === 'EUR' ? {{ seat_price_eur }} : {{ seat_price_chf }};
+    var total = (seats * unitPrice).toFixed(2);
+    detailEl.textContent = seats + " {{ _('classes') }} × " + unitPrice.toFixed(2) + " " + symbol + " HT / {{ _('an') }}";
+    totalEl.textContent = total + " " + symbol + " HT";
+}
+document.addEventListener('DOMContentLoaded', updateQuoteTotal);
+</script>
+{% endblock %}

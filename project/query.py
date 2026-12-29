@@ -1206,7 +1206,10 @@ def delete_user_account(user, reason=None, details=None):
     from .models import (
         Book,
         Feedback,
+        LibraryTransferLog,
         NewsletterDelivery,
+        School,
+        SchoolInvitation,
         Student,
         Tags,
     )
@@ -1308,8 +1311,24 @@ def delete_user_account(user, reason=None, details=None):
             db.session.delete(bt)
         db.session.delete(tag)
 
-    # 6. Détachement des livraisons de newsletter
+    # 6. Détachement des livraisons de newsletter et références d'établissement
     NewsletterDelivery.query.filter_by(user_id=user_id).update({"user_id": None})
+    for membership in list(user.school_memberships):
+        db.session.delete(membership)
+    db.session.flush()
+    School.query.filter_by(created_by_user_id=user_id).update(
+        {"created_by_user_id": None}
+    )
+    SchoolInvitation.query.filter_by(invited_by_user_id=user_id).update(
+        {"invited_by_user_id": None}
+    )
+    LibraryTransferLog.query.filter_by(from_user_id=user_id).update(
+        {"from_user_id": None}
+    )
+    LibraryTransferLog.query.filter_by(to_user_id=user_id).update({"to_user_id": None})
+    LibraryTransferLog.query.filter_by(performed_by_user_id=user_id).update(
+        {"performed_by_user_id": None}
+    )
 
     # 7. Suppression de l'utilisateur lui-même (archives d'année scolaire et feedbacks cascade-delete)
     db.session.delete(user)

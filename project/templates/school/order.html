@@ -1,0 +1,338 @@
+<!-- templates/school/order.html -->
+{% from "utils/navbar.html" import navbar %}
+{% extends "base.html" %}
+
+{% block title %}{{ _("Commander le Pack Établissement (Multi-classes) | Livres en Classe") }}{% endblock %}
+{% block meta_description %}{{ _("Équipez toute votre école dès 5 classes à 25 CHF/€ par classe et par an. Paiement par carte bancaire d'établissement ou facture administrative à 30 jours avec accès anticipé immédiat.") }}{% endblock %}
+
+{% block navbar %}
+    {{ navbar(current_user, _("Pack Établissement")) }}
+{% endblock %}
+
+{% block content %}
+<style>
+    .order-mode-card {
+        background: white;
+        border-radius: 16px;
+        border: 1.5px solid #e2e8f0;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        padding: 1.85rem;
+        height: 100%;
+    }
+    .order-mode-card.is-highlighted {
+        border-color: #2563eb;
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
+    }
+    .seats-calculator {
+        background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+        border: 1.5px solid #bfdbfe;
+        border-radius: 16px;
+        padding: 1.5rem 1.75rem;
+    }
+    .seats-calculator .select select,
+    .order-mode-card .select select {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+</style>
+
+<section class="section">
+    <div class="container" style="max-width: 1020px; margin: 0 auto;">
+
+        {% include "utils/flash_message.html" %}
+
+        <div class="has-text-centered mb-5">
+            <span class="tag is-link is-light is-rounded has-text-weight-bold mb-2">
+                <i class="fas fa-school mr-1"></i> {{ _("Offre B2B Écoles, RPI & Communes") }}
+            </span>
+            <h1 class="title is-2 mb-2" style="font-weight: 800; color: hsl(0, 0%, 15%);">
+                {{ _("Pack Établissement — Licences multi-classes") }}
+            </h1>
+            <p class="subtitle is-5 has-text-grey" style="max-width: 680px; margin: 0 auto;">
+                {{ _("Un tarif unique et dégressif de 25.- CHF / 25 € par classe et par an dès 5 classes, avec gestion autonome des remplacements et transfert de bibliothèque en 1 clic.") }}
+            </p>
+        </div>
+
+        {% if existing_school %}
+        <div class="notification is-info is-light mb-5" style="border-radius: 12px; border-left: 5px solid #2563eb;">
+            <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 0.75rem;">
+                <div>
+                    <p class="has-text-weight-bold" style="color: #1e3a8a;">
+                        <i class="fas fa-building mr-1"></i> {{ _("Vous administrez déjà : %(name)s (%(used)d/%(max)d licences)", name=existing_school.name, used=existing_school.used_seats, max=existing_school.max_seats) }}
+                    </p>
+                    <p class="is-size-7" style="color: #1e40af;">
+                        {{ _("Vous pouvez renouveler ou augmenter le nombre de licences ci-dessous, ou retourner sur votre tableau de bord.") }}
+                    </p>
+                </div>
+                <a href="{{ url_for('school.dashboard', school_id=existing_school.id) }}" class="button is-link is-small is-rounded has-text-weight-bold">
+                    <span class="icon"><i class="fas fa-tachometer-alt"></i></span>
+                    <span>{{ _("Mon espace École") }}</span>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Calculateur de licences partagé -->
+        <div class="seats-calculator mb-5">
+            <div class="columns is-vcentered">
+                <div class="column is-4">
+                    <label class="label mb-1" for="globalSeats">{{ _("1. Nombre de classes / licences") }}</label>
+                    <div class="control has-icons-left">
+                        <input class="input is-medium has-text-weight-bold" type="number" id="globalSeats"
+                               min="{{ school_min_seats }}" max="{{ school_max_seats }}"
+                               value="{{ existing_school.max_seats if existing_school else school_default_seats }}"
+                               oninput="syncOrderForms()">
+                        <span class="icon is-left"><i class="fas fa-users"></i></span>
+                    </div>
+                    <p class="help has-text-grey">{{ _("Minimum %(min)d classes (ajustable à tout moment).", min=school_min_seats) }}</p>
+                </div>
+                <div class="column is-4">
+                    <label class="label mb-1" for="globalCurrency">{{ _("2. Devise") }}</label>
+                    <div class="select is-medium is-fullwidth">
+                        <select id="globalCurrency" onchange="syncOrderForms()">
+                            <option value="EUR" selected>{{ _("Euros (€) — UE / France / Belgique") }}</option>
+                            <option value="CHF">{{ _("Francs suisses (CHF) — Suisse") }}</option>
+                        </select>
+                    </div>
+                    <p class="help has-text-grey">{{ _("25.00 € ou 25.00 CHF HT / classe / an.") }}</p>
+                </div>
+                <div class="column is-4 has-text-right-tablet">
+                    <span class="is-size-7 has-text-grey is-block">{{ _("Montant annuel total net HT") }}</span>
+                    <span class="title is-2 has-text-link mb-0" id="orderTotalDisplay">250.00 €</span>
+                    <span class="is-block is-size-7 has-text-grey" id="orderSubline">10 {{ _("classes") }} × 25.00 € / {{ _("an") }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if not current_user.is_authenticated %}
+        <div class="notification is-warning is-light mb-5" style="border-radius: 14px;">
+            <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 1rem;">
+                <div>
+                    <p class="has-text-weight-bold mb-1">{{ _("Connectez-vous ou créez votre compte directeur / référent") }}</p>
+                    <p class="is-size-6">
+                        {{ _("Vous serez automatiquement désigné(e) administrateur de l'espace École pour inviter vos collègues.") }}
+                    </p>
+                </div>
+                <div class="buttons mb-0">
+                    <a href="{{ url_for('auth.login') }}" class="button is-link is-rounded has-text-weight-bold">{{ _("Se connecter") }}</a>
+                    <a href="{{ url_for('auth.signup') }}" class="button is-light is-rounded">{{ _("Créer un compte") }}</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Les 2 modes de règlement -->
+        <div class="columns is-variable is-5 mb-5">
+            <!-- Mode B : Facture Administrative / Mandat / Virement (Mis en avant car ~70% des écoles) -->
+            <div class="column is-6">
+                <div class="order-mode-card is-highlighted">
+                    <span class="tag is-link is-rounded has-text-weight-bold mb-3">
+                        <i class="fas fa-file-invoice mr-1"></i> {{ _("Recommandé — Mairies, OCCE, Secrétariats") }}
+                    </span>
+                    <h2 class="title is-4 mb-2">{{ _("Facture administrative / Virement (30j)") }}</h2>
+                    <p class="is-size-7 has-text-grey mb-4">
+                        {{ _("Débloquez immédiatement votre établissement et toutes ses licences pendant %(days)d jours (accès anticipé), le temps que la mairie ou le secrétariat règle la facture par virement SEPA ou mandat. Zéro reconduction tacite.", days=grace_days) }}
+                    </p>
+
+                    <form method="POST" action="{{ url_for('school.create_invoice') }}" hx-boost="false">
+                        {% include 'utils/csrf.html' %}
+                        <input type="hidden" name="seats" class="sync-seats" value="{{ existing_school.max_seats if existing_school else school_default_seats }}">
+                        <input type="hidden" name="country_currency" class="sync-currency" value="EUR">
+                        {% if existing_school %}
+                        <input type="hidden" name="school_id" value="{{ existing_school.id }}">
+                        {% endif %}
+
+                        <div class="field mb-3">
+                            <label class="label is-small">{{ _("Nom de l'école / mairie / coopérative") }} <span class="has-text-danger">*</span></label>
+                            <input class="input" type="text" name="school_name" required
+                                   value="{{ existing_school.name if existing_school else '' }}"
+                                   placeholder="{{ _('Ex : Groupe scolaire Jules Ferry') }}">
+                        </div>
+                        <div class="columns is-variable is-2 mb-0">
+                            <div class="column is-7">
+                                <div class="field mb-3">
+                                    <label class="label is-small">{{ _("Commune / Ville") }}</label>
+                                    <input class="input" type="text" name="city"
+                                           value="{{ existing_school.city if existing_school and existing_school.city else '' }}"
+                                           placeholder="{{ _('Ex : Lyon / Lausanne') }}">
+                                </div>
+                            </div>
+                            <div class="column is-5">
+                                <div class="field mb-3">
+                                    <label class="label is-small">{{ _("Pays") }}</label>
+                                    <div class="select is-fullwidth">
+                                        <select name="country">
+                                            <option value="FR" {% if not existing_school or existing_school.country == 'FR' %}selected{% endif %}>France</option>
+                                            <option value="CH" {% if existing_school and existing_school.country == 'CH' %}selected{% endif %}>Suisse</option>
+                                            <option value="BE" {% if existing_school and existing_school.country == 'BE' %}selected{% endif %}>Belgique</option>
+                                            <option value="LU" {% if existing_school and existing_school.country == 'LU' %}selected{% endif %}>Luxembourg</option>
+                                            <option value="CA" {% if existing_school and existing_school.country == 'CA' %}selected{% endif %}>Canada</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field mb-3">
+                            <label class="label is-small">{{ _("Adresse complète de facturation") }} <span class="has-text-danger">*</span></label>
+                            <textarea class="textarea" rows="2" name="school_address" required
+                                      placeholder="{{ _('Numéro, rue, code postal, ville') }}">{{ existing_school.address if existing_school and existing_school.address else '' }}</textarea>
+                        </div>
+                        <div class="field mb-3">
+                            <label class="label is-small">{{ _("E-mail de facturation (Secrétariat / Mairie)") }} <span class="has-text-danger">*</span></label>
+                            <input class="input" type="email" name="school_billing_email" required
+                                   value="{{ existing_school.billing_email if existing_school and existing_school.billing_email else '' }}"
+                                   placeholder="{{ _('comptabilite@mairie.fr') }}">
+                        </div>
+                        <div class="columns is-variable is-2 mb-3">
+                            <div class="column is-6">
+                                <label class="label is-small">{{ _("SIRET / IDE / TVA") }}</label>
+                                <input class="input is-small" type="text" name="siret_or_tax_id"
+                                       value="{{ existing_school.siret_or_tax_id if existing_school and existing_school.siret_or_tax_id else '' }}"
+                                       placeholder="{{ _('Optionnel') }}">
+                            </div>
+                            <div class="column is-6">
+                                <label class="label is-small">{{ _("Réf. Bon de commande / Chorus") }}</label>
+                                <input class="input is-small" type="text" name="order_reference" placeholder="{{ _('Optionnel') }}">
+                            </div>
+                        </div>
+
+                        {% if current_user.is_authenticated %}
+                        <button type="submit" class="button is-link is-fullwidth is-rounded has-text-weight-bold mt-2">
+                            <span class="icon"><i class="fas fa-bolt"></i></span>
+                            <span class="btn-invoice-label">{{ _("Émettre la facture & Débloquer 30 jours") }}</span>
+                        </button>
+                        {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="button is-link is-fullwidth is-rounded has-text-weight-bold mt-2">
+                            {{ _("Se connecter pour commander sur facture") }}
+                        </a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <!-- Mode A : Carte Bancaire d'établissement (Stripe Checkout adjustable_quantity) -->
+            <div class="column is-6">
+                <div class="order-mode-card">
+                    <span class="tag is-light is-rounded has-text-weight-bold mb-3">
+                        <i class="fas fa-credit-card mr-1"></i> {{ _("Paiement immédiat par carte") }}
+                    </span>
+                    <h2 class="title is-4 mb-2">{{ _("Carte bancaire d'établissement") }}</h2>
+                    <p class="is-size-7 has-text-grey mb-4">
+                        {{ _("Réglez immédiatement via Stripe Checkout avec quantités ajustables (minimum 5 classes). Vous pourrez ajouter ou retirer des classes à tout moment depuis le portail de facturation.") }}
+                    </p>
+
+                    <form method="POST" action="{{ url_for('school.checkout') }}" hx-boost="false">
+                        {% include 'utils/csrf.html' %}
+                        <input type="hidden" name="seats" class="sync-seats" value="{{ existing_school.max_seats if existing_school else school_default_seats }}">
+                        <input type="hidden" name="currency" class="sync-currency" value="EUR">
+                        {% if existing_school %}
+                        <input type="hidden" name="school_id" value="{{ existing_school.id }}">
+                        {% endif %}
+
+                        <div class="field mb-3">
+                            <label class="label is-small">{{ _("Nom de l'établissement") }} <span class="has-text-danger">*</span></label>
+                            <input class="input" type="text" name="school_name" required
+                                   value="{{ existing_school.name if existing_school else '' }}"
+                                   placeholder="{{ _('Ex : École primaire Saint-Exupéry') }}">
+                        </div>
+                        <div class="columns is-variable is-2 mb-0">
+                            <div class="column is-7">
+                                <div class="field mb-3">
+                                    <label class="label is-small">{{ _("Commune / Ville") }}</label>
+                                    <input class="input" type="text" name="city"
+                                           value="{{ existing_school.city if existing_school and existing_school.city else '' }}"
+                                           placeholder="{{ _('Ex : Genève / Nantes') }}">
+                                </div>
+                            </div>
+                            <div class="column is-5">
+                                <div class="field mb-3">
+                                    <label class="label is-small">{{ _("Pays") }}</label>
+                                    <div class="select is-fullwidth">
+                                        <select name="country">
+                                            <option value="FR" {% if not existing_school or existing_school.country == 'FR' %}selected{% endif %}>France</option>
+                                            <option value="CH" {% if existing_school and existing_school.country == 'CH' %}selected{% endif %}>Suisse</option>
+                                            <option value="BE" {% if existing_school and existing_school.country == 'BE' %}selected{% endif %}>Belgique</option>
+                                            <option value="LU" {% if existing_school and existing_school.country == 'LU' %}selected{% endif %}>Luxembourg</option>
+                                            <option value="CA" {% if existing_school and existing_school.country == 'CA' %}selected{% endif %}>Canada</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field mb-4">
+                            <label class="label is-small">{{ _("Adresse (facultatif)") }}</label>
+                            <input class="input" type="text" name="school_address"
+                                   value="{{ existing_school.address if existing_school and existing_school.address else '' }}"
+                                   placeholder="{{ _('Adresse de l\'école') }}">
+                        </div>
+
+                        <div class="notification is-light is-size-7 mb-4" style="border-radius: 10px;">
+                            <ul style="list-style: disc; margin-left: 1.1rem;">
+                                <li>{{ _("Activation immédiate de l'espace Directeur & des licences") }}</li>
+                                <li>{{ _("Facture acquittée PDF avec SIRET / IDE disponible instantanément") }}</li>
+                                <li>{{ _("Ajout de classes supplémentaires possible en cours d'année") }}</li>
+                            </ul>
+                        </div>
+
+                        {% if current_user.is_authenticated %}
+                        <button type="submit" class="button is-dark is-fullwidth is-rounded has-text-weight-bold">
+                            <span class="icon"><i class="fas fa-lock"></i></span>
+                            <span class="btn-cb-label">{{ _("Payer par carte via Stripe") }}</span>
+                        </button>
+                        {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="button is-dark is-fullwidth is-rounded has-text-weight-bold">
+                            {{ _("Se connecter pour payer par carte") }}
+                        </a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liens utiles prescripteur & RGPD -->
+        <div class="box has-background-white-ter" style="border-radius: 14px;">
+            <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 1rem;">
+                <div>
+                    <p class="has-text-weight-bold mb-1">{{ _("Besoin de faire valider le projet avant commande ?") }}</p>
+                    <p class="is-size-7 has-text-grey">{{ _("Téléchargez nos documents institutionnels officiels au format PDF en 1 clic.") }}</p>
+                </div>
+                <div class="buttons mb-0">
+                    <a href="{{ url_for('school.quote') }}" class="button is-link is-light is-rounded is-small has-text-weight-semibold">
+                        <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                        <span>{{ _("Devis / Bon de commande PDF") }}</span>
+                    </a>
+                    <a href="{{ url_for('school.dpa') }}" class="button is-success is-light is-rounded is-small has-text-weight-semibold">
+                        <span class="icon"><i class="fas fa-shield-alt"></i></span>
+                        <span>{{ _("Accord DPA RGPD / nLPD") }}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function syncOrderForms() {
+    var seatsInput = document.getElementById('globalSeats');
+    var currSelect = document.getElementById('globalCurrency');
+    if (!seatsInput || !currSelect) return;
+    var seats = Math.max({{ school_min_seats }}, parseInt(seatsInput.value || {{ school_default_seats }}, 10) || {{ school_default_seats }});
+    var curr = currSelect.value === 'CHF' ? 'CHF' : 'EUR';
+    var symbol = curr === 'EUR' ? '€' : 'CHF';
+    var unitPrice = curr === 'EUR' ? {{ seat_price_eur }} : {{ seat_price_chf }};
+    var total = (seats * unitPrice).toFixed(2);
+
+    document.getElementById('orderTotalDisplay').textContent = total + ' ' + symbol;
+    document.getElementById('orderSubline').textContent = seats + " {{ _('classes') }} × " + unitPrice.toFixed(2) + " " + symbol + " / {{ _('an') }}";
+
+    document.querySelectorAll('.sync-seats').forEach(function (el) { el.value = seats; });
+    document.querySelectorAll('.sync-currency').forEach(function (el) { el.value = curr; });
+}
+document.addEventListener('DOMContentLoaded', syncOrderForms);
+</script>
+{% endblock %}

@@ -354,6 +354,10 @@
                     <span class="has-text-weight-bold is-size-6">{{ current_user.name }}</span>
                     {% if current_user.plan == 'founder' %}
                         {# Aucun badge #}
+                    {% elif current_user.has_active_school_license is sameas true %}
+                        <span class="tag is-success is-light is-rounded has-text-weight-bold" style="font-size: 0.72rem; border: 1px solid #48c774;">
+                            {{ _("Licence École") }}
+                        </span>
                     {% elif current_user.has_paid_school_invoice %}
                         <span class="tag is-success is-light is-rounded has-text-weight-bold" style="font-size: 0.72rem; border: 1px solid #48c774;">
                             {{ _("Abonnement École") }}
@@ -395,6 +399,12 @@
             </a>
 
             <!-- Liens directs visibles uniquement sur mobile -->
+            {% if current_user.primary_school_membership and current_user.primary_school_membership.__class__.__name__ != 'MagicMock' %}
+            <a href="{{ url_for('school.dashboard') }}" class="navbar-item navbar-item-custom mobile-only-nav {% if request.endpoint and 'school.' in request.endpoint %}is-active-link{% endif %}">
+                <span class="icon mr-2"><i class="fas fa-school"></i></span>
+                <span>{{ _('Mon École') }}</span>
+            </a>
+            {% endif %}
             <a href="{{ url_for('subscription.tarifs') }}" class="navbar-item navbar-item-custom mobile-only-nav {% if request.endpoint == 'subscription.tarifs' %}is-active-link{% endif %}">
                 <span class="icon mr-2"><i class="fas fa-tag"></i></span>
                 <span>{{ _('Tarifs & Abonnements') }}</span>
@@ -442,6 +452,10 @@
                             <div style="margin-top: 4px;">
                                 {% if current_user.plan == 'founder' %}
                                     {# Aucun badge dans le menu déroulant pour les fondateurs #}
+                                {% elif current_user.has_active_school_license is sameas true %}
+                                    <span class="tag is-success is-light is-rounded has-text-weight-bold" style="font-size: 0.72rem; border: 1px solid #48c774;">
+                                        {{ _("Licence École") }}
+                                    </span>
                                 {% elif current_user.has_paid_school_invoice %}
                                     <span class="tag is-success is-light is-rounded has-text-weight-bold" style="font-size: 0.72rem; border: 1px solid #48c774;">
                                         {{ _("Abonnement École") }}
@@ -465,6 +479,12 @@
                                 {% endif %}
                             </div>
                         </div>
+                        {% if current_user.primary_school_membership and current_user.primary_school_membership.__class__.__name__ != 'MagicMock' %}
+                        <a href="{{ url_for('school.dashboard') }}" class="avatar-dropdown-item">
+                            <span class="icon"><i class="fas fa-school"></i></span>
+                            {{ _('Mon École & Licences') }}
+                        </a>
+                        {% endif %}
                         <a href="{{ url_for('subscription.tarifs') }}" class="avatar-dropdown-item">
                             <span class="icon"><i class="fas fa-tag"></i></span>
                             {{ _('Tarifs & Abonnements') }}

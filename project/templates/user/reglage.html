@@ -698,6 +698,11 @@
                                 <span class="icon is-small mr-1"><i class="fas fa-award"></i></span>
                                 {{ _("Membre Fondateur") }}
                             </span>
+                        {% elif user.has_active_school_license is sameas true %}
+                            <span class="tag is-success is-light is-rounded has-text-weight-bold">
+                                <span class="icon is-small mr-1"><i class="fas fa-school"></i></span>
+                                {{ _("Pack Établissement — %(school)s", school=user.active_school.name) }}
+                            </span>
                         {% elif user.has_paid_school_invoice %}
                             <span class="tag is-success is-light is-rounded has-text-weight-bold">
                                 <span class="icon is-small mr-1"><i class="fas fa-school"></i></span>
@@ -732,6 +737,11 @@
                 <div>
                     {% if user.plan == 'founder' %}
                         {# Membre fondateur #}
+                    {% elif user.primary_school_membership and user.primary_school_membership.__class__.__name__ != 'MagicMock' %}
+                        <a href="{{ url_for('school.dashboard') }}" class="button is-link is-outlined is-rounded is-small has-text-weight-semibold">
+                            <span class="icon"><i class="fas fa-school"></i></span>
+                            <span>{{ _("Mon espace École") }}</span>
+                        </a>
                     {% elif user.has_paid_school_invoice %}
                         <a href="{{ url_for('subscription.facture_ecole') }}" class="button is-info is-outlined is-rounded is-small">
                             <span class="icon"><i class="fas fa-file-invoice"></i></span>
@@ -821,6 +831,8 @@
                         <h2 class="title is-5 mb-1" style="color: #0f172a; font-weight: 700;">
                             {% if user.plan == 'founder' %}
                                 {{ _("Formule Fondateur") }}
+                            {% elif user.has_active_school_license is sameas true %}
+                                <span class="icon has-text-success mr-2"><i class="fas fa-school"></i></span>{{ _("Licence Établissement — %(school)s", school=user.active_school.name) }}
                             {% elif user.has_paid_school_invoice %}
                                 <span class="icon has-text-success mr-1"><i class="fas fa-school"></i></span>{{ _("Abonnement Annuel École (actif jusqu'au %(date)s)", date=user.subscription_end_at|format_date) if user.subscription_end_at else _("Abonnement Annuel École") }}
                             {% elif user.is_canceling %}
@@ -846,6 +858,8 @@
                         <p class="has-text-grey is-size-7" style="line-height: 1.5; max-width: 650px;">
                             {% if user.plan == 'founder' %}
                                 {{ _("Vous bénéficiez d'un accès complet et illimité à vie pour vous remercier de votre soutien initial.") }}
+                            {% elif user.has_active_school_license is sameas true %}
+                                {{ _("Votre compte bénéficie d'un accès Premium illimité pris en charge par %(school)s%(exp)s.", school=user.active_school.name, exp=(" jusqu'au " ~ (user.active_school.subscription_expires_at|format_date)) if user.active_school.subscription_expires_at else "") }}
                             {% elif user.has_paid_school_invoice %}
                                 {{ _("Votre abonnement annuel a été financé par votre établissement (%(school)s). Vous profitez de l'ensemble des fonctionnalités sans aucune limite jusqu'au %(date)s. Après cette date, votre compte passera automatiquement en formule gratuite sans suppression de vos livres, élèves ou prêts.", school=user.latest_paid_school_invoice.school_name, date=user.subscription_end_at|format_date) }}
                             {% elif user.is_canceling %}
@@ -872,6 +886,11 @@
                     <div class="settings-plan-actions">
                         {% if user.plan == 'founder' %}
                             {# Membre fondateur : aucun bouton #}
+                        {% elif user.has_active_school_license is sameas true %}
+                            <a href="{{ url_for('school.dashboard') }}" class="button is-link is-rounded has-text-weight-semibold">
+                                <span class="icon"><i class="fas fa-school"></i></span>
+                                <span>{{ _("Gérer mon espace École") if user.is_school_admin else _("Voir mon établissement") }}</span>
+                            </a>
                         {% elif user.has_paid_school_invoice %}
                             <div class="buttons">
                                 <a href="{{ url_for('subscription.facture_ecole') }}" class="button is-info is-outlined is-rounded">
@@ -923,9 +942,13 @@
                                 <a href="{{ url_for('subscription.tarifs') }}" class="button is-primary is-rounded">
                                     <span>{{ _("Passer à Premium (dès 3.- CHF/mois)") }}</span>
                                 </a>
-                                <a href="{{ url_for('subscription.facture_ecole') }}" class="button is-link is-light is-rounded is-small">
-                                    <span class="icon"><i class="fas fa-school"></i></span>
-                                    <span>{{ _("Facture école / mairie") }}</span>
+                                <a href="{{ url_for('school.quote') }}" class="button is-link is-light is-rounded is-small has-text-weight-semibold">
+                                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                                    <span>{{ _("Faire financer par mon école / ma mairie") }}</span>
+                                </a>
+                                <a href="{{ url_for('subscription.facture_ecole') }}" class="button is-light is-rounded is-small">
+                                    <span class="icon"><i class="fas fa-file-invoice"></i></span>
+                                    <span>{{ _("Facture école 1 classe") }}</span>
                                 </a>
                             </div>
                         {% endif %}

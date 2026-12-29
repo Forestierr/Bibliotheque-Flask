@@ -32,7 +32,7 @@ from .config_plans import (
     get_stripe_tax_notice,
 )
 from .email import send_html_email
-from .models import SchoolInvoice, User
+from .models import School, SchoolInvoice, User
 
 logger = logging.getLogger(__name__)
 
@@ -787,6 +787,39 @@ def _handle_checkout_completed(session):
         return
 
     if user:
+        metadata = session.get("metadata") or {}
+        if metadata.get("flow") == "school_pack":
+            from .school import _activate_school_from_checkout_session
+
+            school = _activate_school_from_checkout_session(session, user)
+            if school:
+                logger.info(
+                    "Pack Établissement %s (%d sièges) activé via checkout.session.completed pour user %s",
+                    school.id,
+                    school.max_seats,
+                    user.id,
+                )
+                try:
+                    from .discord_notifications import (
+                        notify_stripe_subscription_activated,
+                    )
+
+                    amount_total = session.get("amount_total", 0)
+                    currency = (session.get("currency") or "chf").upper()
+                    amount_str = (
+                        f"{amount_total / 100:.2f} {currency}"
+                        if amount_total
+                        else "Payé"
+                    )
+                    notify_stripe_subscription_activated(
+                        customer_email=user.email,
+                        plan_name=f"Pack Établissement ({school.name} - {school.max_seats} classes)",
+                        amount_str=amount_str,
+                    )
+                except Exception:  # noqa: BLE001, S110
+                    pass
+            return
+
         customer_id = str(session.get("customer")) if session.get("customer") else None
         subscription_id = (
             str(session.get("subscription")) if session.get("subscription") else None
@@ -849,6 +882,48 @@ def _handle_subscription_updated(sub):
     cancel_at_period_end = sub.get("cancel_at_period_end", False)
     cancel_at = sub.get("cancel_at")
     current_period_end = sub.get("current_period_end")
+
+    # 1. Vérifier d'abord s'il s'agit d'un abonnement Pack Établissement (School)
+    school = None
+    if sub_id:
+        school = School.query.filter_by(stripe_subscription_id=sub_id).first()
+    if (
+        not school
+        and customer_id
+        and (sub.get("metadata") or {}).get("flow") == "school_pack"
+    ):
+        school = School.query.filter_by(stripe_customer_id=customer_id).first()
+
+    if school:
+        items_data = (sub.get("items") or {}).get("data") or []
+        if items_data and items_data[0].get("quantity"):
+            new_qty = max(1, int(items_data[0]["quantity"]))
+            school.max_seats = new_qty
+
+        if status in ("active", "trialing"):
+            school.status = "active"
+        elif status == "canceled":
+            school.status = "canceled"
+        elif status in ("unpaid", "incomplete_expired"):
+            school.status = "expired"
+
+        period_ts = cancel_at or current_period_end
+        if period_ts:
+            school.subscription_expires_at = datetime.fromtimestamp(period_ts, tz=UTC)
+        if sub_id:
+            school.stripe_subscription_id = str(sub_id)
+        if customer_id:
+            school.stripe_customer_id = str(customer_id)
+
+        db.session.commit()
+        logger.info(
+            "Abonnement établissement %s mis à jour : statut=%s, max_seats=%d, échéance=%s",
+            school.id,
+            school.status,
+            school.max_seats,
+            school.subscription_expires_at,
+        )
+        return
 
     user = User.query.filter(
         (User.stripe_subscription_id == sub_id)
@@ -916,6 +991,21 @@ def _handle_subscription_deleted(sub):
         sub = sub.to_dict()
     sub_id = sub.get("id")
     customer_id = sub.get("customer")
+
+    # 1. Vérifier s'il s'agit d'un abonnement Pack Établissement (School)
+    school = None
+    if sub_id:
+        school = School.query.filter_by(stripe_subscription_id=sub_id).first()
+    if school:
+        school.status = "expired"
+        school.stripe_subscription_id = None
+        school.subscription_expires_at = datetime.now(UTC)
+        db.session.commit()
+        logger.info(
+            "Abonnement Pack Établissement %s résilié via customer.subscription.deleted",
+            school.id,
+        )
+        return
 
     user = User.query.filter(
         (User.stripe_subscription_id == sub_id)
@@ -1040,6 +1130,35 @@ def _handle_invoice_paid(invoice_data):
         if invoice_data.get("hosted_invoice_url"):
             school_inv.hosted_invoice_url = invoice_data.get("hosted_invoice_url")
 
+        # Cas B2B Pack Établissement (multi-classes lié à School)
+        if school_inv.school_id:
+            school = db.session.get(School, school_inv.school_id)
+            if school:
+                now = datetime.now(UTC)
+                base_date = now
+                if school.status == "active" and school.subscription_expires_at:
+                    exp_aware = (
+                        school.subscription_expires_at.replace(tzinfo=UTC)
+                        if school.subscription_expires_at.tzinfo is None
+                        else school.subscription_expires_at
+                    )
+                    if exp_aware > now:
+                        base_date = exp_aware
+                school.status = "active"
+                school.max_seats = max(school.max_seats or 0, school_inv.seats or 1)
+                school.subscription_expires_at = base_date + timedelta(days=365)
+                db.session.commit()
+                logger.info(
+                    "Facture Pack Établissement %s payée. École %s (%d sièges) prolongée de 365j jusqu'au %s",
+                    invoice_id,
+                    school.id,
+                    school.max_seats,
+                    school.subscription_expires_at,
+                )
+                if school_inv.user:
+                    _send_school_invoice_paid_email(school_inv.user, school_inv)
+                return
+
         user = school_inv.user
         if user and user.plan != "founder":
             user.plan = "premium"
@@ -1074,7 +1193,42 @@ def _handle_invoice_paid(invoice_data):
             db.session.commit()
         return
 
-    # 2. Facture de souscription classique (Flux A)
+    # 2. Renouvellement d'abonnement récurrent Pack Établissement (Stripe Checkout)
+    sub_id = invoice_data.get("subscription")
+    if sub_id:
+        school = School.query.filter_by(stripe_subscription_id=str(sub_id)).first()
+        if school:
+            now = datetime.now(UTC)
+            lines = (invoice_data.get("lines") or {}).get("data") or []
+            period_end_ts = None
+            if lines and isinstance(lines[0], dict):
+                period_end_ts = (lines[0].get("period") or {}).get("end")
+            if period_end_ts:
+                school.subscription_expires_at = datetime.fromtimestamp(
+                    period_end_ts, tz=UTC
+                )
+            else:
+                base_date = now
+                if school.subscription_expires_at:
+                    exp_aware = (
+                        school.subscription_expires_at.replace(tzinfo=UTC)
+                        if school.subscription_expires_at.tzinfo is None
+                        else school.subscription_expires_at
+                    )
+                    if exp_aware > now:
+                        base_date = exp_aware
+                school.subscription_expires_at = base_date + timedelta(days=365)
+            school.status = "active"
+            db.session.commit()
+            logger.info(
+                "Facture récurrente %s payée pour l'école %s (échéance : %s)",
+                invoice_id,
+                school.id,
+                school.subscription_expires_at,
+            )
+            return
+
+    # 3. Facture de souscription classique (Flux A)
     customer_id = invoice_data.get("customer")
     user = None
     if customer_id:
@@ -1111,6 +1265,16 @@ def _handle_invoice_voided(invoice_data):
             "expired" if invoice_data.get("status") == "uncollectible" else "void"
         )
         school_inv.status = new_status
+        if school_inv.school_id:
+            school = db.session.get(School, school_inv.school_id)
+            if school and school.status == "trial":
+                has_other_paid = any(
+                    inv.status == "paid" and inv.id != school_inv.id
+                    for inv in school.invoices
+                )
+                if not has_other_paid:
+                    school.status = "expired"
+                    school.subscription_expires_at = datetime.now(UTC)
         db.session.commit()
         logger.info("Facture école %s marquée comme %s", invoice_id, new_status)
 

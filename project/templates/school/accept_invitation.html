@@ -1,0 +1,80 @@
+<!-- templates/school/accept_invitation.html -->
+{% from "utils/navbar.html" import navbar %}
+{% extends "base.html" %}
+
+{% block title %}{{ _("Rejoindre %(school)s | Livres en Classe", school=school.name) }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow" />{% endblock %}
+
+{% block navbar %}
+    {{ navbar(current_user, _("Invitation École")) }}
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width: 580px; margin: 0 auto;">
+
+        {% include "utils/flash_message.html" %}
+
+        <div class="box p-5" style="border-radius: 16px; border: 1.5px solid #bfdbfe; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);">
+            <div class="has-text-centered mb-4">
+                <span class="icon is-large has-text-link mb-2">
+                    <i class="fas fa-school fa-2x"></i>
+                </span>
+                <h1 class="title is-3 mb-1" style="font-weight: 800;">
+                    {{ _("Vous êtes invité(e) à rejoindre") }}
+                </h1>
+                <p class="title is-4 has-text-link mb-2">{{ school.name }}</p>
+                <p class="is-size-6 has-text-grey">
+                    {{ _("Votre établissement prend en charge votre licence Livres en Classe (accès Premium illimité : élèves, livres, scans ISBN, étiquettes et exports Excel).") }}
+                </p>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                {% if current_user.email.lower() != invitation.email.lower() %}
+                <div class="notification is-warning is-light is-size-7 mb-4">
+                    {{ _("Note : cette invitation a été envoyée à %(inv_email)s et vous êtes connecté(e) en tant que %(cur_email)s. En confirmant, votre compte actuel sera rattaché à l'établissement.", inv_email=invitation.email, cur_email=current_user.email) }}
+                </div>
+                {% endif %}
+                <form method="POST" action="{{ url_for('school.accept_invitation', token=token) }}" hx-boost="false">
+                    {% include 'utils/csrf.html' %}
+                    <button type="submit" class="button is-link is-medium is-fullwidth is-rounded has-text-weight-bold">
+                        <span class="icon"><i class="fas fa-check-circle"></i></span>
+                        <span>{{ _("Accepter et activer mon accès Premium") }}</span>
+                    </button>
+                </form>
+            {% elif existing_account %}
+                <div class="notification is-info is-light is-size-6 mb-4">
+                    {{ _("Un compte Livres en Classe existe déjà pour %(email)s. Connectez-vous pour rattacher votre classe à l'établissement.", email=invitation.email) }}
+                </div>
+                <a href="{{ url_for('auth.login') }}" class="button is-link is-medium is-fullwidth is-rounded has-text-weight-bold">
+                    <span class="icon"><i class="fas fa-sign-in-alt"></i></span>
+                    <span>{{ _("Me connecter pour rejoindre l'école") }}</span>
+                </a>
+            {% else %}
+                <p class="is-size-7 has-text-grey has-text-centered mb-4">
+                    {{ _("Créez votre compte enseignant en 30 secondes pour activer immédiatement votre licence établissement.") }}
+                </p>
+                <form method="POST" action="{{ url_for('school.accept_invitation', token=token) }}" hx-boost="false">
+                    {% include 'utils/csrf.html' %}
+                    <div class="field mb-3">
+                        <label class="label is-small">{{ _("Adresse e-mail") }}</label>
+                        <input class="input" type="email" value="{{ invitation.email }}" disabled>
+                    </div>
+                    <div class="field mb-3">
+                        <label class="label is-small" for="invite_name">{{ _("Votre prénom et nom") }} <span class="has-text-danger">*</span></label>
+                        <input class="input" type="text" id="invite_name" name="name" required placeholder="{{ _('Ex : Sophie Bernard') }}">
+                    </div>
+                    <div class="field mb-4">
+                        <label class="label is-small" for="invite_password">{{ _("Choisissez un mot de passe") }} <span class="has-text-danger">*</span></label>
+                        <input class="input" type="password" id="invite_password" name="password" minlength="6" required placeholder="{{ _('Au moins 6 caractères') }}">
+                    </div>
+                    <button type="submit" class="button is-link is-medium is-fullwidth is-rounded has-text-weight-bold">
+                        <span class="icon"><i class="fas fa-user-check"></i></span>
+                        <span>{{ _("Créer mon compte & Activer Premium") }}</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

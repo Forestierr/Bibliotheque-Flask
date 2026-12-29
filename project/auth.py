@@ -111,6 +111,11 @@ def login_post():
     if isinstance(pref, str) and pref:
         session["lang"] = pref
     login_user(user, remember=remember)
+    pending_school_token = session.get("pending_school_invitation_token")
+    if pending_school_token:
+        return redirect(
+            url_for("school.accept_invitation", token=pending_school_token)
+        )
     return redirect(url_for("main.dashboard"))
 
 

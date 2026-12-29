@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Invitation à rejoindre {{ school.name }} | Livres en Classe</title>
+  </head>
+  <body style="font-family: Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.5; background-color: #f4f5f6; margin: 0; padding: 0;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="background-color: #f4f5f6; width: 100%;">
+      <tr>
+        <td>&nbsp;</td>
+        <td style="max-width: 600px; padding: 24px 0; margin: 0 auto;">
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="background: #ffffff; border: 1px solid #eaebed; border-radius: 16px; width: 100%;">
+            <tr>
+              <td style="padding: 32px 28px;">
+                <h2 style="color: #1e3a8a; font-size: 22px; font-weight: 700; margin: 0 0 16px 0;">
+                  Vous êtes invité(e) à rejoindre {{ school.name }} !
+                </h2>
+                <p style="margin: 0 0 16px 0; color: #374151;">Bonjour,</p>
+                <p style="margin: 0 0 16px 0; color: #374151;">
+                  <strong>{{ invited_by.name or invited_by.email }}</strong> vous invite à activer votre licence <strong>Livres en Classe</strong> dans le cadre du Pack Établissement de <strong>{{ school.name }}</strong>.
+                </p>
+                <div style="background-color: #eff6ff; border-left: 4px solid #2563eb; border-radius: 8px; padding: 16px; margin: 20px 0;">
+                  <p style="margin: 0 0 6px 0; font-weight: bold; color: #1e40af;">Accès Premium illimité pris en charge par votre école</p>
+                  <p style="margin: 0; font-size: 14px; color: #1e3a8a;">
+                    Élèves, livres et scans codes-barres illimités, planches d'étiquettes imprimables, exports Excel et archivage d'années scolaires — sans rien débourser.
+                  </p>
+                </div>
+                <p style="margin: 24px 0;">
+                  <a href="{{ accept_url }}" target="_blank" style="background-color: #2563eb; border-radius: 8px; color: #ffffff; display: inline-block; font-size: 16px; font-weight: bold; padding: 12px 24px; text-decoration: none;">
+                    Accepter l'invitation et activer mon accès
+                  </a>
+                </p>
+                <p style="margin: 0 0 12px 0; font-size: 13px; color: #6b7280;">
+                  Ce lien sécurisé est valable pendant 30 jours. Si vous ne vous attendiez pas à cette invitation, vous pouvez ignorer cet e-mail.
+                </p>
+                <p style="margin: 16px 0 0 0; color: #374151;">Bien cordialement,<br><strong style="color: #1e3a8a;">L'équipe Livres en Classe</strong></p>
+              </td>
+            </tr>
+          </table>
+        </td>
+        <td>&nbsp;</td>
+      </tr>
+    </table>
+  </body>
+</html>

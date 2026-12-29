@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Licence établissement activée — {{ school.name }} | Livres en Classe</title>
+  </head>
+  <body style="font-family: Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.5; background-color: #f4f5f6; margin: 0; padding: 0;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="background-color: #f4f5f6; width: 100%;">
+      <tr>
+        <td>&nbsp;</td>
+        <td style="max-width: 600px; padding: 24px 0; margin: 0 auto;">
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="background: #ffffff; border: 1px solid #eaebed; border-radius: 16px; width: 100%;">
+            <tr>
+              <td style="padding: 32px 28px;">
+                <h2 style="color: #166534; font-size: 22px; font-weight: 700; margin: 0 0 16px 0;">
+                  Votre accès Premium est actif !
+                </h2>
+                <p style="margin: 0 0 16px 0; color: #374151;">Bonjour {{ user.name or user.email }},</p>
+                <p style="margin: 0 0 16px 0; color: #374151;">
+                  <strong>{{ added_by.name or added_by.email }}</strong> vient de rattacher votre compte à l'établissement <strong>{{ school.name }}</strong>.
+                </p>
+                <div style="background-color: #f0fdf4; border-left: 4px solid #16a34a; border-radius: 8px; padding: 16px; margin: 20px 0;">
+                  <p style="margin: 0; font-size: 15px; color: #166534;">
+                    Toutes les fonctionnalités Premium de Livres en Classe (livres, élèves et scans illimités, étiquettes, exports Excel) sont désormais débloquées pour votre classe.
+                  </p>
+                </div>
+                <p style="margin: 24px 0;">
+                  <a href="{{ dashboard_url }}" target="_blank" style="background-color: #2563eb; border-radius: 8px; color: #ffffff; display: inline-block; font-size: 16px; font-weight: bold; padding: 12px 24px; text-decoration: none;">
+                    Accéder à ma bibliothèque de classe
+                  </a>
+                </p>
+                <p style="margin: 16px 0 0 0; color: #374151;">Bonne lecture avec vos élèves,<br><strong style="color: #1e3a8a;">L'équipe Livres en Classe</strong></p>
+              </td>
+            </tr>
+          </table>
+        </td>
+        <td>&nbsp;</td>
+      </tr>
+    </table>
+  </body>
+</html>

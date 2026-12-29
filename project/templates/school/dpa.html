@@ -1,0 +1,133 @@
+<!-- templates/school/dpa.html -->
+{% from "utils/navbar.html" import navbar %}
+{% extends "base.html" %}
+
+{% block title %}{{ _("Conformité RGPD, nLPD Suisse & Accord DPA | Livres en Classe") }}{% endblock %}
+{% block meta_description %}{{ _("Téléchargez l'Accord de Sous-Traitance (DPA) Livres en Classe conforme RGPD et nLPD suisse : hébergement Europe/Suisse, zéro revente de données, prénoms pseudonymisables et sauvegardes chiffrées.") }}{% endblock %}
+
+{% block navbar %}
+    {{ navbar(current_user, _("Conformité RGPD & nLPD")) }}
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width: 880px; margin: 0 auto;">
+
+        {% include "utils/flash_message.html" %}
+
+        <div class="has-text-centered mb-6">
+            <span class="tag is-success is-light is-rounded has-text-weight-bold mb-2">
+                <i class="fas fa-shield-alt mr-1"></i> {{ _("Réassurance Institutionnelle — DPO / DSI / Directions") }}
+            </span>
+            <h1 class="title is-2 mb-2" style="font-weight: 800; color: hsl(0, 0%, 15%);">
+                {{ _("Protection des données (RGPD & nLPD Suisse)") }}
+            </h1>
+            <p class="subtitle is-5 has-text-grey" style="max-width: 660px; margin: 0 auto;">
+                {{ _("Toutes les garanties écrites et l'accord de sous-traitance (DPA) prêt à contresigner pour valider Livres en Classe auprès de votre direction, mairie ou délégué à la protection des données.") }}
+            </p>
+        </div>
+
+        <!-- 4 Garanties écrites -->
+        <div class="columns is-multiline mb-5">
+            <div class="column is-6">
+                <div class="box" style="height: 100%; border-radius: 14px;">
+                    <h3 class="title is-5 mb-2" style="color: #1e3a8a;">
+                        <span class="icon has-text-link mr-1"><i class="fas fa-server"></i></span>
+                        {{ _("Données hébergées en Europe / Suisse") }}
+                    </h3>
+                    <p class="is-size-6 has-text-grey">
+                        {{ _("Les bases de données applicatives et leurs sauvegardes sont hébergées exclusivement en Europe et en Suisse, dans le strict respect du RGPD (UE) et de la nLPD suisse.") }}
+                    </p>
+                </div>
+            </div>
+            <div class="column is-6">
+                <div class="box" style="height: 100%; border-radius: 14px;">
+                    <h3 class="title is-5 mb-2" style="color: #1e3a8a;">
+                        <span class="icon has-text-success mr-1"><i class="fas fa-ban"></i></span>
+                        {{ _("Zéro revente de données, zéro publicité") }}
+                    </h3>
+                    <p class="is-size-6 has-text-grey">
+                        {{ _("Aucune donnée d'élève ni d'enseignant n'est vendue, cédée ou exploitée à des fins publicitaires ou de profilage. L'application est financée exclusivement par les licences.") }}
+                    </p>
+                </div>
+            </div>
+            <div class="column is-6">
+                <div class="box" style="height: 100%; border-radius: 14px;">
+                    <h3 class="title is-5 mb-2" style="color: #1e3a8a;">
+                        <span class="icon has-text-info mr-1"><i class="fas fa-user-secret"></i></span>
+                        {{ _("Prénoms pseudonymisables ou initiales acceptées") }}
+                    </h3>
+                    <p class="is-size-6 has-text-grey">
+                        {{ _("Minimisation maximale : aucune date de naissance, note ou coordonnée familiale n'est demandée. Les enseignants peuvent utiliser uniquement des prénoms, initiales ou codes élèves.") }}
+                    </p>
+                </div>
+            </div>
+            <div class="column is-6">
+                <div class="box" style="height: 100%; border-radius: 14px;">
+                    <h3 class="title is-5 mb-2" style="color: #1e3a8a;">
+                        <span class="icon has-text-link mr-1"><i class="fas fa-lock"></i></span>
+                        {{ _("Sauvegardes chiffrées quotidiennes automatiques") }}
+                    </h3>
+                    <p class="is-size-6 has-text-grey">
+                        {{ _("Communications chiffrées TLS/HTTPS, mots de passe hachés, isolation logique stricte par compte, sauvegardes chiffrées quotidiennes et export/suppression en 1 clic.") }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Téléchargement du DPA PDF -->
+        <div class="box p-5" style="border-radius: 16px; border: 1.5px solid #bfdbfe; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);">
+            <h2 class="title is-4 mb-2" style="color: #1e3a8a;">
+                <span class="icon mr-1"><i class="fas fa-file-contract"></i></span>
+                {{ _("Télécharger l'Accord de Sous-Traitance (DPA) — PDF") }}
+            </h2>
+            <p class="is-size-6 has-text-grey mb-4">
+                {{ _("Vous pouvez télécharger un modèle vierge prêt à signer, ou pré-remplir le nom de votre établissement ci-dessous.") }}
+            </p>
+
+            <form method="POST" action="{{ url_for('school.dpa_pdf') }}" hx-boost="false">
+                {% include 'utils/csrf.html' %}
+                <div class="columns is-variable is-3">
+                    <div class="column is-5">
+                        <div class="field">
+                            <label class="label is-small" for="dpa_school_name">{{ _("Nom de l'établissement (facultatif)") }}</label>
+                            <input class="input" type="text" id="dpa_school_name" name="school_name" placeholder="{{ _('Ex : École primaire Jean Jaurès') }}">
+                        </div>
+                    </div>
+                    <div class="column is-5">
+                        <div class="field">
+                            <label class="label is-small" for="dpa_school_address">{{ _("Adresse de l'établissement (facultatif)") }}</label>
+                            <input class="input" type="text" id="dpa_school_address" name="school_address" placeholder="{{ _('Rue, code postal, ville') }}">
+                        </div>
+                    </div>
+                    <div class="column is-2">
+                        <div class="field">
+                            <label class="label is-small" for="dpa_country">{{ _("Pays") }}</label>
+                            <div class="select is-fullwidth">
+                                <select id="dpa_country" name="country">
+                                    <option value="FR">FR</option>
+                                    <option value="CH">CH</option>
+                                    <option value="BE">BE</option>
+                                    <option value="LU">LU</option>
+                                    <option value="CA">CA</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="buttons mt-3">
+                    <button type="submit" class="button is-link is-rounded has-text-weight-bold">
+                        <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                        <span>{{ _("Télécharger le DPA officiel (PDF)") }}</span>
+                    </button>
+                    <a href="{{ url_for('school.quote') }}" class="button is-light is-rounded">
+                        <span class="icon"><i class="fas fa-file-invoice"></i></span>
+                        <span>{{ _("Générer un Devis / Bon de commande") }}</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

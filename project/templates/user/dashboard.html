@@ -10,6 +10,7 @@
 {% endblock %}
 
 {% block content %}
+{% include 'utils/flash_message.html' %}
 
 {% if n_books == 0 and n_students == 0 %}
 <!-- Onboarding checklist pour les nouveaux utilisateurs -->
@@ -146,6 +147,11 @@
             ⚠️ {{ _("Premium bientôt échu") }}
           {% endif %}
         </a>
+      {% elif current_user.has_active_school_license is sameas true %}
+        <a href="{{ url_for('school.dashboard') }}" class="tag is-success is-light is-rounded has-text-weight-bold" style="border: 1px solid #48c774;">
+          <span class="icon is-small mr-1"><i class="fas fa-school"></i></span>
+          <span>{{ _("Licence École") }} — {{ current_user.active_school.name }}</span>
+        </a>
       {% elif current_user.plan == 'premium' and current_user.is_premium %}
         {# Membre premium actif : aucun badge d'alerte sur le dashboard quand > 30 jours #}
       {% elif current_user.is_in_trial %}
@@ -161,7 +167,7 @@
   </div>
 
   <div class="box">
-    {% if current_user.plan in ('founder', 'premium') or current_user.is_in_trial %}
+    {% if current_user.plan in ('founder', 'premium') or current_user.is_in_trial or current_user.has_active_school_license is sameas true %}
       <div class="columns is-mobile">
         <div class="column">
           <p class="is-size-7 has-text-grey">{{ _("Livres enregistrés") }}</p>

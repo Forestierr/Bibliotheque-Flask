@@ -255,6 +255,9 @@ def create_app(test_config=None):
             MAX_FREE_STUDENTS,
             PRICE_MONTHLY_AMOUNT,
             PRICE_YEARLY_AMOUNT,
+            SCHOOL_DEFAULT_SEATS,
+            SCHOOL_MIN_SEATS,
+            SCHOOL_PRICE_PER_SEAT_CHF,
         )
 
         return {
@@ -264,6 +267,9 @@ def create_app(test_config=None):
             "history_months": FREE_HISTORY_MONTHS,
             "price_monthly": int(PRICE_MONTHLY_AMOUNT),
             "price_yearly": int(PRICE_YEARLY_AMOUNT),
+            "school_min_seats": SCHOOL_MIN_SEATS,
+            "school_default_seats": SCHOOL_DEFAULT_SEATS,
+            "school_price_per_seat": int(SCHOOL_PRICE_PER_SEAT_CHF),
         }
 
     app.logger.addHandler(handler)
@@ -289,13 +295,17 @@ def create_app(test_config=None):
         AcademicYearArchive,
         Book,
         Feedback,
+        LibraryTransferLog,
         Loan,
         NewsletterCampaign,
         NewsletterDelivery,
         PinterestBatch,
         PinterestConfig,
         PinterestPin,
+        School,
+        SchoolInvitation,
         SchoolInvoice,
+        SchoolMember,
         Student,
         User,
     )
@@ -478,6 +488,7 @@ def create_app(test_config=None):
     from .main import main as main_blueprint
     from .pinterest.rss import pinterest_public as pinterest_public_blueprint
     from .ressource import ressource as ressource_blueprint
+    from .school import school_bp as school_blueprint
     from .subscription import (
         subscription as subscription_blueprint,
     )
@@ -500,6 +511,7 @@ def create_app(test_config=None):
         main_blueprint,
         admin_blueprint,
         ressource_blueprint,
+        school_blueprint,
         subscription_blueprint,
     ]
     for bp in localized_blueprints:

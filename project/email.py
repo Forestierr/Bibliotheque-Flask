@@ -211,3 +211,66 @@ def send_email_subscription_renewal_reminder(user, days_left=None):
         logger.info(
             f"Email rappel renouvellement (échéance sous {days} jours) envoyé à {user.email}"
         )
+
+
+def send_email_school_invitation(invitation, school, invited_by):
+    """Envoie un e-mail d'invitation sécurisée pour rejoindre un Pack Établissement."""
+    subject = _(
+        "Invitation à rejoindre %(school)s sur Livres en Classe (Accès Premium inclus)",
+        school=school.name,
+    )
+    sender = os.getenv("MAIL_USERNAME")
+    recipients = [invitation.email]
+
+    try:
+        accept_url = url_for(
+            "school.accept_invitation", token=invitation.token, _external=True
+        )
+    except RuntimeError:
+        base_url = os.getenv("BASE_URL", "https://livresenclasse.com").rstrip("/")
+        accept_url = f"{base_url}/ecole/invitation/{invitation.token}"
+
+    html_body = render_template(
+        "email/email_school_invitation.html",
+        invitation=invitation,
+        school=school,
+        invited_by=invited_by,
+        accept_url=accept_url,
+    )
+    send_html_email(subject, sender, recipients, html_body)
+    logger.info(
+        "Email d'invitation établissement envoyé à %s pour %s",
+        invitation.email,
+        school.name,
+    )
+
+
+def send_email_school_member_added(user, school, added_by):
+    """Informe un enseignant existant qu'il a été rattaché au Pack Établissement de son école."""
+    user_lang = getattr(user, "preferred_language", "fr") or "fr"
+    with force_locale(user_lang):
+        subject = _(
+            "Votre compte est désormais couvert par la licence de %(school)s — Livres en Classe",
+            school=school.name,
+        )
+        sender = os.getenv("MAIL_USERNAME")
+        recipients = [user.email]
+
+        try:
+            dashboard_url = url_for("main.dashboard", _external=True)
+        except RuntimeError:
+            dashboard_url = "https://livresenclasse.com/dashboard"
+
+        html_body = render_template(
+            "email/email_school_member_added.html",
+            user=user,
+            school=school,
+            added_by=added_by,
+            dashboard_url=dashboard_url,
+        )
+        send_html_email(subject, sender, recipients, html_body)
+        logger.info(
+            "Email de rattachement établissement envoyé à %s pour %s",
+            user.email,
+            school.name,
+        )

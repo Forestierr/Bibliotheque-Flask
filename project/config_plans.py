@@ -18,6 +18,28 @@ PRICE_MONTHLY_AMOUNT = 3.0
 PRICE_YEARLY_AMOUNT = 30.0
 PRICE_YEARLY_EUR_AMOUNT = 30.0
 
+# Tarification B2B Établissement (au siège ajustable dès 5 classes)
+SCHOOL_MIN_SEATS = 5
+SCHOOL_DEFAULT_SEATS = 10
+SCHOOL_MAX_SEATS = 200
+SCHOOL_PRICE_PER_SEAT_CHF = 25.0
+SCHOOL_PRICE_PER_SEAT_EUR = 25.0
+SCHOOL_GRACE_PERIOD_DAYS = 30
+SCHOOL_INVITATION_EXPIRY_DAYS = 30
+
+
+def get_school_seat_price(currency="CHF") -> float:
+    """Retourne le prix unitaire annuel par classe/siège selon la devise."""
+    if str(currency).upper() == "EUR":
+        return SCHOOL_PRICE_PER_SEAT_EUR
+    return SCHOOL_PRICE_PER_SEAT_CHF
+
+
+def get_school_total_price(seats: int, currency="CHF") -> float:
+    """Calcule le montant annuel total HT pour un établissement (minimum 5 classes)."""
+    safe_seats = max(SCHOOL_MIN_SEATS, min(SCHOOL_MAX_SEATS, int(seats)))
+    return round(safe_seats * get_school_seat_price(currency), 2)
+
 # Mentions fiscales légales obligatoires (B2B Écoles & Mairies)
 STRIPE_TAX_NOTICE_EU = (
     "Prestation de services de logiciel éducatif. "
