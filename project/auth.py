@@ -52,6 +52,8 @@ def on_user_loaded_from_cookie(sender, user):
 @auth.route("/login")
 def login():
     if current_user.is_authenticated:
+        if getattr(current_user, "is_school_manager_only", False) is True:
+            return redirect(url_for("school.dashboard"))
         return redirect(url_for("main.dashboard"))
     email = session.pop("login_email", "")
     return render_template(
@@ -116,6 +118,8 @@ def login_post():
         return redirect(
             url_for("school.accept_invitation", token=pending_school_token)
         )
+    if getattr(user, "is_school_manager_only", False) is True:
+        return redirect(url_for("school.dashboard"))
     return redirect(url_for("main.dashboard"))
 
 

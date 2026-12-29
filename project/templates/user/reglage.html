@@ -794,6 +794,28 @@
 
         <!-- TAB 1 : Mon Compte -->
         <div id="tabContentCompte" class="settings-tab-content">
+            {% if user.has_double_subscription is sameas true %}
+            <div class="notification is-warning is-light mb-5" style="border-radius: 12px; border-left: 5px solid #d97706;">
+                <div class="is-flex is-align-items-center is-justify-content-space-between is-flex-wrap-wrap" style="gap: 1rem;">
+                    <div style="flex: 1 1 420px;">
+                        <p class="title is-6 mb-1" style="color: #92400e;">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            {{ _("Double abonnement détecté : votre école couvre déjà votre licence !") }}
+                        </p>
+                        <p class="is-size-7 mb-0" style="color: #78350f;">
+                            {{ _("Votre compte est désormais inclus dans le Pack Établissement de %(school)s, mais vous avez toujours un abonnement individuel Stripe actif. Pensez à le résilier pour éviter un double prélèvement.", school=user.active_school.name) }}
+                        </p>
+                    </div>
+                    <form method="POST" action="{{ url_for('subscription.portal') }}" hx-boost="false">
+                        {% include 'utils/csrf.html' %}
+                        <button type="submit" class="button is-warning is-dark is-small is-rounded has-text-weight-bold">
+                            <span class="icon"><i class="fas fa-credit-card"></i></span>
+                            <span>{{ _("Résilier mon abonnement individuel") }}</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
             {% if user.has_paid_school_invoice and user.subscription_days_left <= 30 %}
             <div class="notification is-warning is-light mb-5" style="border-radius: 12px; border-left: 5px solid #f59e0b;">
                 <div class="is-flex is-align-items-center" style="gap: 1rem;">

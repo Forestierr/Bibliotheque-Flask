@@ -274,3 +274,74 @@ def send_email_school_member_added(user, school, added_by):
             user.email,
             school.name,
         )
+
+
+def send_email_school_grace_reminder(school, recipients: list[str], hosted_invoice_url: str | None = None):
+    """Rappel automatique à J-7 avant la fin des 30 jours d'accès anticipé d'un établissement."""
+    if not recipients:
+        return
+    days_left = school.days_left
+    end_date_str = (
+        school.subscription_expires_at.strftime("%d/%m/%Y")
+        if school.subscription_expires_at
+        else ""
+    )
+    subject = _(
+        "Rappel facture école — Fin de l'accès anticipé dans %(days)s jour(s) — %(school)s",
+        days=days_left,
+        school=school.name,
+    )
+    sender = os.getenv("MAIL_USERNAME")
+    base_url = os.getenv("BASE_URL", "https://livresenclasse.com").rstrip("/")
+    dashboard_url = f"{base_url}/ecole/tableau-de-bord?school_id={school.id}"
+
+    html_body = render_template(
+        "email/email_school_grace_reminder.html",
+        school=school,
+        days_left=days_left,
+        end_date_str=end_date_str,
+        hosted_invoice_url=hosted_invoice_url,
+        dashboard_url=dashboard_url,
+    )
+    send_html_email(subject, sender, recipients, html_body)
+    logger.info(
+        "Rappel fin période de grâce envoyé pour l'école %s à %s",
+        school.name,
+        ", ".join(recipients),
+    )
+
+
+def send_email_school_renewal_reminder(school, recipients: list[str]):
+    """Rappel automatique à J-30 avant l'échéance annuelle d'un Pack Établissement."""
+    if not recipients:
+        return
+    days_left = school.days_left
+    end_date_str = (
+        school.subscription_expires_at.strftime("%d/%m/%Y")
+        if school.subscription_expires_at
+        else ""
+    )
+    subject = _(
+        "Renouvellement annuel de %(school)s (échéance dans %(days)s jours) — Livres en Classe",
+        school=school.name,
+        days=days_left,
+    )
+    sender = os.getenv("MAIL_USERNAME")
+    base_url = os.getenv("BASE_URL", "https://livresenclasse.com").rstrip("/")
+    order_url = f"{base_url}/ecole/commander?seats={school.max_seats}"
+    quote_url = f"{base_url}/ecole/devis?seats={school.max_seats}"
+
+    html_body = render_template(
+        "email/email_school_renewal_reminder.html",
+        school=school,
+        days_left=days_left,
+        end_date_str=end_date_str,
+        order_url=order_url,
+        quote_url=quote_url,
+    )
+    send_html_email(subject, sender, recipients, html_body)
+    logger.info(
+        "Rappel renouvellement annuel envoyé pour l'école %s à %s",
+        school.name,
+        ", ".join(recipients),
+    )

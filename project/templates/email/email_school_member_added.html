@@ -25,6 +25,13 @@
                     Toutes les fonctionnalités Premium de Livres en Classe (livres, élèves et scans illimités, étiquettes, exports Excel) sont désormais débloquées pour votre classe.
                   </p>
                 </div>
+                {% if user.has_double_subscription %}
+                <div style="background-color: #fffbeb; border-left: 4px solid #d97706; border-radius: 8px; padding: 14px 16px; margin: 16px 0;">
+                  <p style="margin: 0; font-size: 14px; color: #92400e;">
+                    <strong>Attention (double abonnement) :</strong> vous disposez toujours d'un abonnement individuel Stripe actif. Rendez-vous dans vos <em>Réglages</em> pour le résilier en 1 clic afin de ne pas être prélevé(e) deux fois.
+                  </p>
+                </div>
+                {% endif %}
                 <p style="margin: 24px 0;">
                   <a href="{{ dashboard_url }}" target="_blank" style="background-color: #2563eb; border-radius: 8px; color: #ffffff; display: inline-block; font-size: 16px; font-weight: bold; padding: 12px 24px; text-decoration: none;">
                     Accéder à ma bibliothèque de classe

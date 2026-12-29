@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: My Bibliotheque 1.0\n"
 "Report-Msgid-Bugs-To: livresenclasse@gmail.com\n"
-"POT-Creation-Date: 2026-12-29 13:03+0100\n"
+"POT-Creation-Date: 2026-12-29 13:49+0100\n"
 "PO-Revision-Date: 2026-09-05 08:39+0200\n"
 "Last-Translator: Forestier Robin livresenclasse@gmail.com\n"
 "Language: en\n"
@@ -19,45 +19,78 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: project/admin.py:1249 project/admin.py:1290 project/subscription.py:677
+#: project/admin.py:1302
+msgid "Le nom de l'établissement est obligatoire."
+msgstr "The school name is required."
+
+#: project/admin.py:1335
+#, python-format
+msgid "Établissement créé, mais aucun compte utilisateur trouvé pour %(email)s."
+msgstr "School created, but no user account was found for %(email)s."
+
+#: project/admin.py:1343
+#, python-format
+msgid "Établissement « %(name)s » créé avec %(seats)d licences."
+msgstr "School \"%(name)s\" created with %(seats)d licenses."
+
+#: project/admin.py:1354 project/admin.py:1407 project/admin.py:1446 project/school.py:1030
+#: project/school.py:1364 project/school.py:1575
+msgid "Établissement introuvable."
+msgstr "School not found."
+
+#: project/admin.py:1437
+msgid "Établissement mis à jour avec succès."
+msgstr "School updated successfully."
+
+#: project/admin.py:1456
+#, python-format
+msgid "Aucun compte utilisateur trouvé pour %(email)s."
+msgstr "No user account found for %(email)s."
+
+#: project/admin.py:1474
+#, python-format
+msgid "%(email)s rattaché(e) à %(school)s."
+msgstr "%(email)s linked to %(school)s."
+
+#: project/admin.py:1498 project/admin.py:1539 project/subscription.py:677
 msgid "Facture école introuvable."
 msgstr "School invoice not found."
 
-#: project/admin.py:1254
+#: project/admin.py:1503
 msgid "Clé Stripe non configurée."
 msgstr "Stripe key not configured."
 
-#: project/admin.py:1266
+#: project/admin.py:1515
 msgid "Facture synchronisée : marquée comme payée et compte prolongé."
 msgstr "Invoice synced: marked as paid and account extended."
 
-#: project/admin.py:1271
+#: project/admin.py:1520
 msgid "Facture synchronisée : annulée dans Stripe."
 msgstr "Invoice synced: voided in Stripe."
 
-#: project/admin.py:1275
+#: project/admin.py:1524
 #, python-format
 msgid "Facture toujours en attente sur Stripe (statut: %(status)s)."
 msgstr "Invoice still pending on Stripe (status: %(status)s)."
 
-#: project/admin.py:1281
+#: project/admin.py:1530
 #, python-format
 msgid "Erreur synchronisation Stripe : %(err)s"
 msgstr "Stripe sync error: %(err)s"
 
-#: project/admin.py:1311
+#: project/admin.py:1560
 msgid "Facture école validée et compte utilisateur prolongé pour 365 jours !"
 msgstr "School invoice validated and user account extended for 365 days!"
 
-#: project/admin.py:1544
+#: project/admin.py:1793
 msgid "Pour vous désabonner :"
 msgstr "To unsubscribe:"
 
-#: project/admin.py:1545
+#: project/admin.py:1794
 msgid "Donner votre avis :"
 msgstr "Give your feedback:"
 
-#: project/admin.py:1546
+#: project/admin.py:1795
 msgid "Signaler un problème :"
 msgstr "Report an issue:"
 
@@ -127,96 +160,96 @@ msgid ""
 " classe."
 msgstr "The archive for school year %(year)s was deleted and students were reactivated in your class."
 
-#: project/auth.py:78 project/auth.py:154 project/main.py:483 project/templates/auth/login.html:161
+#: project/auth.py:80 project/auth.py:158 project/main.py:483 project/templates/auth/login.html:161
 #: project/templates/auth/signup.html:272
 msgid "Veuillez compléter le CAPTCHA."
 msgstr "Please complete the CAPTCHA."
 
-#: project/auth.py:87 project/auth.py:164 project/main.py:492
+#: project/auth.py:89 project/auth.py:168 project/main.py:492
 msgid "CAPTCHA invalide. Veuillez réessayer."
 msgstr "Invalid CAPTCHA. Please try again."
 
-#: project/auth.py:96
+#: project/auth.py:98
 msgid "Vérifier si votre email et votre mot de passe sont correcte."
 msgstr "Please check that your email address and password are correct."
 
-#: project/auth.py:103
+#: project/auth.py:105
 msgid "Veuillez vérifier votre adresse e-mail avant de vous connecter."
 msgstr "Please verify your email address before logging in."
 
-#: project/auth.py:174
+#: project/auth.py:178
 msgid "Cette email est déjà utilisé."
 msgstr "This email address is already in use."
 
-#: project/auth.py:220
+#: project/auth.py:224
 msgid "Un e-mail de vérification vous a été envoyé. Veuillez vérifier votre boîte de réception."
 msgstr "A verification email has been sent to you. Please check your inbox."
 
-#: project/auth.py:231
+#: project/auth.py:235
 msgid "Le lien de vérification est invalide ou a expiré."
 msgstr "The verification link is invalid or has expired."
 
-#: project/auth.py:235
+#: project/auth.py:239
 msgid "Votre compte est déjà vérifié."
 msgstr "Your account has already been verified."
 
-#: project/auth.py:242
+#: project/auth.py:246
 msgid "Votre adresse e-mail a été vérifiée avec succès. Vous pouvez maintenant vous connecter."
 msgstr "Your email address has been successfully verified. You can now log in."
 
-#: project/auth.py:261 project/auth.py:353
+#: project/auth.py:265 project/auth.py:357
 msgid "Vous devez indiquer votre email."
 msgstr "You must enter your email address."
 
-#: project/auth.py:267
+#: project/auth.py:271
 msgid "Aucun utilisateur trouvé avec cet email."
 msgstr "No user found with this email address."
 
-#: project/auth.py:272
+#: project/auth.py:276
 msgid "Un email avec les instructions de réinitialisation de mot de passe a été envoyé."
 msgstr "An email containing instructions on how to reset your password has been sent."
 
-#: project/auth.py:288
+#: project/auth.py:292
 msgid "Le lien de réinitialisation de mot de passe est invalide ou a expiré."
 msgstr "The password reset link is invalid or has expired."
 
-#: project/auth.py:298 project/auth.py:394
+#: project/auth.py:302 project/auth.py:398
 msgid "Vous devez indiquer un nouveau mot de passe."
 msgstr "You must enter a new password."
 
-#: project/auth.py:304
+#: project/auth.py:308
 msgid "Les mots de passe ne correspondent pas."
 msgstr "The passwords do not match."
 
-#: project/auth.py:311
+#: project/auth.py:315
 msgid "Votre mot de passe a été réinitialisé avec succès."
 msgstr "Your password has been successfully reset."
 
-#: project/auth.py:330
+#: project/auth.py:334
 msgid "Votre compte et vos données personnelles ont été supprimés avec succès."
 msgstr "Your account and personal data have been successfully deleted."
 
-#: project/auth.py:349
+#: project/auth.py:353
 msgid "Vous devez indiquer votre nom."
 msgstr "You must enter your name."
 
-#: project/auth.py:359
+#: project/auth.py:363
 msgid "Cette adresse email est déjà utilisée."
 msgstr "This email address is already in use."
 
-#: project/auth.py:365
+#: project/auth.py:369
 msgid "Un e-mail de vérification a été envoyé à votre nouvelle adresse."
 msgstr "A verification email has been sent to your new email address."
 
-#: project/auth.py:391
+#: project/auth.py:395
 msgid "Votre mot de passe est incorrect."
 msgstr "Your password is incorrect."
 
-#: project/auth.py:399
+#: project/auth.py:403
 msgid "Vous devez indiquer votre mot de passe actuel."
 msgstr "You must enter your current password."
 
-#: project/auth.py:403
+#: project/auth.py:407
 msgid "Vos informations ont été mises à jour."
 msgstr "Your information has been updated."
 
@@ -263,6 +296,16 @@ msgstr "Invitation to join %(school)s on Livres en Classe (Premium access includ
 #, python-format
 msgid "Votre compte est désormais couvert par la licence de %(school)s — Livres en Classe"
 msgstr "Your account is now covered by %(school)s's license — Livres en Classe"
+
+#: project/email.py:290
+#, python-format
+msgid "Rappel facture école — Fin de l'accès anticipé dans %(days)s jour(s) — %(school)s"
+msgstr "School invoice reminder — Early access ends in %(days)s day(s) — %(school)s"
+
+#: project/email.py:325
+#, python-format
+msgid "Renouvellement annuel de %(school)s (échéance dans %(days)s jours) — Livres en Classe"
+msgstr "Annual renewal for %(school)s (due in %(days)s days) — Livres en Classe"
 
 #: project/emprunt.py:103 project/emprunt.py:205
 #, python-format
@@ -441,40 +484,48 @@ msgstr "Guide not found"
 msgid "Ressource non trouvée"
 msgstr "Resource not found"
 
-#: project/school.py:273
+#: project/school.py:292
 msgid "Veuillez renseigner le nom de votre établissement ou mairie."
 msgstr "Please enter the name of your school or municipality."
 
-#: project/school.py:406
+#: project/school.py:427
 msgid "Veuillez renseigner le nom de votre établissement."
 msgstr "Please enter the name of your school."
 
-#: project/school.py:414 project/subscription.py:122
+#: project/school.py:435 project/subscription.py:122
 msgid "Le service de paiement Stripe est en cours de configuration. Contactez l'administrateur."
 msgstr "The Stripe payment service is currently being configured. Please contact the administrator."
 
-#: project/school.py:523
+#: project/school.py:545
 msgid "Une erreur est survenue lors de l'accès au paiement Stripe. Veuillez réessayer."
 msgstr "An error occurred while accessing Stripe checkout. Please try again."
 
-#: project/school.py:549 project/subscription.py:292
+#: project/school.py:571 project/subscription.py:292
 msgid "Session de paiement invalide ou expirée."
 msgstr "Invalid or expired checkout session."
 
-#: project/school.py:562
+#: project/school.py:584
 #, python-format
 msgid "Félicitations ! Votre Pack Établissement « %(name)s » (%(seats)d licences) est actif."
 msgstr "Congratulations! Your School Pack \"%(name)s\" (%(seats)d licenses) is now active."
 
-#: project/school.py:603
+#: project/school.py:627
 msgid "Veuillez renseigner le nom de l'établissement, son adresse complète et l'e-mail de facturation."
 msgstr "Please provide the school name, full address, and billing email."
 
-#: project/school.py:614 project/subscription.py:470
+#: project/school.py:652
+msgid "Une facture administrative est déjà en attente de règlement pour cet établissement."
+msgstr "An administrative invoice is already pending payment for this school."
+
+#: project/school.py:666
+msgid "Une facture Pack Établissement est déjà en cours de règlement pour votre compte."
+msgstr "A School Pack invoice is already pending payment for your account."
+
+#: project/school.py:679 project/subscription.py:470
 msgid "Le service de facturation Stripe est en cours de configuration. Contactez l'administrateur."
 msgstr "The Stripe invoicing service is currently being configured. Please contact the administrator."
 
-#: project/school.py:805
+#: project/school.py:860
 #, python-format
 msgid ""
 "Facture administrative générée ! Votre établissement « %(name)s » et ses %(seats)d licences sont "
@@ -483,50 +534,46 @@ msgstr ""
 "Administrative invoice generated! Your school \"%(name)s\" and its %(seats)d licenses are "
 "unlocked immediately for 30 days."
 
-#: project/school.py:821
+#: project/school.py:876
 msgid "Une erreur est survenue lors de la génération de la facture établissement. Veuillez réessayer."
 msgstr "An error occurred while generating the school invoice. Please try again."
 
-#: project/school.py:835
+#: project/school.py:890
 msgid "Accès réservé au directeur ou référent de l'établissement."
 msgstr "Access restricted to the school principal or administrator."
 
-#: project/school.py:842
+#: project/school.py:897
 msgid "Aucun portail de facturation Stripe n'est associé à cet établissement."
 msgstr "No Stripe billing portal is associated with this school."
 
-#: project/school.py:857
+#: project/school.py:912
 msgid "Impossible d'ouvrir le portail de facturation pour le moment."
 msgstr "Unable to open the billing portal at the moment."
 
-#: project/school.py:878
+#: project/school.py:933
 msgid "Vous n'êtes rattaché(e) à aucun établissement pour le moment. Découvrez le Pack Établissement !"
 msgstr "You are not currently linked to any school. Discover the School Pack!"
 
-#: project/school.py:932 project/school.py:1098 project/school.py:1139 project/school.py:1176
-#: project/school.py:1207 project/school.py:1247
+#: project/school.py:1025 project/school.py:1197 project/school.py:1238 project/school.py:1288
+#: project/school.py:1319 project/school.py:1359
 msgid "Action réservée au directeur ou référent de l'établissement."
 msgstr "Action restricted to the school principal or administrator."
 
-#: project/school.py:937 project/school.py:1252 project/school.py:1456
-msgid "Établissement introuvable."
-msgstr "School not found."
-
-#: project/school.py:943
+#: project/school.py:1036
 msgid ""
 "La licence de l'établissement a expiré. Renouvelez votre abonnement pour attribuer de nouveaux "
 "sièges."
 msgstr "The school's license has expired. Renew your subscription to assign new seats."
 
-#: project/school.py:955
+#: project/school.py:1049
 msgid "Veuillez saisir une adresse e-mail valide."
 msgstr "Please enter a valid email address."
 
-#: project/school.py:967
+#: project/school.py:1061
 msgid "Cet enseignant fait déjà partie de votre établissement."
 msgstr "This teacher is already a member of your school."
 
-#: project/school.py:987
+#: project/school.py:1085
 #, python-format
 msgid ""
 "Toutes les licences disponibles (%(used)d/%(max)d) sont utilisées ou réservées par des "
@@ -535,24 +582,24 @@ msgstr ""
 "All available licenses (%(used)d/%(max)d) are in use or reserved by pending invitations. Release "
 "a seat or add classes."
 
-#: project/school.py:998
+#: project/school.py:1096 project/school.py:1262
 #, python-format
 msgid "Aucun siège libre disponible (%(used)d/%(max)d). Libérez une licence ou ajoutez des classes."
 msgstr "No free seats available (%(used)d/%(max)d). Release a license or add classes."
 
-#: project/school.py:1025
+#: project/school.py:1124
 #, python-format
 msgid "%(email)s a été rattaché(e) à %(school)s et bénéficie immédiatement du statut Premium !"
 msgstr "%(email)s has been linked to %(school)s and now has instant Premium access!"
 
-#: project/school.py:1041
+#: project/school.py:1140
 #, python-format
 msgid ""
 "Une invitation est déjà en attente pour %(email)s. Vous pouvez la renvoyer depuis la liste ci-"
 "dessous."
 msgstr "An invitation is already pending for %(email)s. You can resend it from the list below."
 
-#: project/school.py:1051
+#: project/school.py:1150
 #, python-format
 msgid ""
 "Toutes vos licences (%(max)d) sont occupées ou réservées par des invitations en attente. Libérez "
@@ -561,16 +608,16 @@ msgstr ""
 "All %(max)d of your licenses are occupied or reserved by pending invitations. Release a seat, "
 "cancel an invitation, or add classes."
 
-#: project/school.py:1083
+#: project/school.py:1182
 #, python-format
 msgid "Invitation envoyée à %(email)s. Son compte passera automatiquement en Premium dès l'inscription."
 msgstr "Invitation sent to %(email)s. Their account will automatically upgrade to Premium upon sign-up."
 
-#: project/school.py:1104
+#: project/school.py:1203
 msgid "Membre introuvable dans cet établissement."
 msgstr "Member not found in this school."
 
-#: project/school.py:1110
+#: project/school.py:1209
 msgid ""
 "Impossible de libérer la licence du dernier administrateur de l'établissement. Nommez d'abord un "
 "autre directeur/référent."
@@ -578,7 +625,7 @@ msgstr ""
 "Cannot release the license of the last school administrator. Assign another "
 "principal/administrator first."
 
-#: project/school.py:1122
+#: project/school.py:1221
 #, python-format
 msgid ""
 "La licence de %(email)s a été libérée. Ses livres et élèves personnels restent intacts et le "
@@ -587,110 +634,110 @@ msgstr ""
 "%(email)s's license has been released. Their personal books and students remain intact and the "
 "seat is immediately reusable."
 
-#: project/school.py:1147
+#: project/school.py:1246
 msgid "Paramètres invalides."
 msgstr "Invalid parameters."
 
-#: project/school.py:1153
+#: project/school.py:1252
 msgid "L'établissement doit conserver au moins un administrateur (directeur/référent)."
 msgstr "The school must keep at least one administrator (principal/coordinator)."
 
-#: project/school.py:1161
+#: project/school.py:1273
 msgid "Le rôle du membre a été mis à jour."
 msgstr "Member role updated."
 
-#: project/school.py:1183
+#: project/school.py:1295
 msgid "Invitation introuvable."
 msgstr "Invitation not found."
 
-#: project/school.py:1190
+#: project/school.py:1302
 #, python-format
 msgid "L'invitation envoyée à %(email)s a été annulée."
 msgstr "The invitation sent to %(email)s has been canceled."
 
-#: project/school.py:1215
+#: project/school.py:1327
 msgid "Invitation introuvable ou déjà acceptée."
 msgstr "Invitation not found or already accepted."
 
-#: project/school.py:1234
+#: project/school.py:1346
 #, python-format
 msgid "Invitation renvoyée à %(email)s."
 msgstr "Invitation resent to %(email)s."
 
-#: project/school.py:1257
+#: project/school.py:1369
 msgid "Le nom de l'établissement ne peut pas être vide."
 msgstr "The school name cannot be empty."
 
-#: project/school.py:1268
+#: project/school.py:1380
 msgid "Les informations de l'établissement ont été enregistrées."
 msgstr "School information has been saved."
 
-#: project/school.py:1294
+#: project/school.py:1406
 msgid "Ce lien d'invitation est invalide ou a expiré."
 msgstr "This invitation link is invalid or has expired."
 
-#: project/school.py:1298
+#: project/school.py:1410
 msgid "Cette invitation a déjà été acceptée."
 msgstr "This invitation has already been accepted."
 
-#: project/school.py:1306
+#: project/school.py:1418
 msgid ""
 "Cette invitation a expiré. Demandez au directeur de votre établissement de vous en renvoyer une "
 "nouvelle."
 msgstr "This invitation has expired. Please ask your school principal to send you a new one."
 
-#: project/school.py:1315
+#: project/school.py:1427
 msgid "La licence de cet établissement n'est actuellement pas active."
 msgstr "This school's license is not currently active."
 
-#: project/school.py:1323
+#: project/school.py:1436
 #, python-format
 msgid ""
 "Toutes les licences de l'établissement %(name)s sont actuellement occupées. Contactez la "
 "direction."
 msgstr "All licenses for %(name)s are currently occupied. Please contact the school administration."
 
-#: project/school.py:1355
+#: project/school.py:1469
 #, python-format
 msgid "Bienvenue dans l'établissement « %(name)s » ! Votre accès Premium est désormais actif."
 msgstr "Welcome to \"%(name)s\"! Your Premium access is now active."
 
-#: project/school.py:1367
+#: project/school.py:1483
 #, python-format
 msgid "Un compte existe déjà pour %(email)s. Connectez-vous pour rejoindre l'établissement."
 msgstr "An account already exists for %(email)s. Log in to join the school."
 
-#: project/school.py:1379
+#: project/school.py:1495
 msgid "Veuillez indiquer votre nom complet et choisir un mot de passe d'au moins 6 caractères."
 msgstr "Please enter your full name and choose a password of at least 6 characters."
 
-#: project/school.py:1419
+#: project/school.py:1536
 #, python-format
 msgid "Votre compte a été créé et rattaché à « %(name)s » avec accès Premium illimité !"
 msgstr "Your account has been created and linked to \"%(name)s\" with unlimited Premium access!"
 
-#: project/school.py:1451
+#: project/school.py:1570
 msgid "Vous n'appartenez pas à cet établissement."
 msgstr "You do not belong to this school."
 
-#: project/school.py:1468
+#: project/school.py:1587
 msgid "Vous ne pouvez transférer que votre propre bibliothèque de classe."
 msgstr "You can only transfer your own classroom library."
 
-#: project/school.py:1477
+#: project/school.py:1596
 msgid "Veuillez sélectionner un collègue destinataire différent de l'enseignant d'origine."
 msgstr "Please select a recipient colleague different from the source teacher."
 
-#: project/school.py:1488
+#: project/school.py:1607
 msgid "Les deux enseignants doivent être membres actifs du même établissement."
 msgstr "Both teachers must be active members of the same school."
 
-#: project/school.py:1509
+#: project/school.py:1628
 #, python-format
 msgid "Aucun livre à transférer dans la bibliothèque de %(email)s."
 msgstr "No books to transfer from %(email)s's library."
 
-#: project/school.py:1530
+#: project/school.py:1649
 #, python-format
 msgid ""
 "%(books)d livre(s) et %(tags)d étiquette(s) transférés de %(src)s vers %(dst)s, et la licence a "
@@ -699,7 +746,7 @@ msgstr ""
 "%(books)d book(s) and %(tags)d label(s) transferred from %(src)s to %(dst)s, and the license has "
 "been released."
 
-#: project/school.py:1541
+#: project/school.py:1660
 #, python-format
 msgid "%(books)d livre(s) et %(tags)d étiquette(s) transférés avec succès de %(src)s vers %(dst)s."
 msgstr "%(books)d book(s) and %(tags)d label(s) successfully transferred from %(src)s to %(dst)s."
@@ -887,13 +934,13 @@ msgstr "Quickly find answers to your questions"
 msgid "Premiers pas"
 msgstr "Getting started"
 
-#: project/templates/aide.html:197 project/templates/user/dashboard.html:46
+#: project/templates/aide.html:197 project/templates/user/dashboard.html:47
 msgid "Scanner"
 msgstr "Scan"
 
 #: project/templates/aide.html:198 project/templates/emprunt/emprunt.html:15
-#: project/templates/user/dashboard.html:91 project/templates/utils/footer.html:76
-#: project/templates/utils/navbar.html:394
+#: project/templates/user/dashboard.html:92 project/templates/utils/footer.html:76
+#: project/templates/utils/navbar.html:412
 msgid "Emprunts"
 msgstr "Loans"
 
@@ -921,7 +968,7 @@ msgstr ""
 
 #: project/templates/aide.html:221 project/templates/livre/livre.html:25
 #: project/templates/livre/livre.html:61 project/templates/livre/livre_scann.html:8
-#: project/templates/user/dashboard.html:113 project/templates/user/dashboard.html:332
+#: project/templates/user/dashboard.html:114 project/templates/user/dashboard.html:338
 #: project/templates/utils/footer.html:64 project/templates/utils/search_bar.html:37
 msgid "Scanner un livre"
 msgstr "Scan a book"
@@ -930,7 +977,7 @@ msgstr "Scan a book"
 msgid "Saisie manuelle"
 msgstr "Manual entry"
 
-#: project/templates/aide.html:234 project/templates/user/dashboard.html:122
+#: project/templates/aide.html:234 project/templates/user/dashboard.html:123
 msgid "Ajoutez vos élèves"
 msgstr "Add your students"
 
@@ -1437,10 +1484,10 @@ msgstr "Your feedback and bug reports help improve and stabilize the platform fo
 msgid "Compte émetteur :"
 msgstr "Sender account:"
 
-#: project/templates/feedback.html:31 project/templates/school/dashboard.html:79
-#: project/templates/school/dashboard.html:165 project/templates/school/dashboard.html:193
-#: project/templates/school/dashboard.html:207 project/templates/school/dashboard.html:217
-#: project/templates/school/dashboard.html:279
+#: project/templates/feedback.html:31 project/templates/school/dashboard.html:105
+#: project/templates/school/dashboard.html:264 project/templates/school/dashboard.html:282
+#: project/templates/school/dashboard.html:294 project/templates/school/dashboard.html:317
+#: project/templates/school/dashboard.html:366
 msgid "Enseignant"
 msgstr "Teacher"
 
@@ -1585,7 +1632,7 @@ msgstr ""
 
 #: project/templates/index.html:218 project/templates/ressources/charte.html:325
 #: project/templates/ressources/fiches_avis.html:260 project/templates/ressources/livret_pdf.html:575
-#: project/templates/ressources/marque_pages.html:313 project/templates/utils/navbar.html:592
+#: project/templates/ressources/marque_pages.html:313 project/templates/utils/navbar.html:621
 msgid "Essayer gratuitement"
 msgstr "Try for free"
 
@@ -1675,8 +1722,8 @@ msgid ""
 "accès illimité."
 msgstr "Start for free to equip your classroom, or upgrade to Premium to enjoy unlimited access."
 
-#: project/templates/index.html:306 project/templates/user/dashboard.html:157
-#: project/templates/utils/navbar.html:379 project/templates/utils/navbar.html:477
+#: project/templates/index.html:306 project/templates/user/dashboard.html:163
+#: project/templates/utils/navbar.html:383 project/templates/utils/navbar.html:506
 msgid "Version Gratuite"
 msgstr "Free Version"
 
@@ -2810,7 +2857,7 @@ msgid "Auteur non renseigné"
 msgstr "Author not specified"
 
 #: project/templates/archive/detail.html:174 project/templates/archive/print_summary.html:214
-#: project/templates/archive/wizard.html:417 project/templates/user/reglage.html:1172
+#: project/templates/archive/wizard.html:417 project/templates/user/reglage.html:1194
 msgid "prêts"
 msgstr "loans"
 
@@ -2824,8 +2871,8 @@ msgstr "Top readers ranking"
 
 #: project/templates/archive/detail.html:200 project/templates/archive/print_summary.html:232
 #: project/templates/archive/print_summary.html:251 project/templates/archive/wizard.html:441
-#: project/templates/eleve/eleve_list.html:11 project/templates/school/dashboard.html:337
-#: project/templates/school/dashboard.html:344 project/templates/school/dashboard.html:410
+#: project/templates/eleve/eleve_list.html:11 project/templates/school/dashboard.html:424
+#: project/templates/school/dashboard.html:431 project/templates/school/dashboard.html:497
 msgid "livres"
 msgstr "books"
 
@@ -2850,8 +2897,8 @@ msgstr "Books read this year"
 msgid "Date d'archivage"
 msgstr "Archive date"
 
-#: project/templates/archive/detail.html:227 project/templates/school/dashboard.html:199
-#: project/templates/school/dashboard.html:270
+#: project/templates/archive/detail.html:227 project/templates/school/dashboard.html:274
+#: project/templates/school/dashboard.html:357
 msgid "Actions"
 msgstr "Actions"
 
@@ -2890,7 +2937,7 @@ msgid ""
 msgstr "Eligible for funding by your school cooperative, municipal budget, or classroom funds."
 
 #: project/templates/archive/detail.html:286 project/templates/livre/livre_scann.html:647
-#: project/templates/ressources/livret_pdf.html:504 project/templates/user/reglage.html:1652
+#: project/templates/ressources/livret_pdf.html:504 project/templates/user/reglage.html:1674
 msgid "Fermer"
 msgstr "Close"
 
@@ -2918,9 +2965,9 @@ msgstr "Students archived during this closing will be automatically reactivated 
 #: project/templates/eleve/eleve_info.html:252 project/templates/livre/livre_ajout.html:155
 #: project/templates/livre/livre_edit.html:158 project/templates/livre/livre_edit.html:185
 #: project/templates/livre/livre_info.html:145 project/templates/livre/livre_info.html:310
-#: project/templates/school/dashboard.html:301 project/templates/user/reglage.html:1427
-#: project/templates/user/reglage.html:1454 project/templates/user/reglage.html:1475
-#: project/templates/user/reglage.html:1503
+#: project/templates/school/dashboard.html:388 project/templates/user/reglage.html:1449
+#: project/templates/user/reglage.html:1476 project/templates/user/reglage.html:1497
+#: project/templates/user/reglage.html:1525
 msgid "Annuler"
 msgstr "Cancel"
 
@@ -2987,7 +3034,7 @@ msgstr "Certified on"
 msgid "Signature de l'enseignant(e) :"
 msgstr "Teacher's signature:"
 
-#: project/templates/archive/wizard.html:4 project/templates/user/reglage.html:1122
+#: project/templates/archive/wizard.html:4 project/templates/user/reglage.html:1144
 msgid "Clôturer l'année scolaire"
 msgstr "Close the school year"
 
@@ -3089,7 +3136,7 @@ msgid "Marquer comme retourné aujourd'hui"
 msgstr "Mark as returned today"
 
 #: project/templates/archive/wizard.html:283 project/templates/emprunt/_loan_row.html:36
-#: project/templates/user/dashboard.html:289
+#: project/templates/user/dashboard.html:295
 msgid "Rendre"
 msgstr "Return"
 
@@ -3293,7 +3340,7 @@ msgstr "Remember me"
 
 #: project/templates/auth/login.html:107 project/templates/auth/reset_password.html:89
 #: project/templates/auth/reset_password_request.html:83 project/templates/auth/signup.html:221
-#: project/templates/school/order.html:112 project/templates/utils/navbar.html:589
+#: project/templates/school/order.html:148 project/templates/utils/navbar.html:618
 msgid "Se connecter"
 msgstr "Log In"
 
@@ -3399,7 +3446,7 @@ msgstr "Reading illustration"
 msgid "Conçu avec soin pour les professeurs des écoles et leurs élèves."
 msgstr "Carefully crafted for primary school teachers and their students."
 
-#: project/templates/auth/signup.html:171 project/templates/school/order.html:113
+#: project/templates/auth/signup.html:171 project/templates/school/order.html:149
 msgid "Créer un compte"
 msgstr "Create an account"
 
@@ -3939,19 +3986,19 @@ msgstr "Mobile version"
 msgid "Professeures"
 msgstr "Teachers"
 
-#: project/templates/components/stats_counter.html:13 project/templates/school/dashboard.html:196
-#: project/templates/user/dashboard.html:202 project/templates/utils/footer.html:52
-#: project/templates/utils/navbar.html:386
+#: project/templates/components/stats_counter.html:13 project/templates/school/dashboard.html:267
+#: project/templates/user/dashboard.html:208 project/templates/utils/footer.html:52
+#: project/templates/utils/navbar.html:404
 msgid "Livres"
 msgstr "Books"
 
-#: project/templates/components/stats_counter.html:19 project/templates/user/dashboard.html:216
-#: project/templates/user/dashboard.html:542 project/templates/utils/footer.html:60
-#: project/templates/utils/navbar.html:390
+#: project/templates/components/stats_counter.html:19 project/templates/school/dashboard.html:269
+#: project/templates/user/dashboard.html:222 project/templates/user/dashboard.html:548
+#: project/templates/utils/footer.html:60 project/templates/utils/navbar.html:408
 msgid "Élèves"
 msgstr "Students"
 
-#: project/templates/components/stats_counter.html:25
+#: project/templates/components/stats_counter.html:25 project/templates/school/dashboard.html:270
 msgid "Prêts"
 msgstr "Loans"
 
@@ -3973,8 +4020,8 @@ msgid "Mes élèves"
 msgstr "My students"
 
 #: project/templates/eleve/eleve.html:20 project/templates/eleve/eleve_add.html:8
-#: project/templates/eleve/eleve_add.html:36 project/templates/user/dashboard.html:125
-#: project/templates/user/dashboard.html:365
+#: project/templates/eleve/eleve_add.html:36 project/templates/user/dashboard.html:126
+#: project/templates/user/dashboard.html:371
 msgid "Ajouter un élève"
 msgstr "Add a student"
 
@@ -4022,7 +4069,7 @@ msgstr "Student's last name"
 msgid "Prénom de l'élève"
 msgstr "Student's first name"
 
-#: project/templates/eleve/eleve_add.html:81 project/templates/user/dashboard.html:71
+#: project/templates/eleve/eleve_add.html:81 project/templates/user/dashboard.html:72
 msgid "Ajouter"
 msgstr "Add"
 
@@ -4267,7 +4314,7 @@ msgstr "Returned"
 msgid "Emprunté du"
 msgstr "Loaned from"
 
-#: project/templates/emprunt/_loan_row.html:52 project/templates/user/dashboard.html:382
+#: project/templates/emprunt/_loan_row.html:52 project/templates/user/dashboard.html:388
 msgid "au"
 msgstr "to"
 
@@ -4573,7 +4620,7 @@ msgid ""
 "complète."
 msgstr "To keep expanding your collection without any limits all year long, explore the full plan."
 
-#: project/templates/livre/livre.html:47 project/templates/user/dashboard.html:192
+#: project/templates/livre/livre.html:47 project/templates/user/dashboard.html:198
 msgid "Passer en illimité"
 msgstr "Go unlimited"
 
@@ -4692,7 +4739,7 @@ msgid "Ajouter une étiquette ou une catégorie"
 msgstr "Add a tag or category"
 
 #: project/templates/livre/livre_ajout.html:151 project/templates/livre/livre_edit.html:154
-#: project/templates/school/dashboard.html:512 project/templates/user/reglage.html:1431
+#: project/templates/school/dashboard.html:599 project/templates/user/reglage.html:1453
 msgid "Enregistrer"
 msgstr "Save"
 
@@ -4771,7 +4818,7 @@ msgstr "Currently loaned to"
 msgid "Rendre le livre"
 msgstr "Return book"
 
-#: project/templates/livre/livre_info.html:107 project/templates/user/dashboard.html:278
+#: project/templates/livre/livre_info.html:107 project/templates/user/dashboard.html:284
 #, python-format
 msgid "En retard de %(days)s jour(s)"
 msgstr "%(days)s day(s) overdue"
@@ -4828,7 +4875,7 @@ msgid "1 mois"
 msgstr "1 month"
 
 #: project/templates/livre/livre_info.html:190 project/templates/livre/livre_scann.html:550
-#: project/templates/user/reglage.html:1025
+#: project/templates/user/reglage.html:1047
 msgid "jours"
 msgstr "days"
 
@@ -4861,12 +4908,12 @@ msgid "Supprimer cet historique"
 msgstr "Delete this history entry"
 
 #: project/templates/livre/livre_list.html:30 project/templates/livre/livre_list.html:56
-#: project/templates/user/dashboard.html:311
+#: project/templates/user/dashboard.html:317
 msgid "Prêté"
 msgstr "Loaned"
 
 #: project/templates/livre/livre_list.html:30 project/templates/livre/livre_list.html:56
-#: project/templates/user/dashboard.html:311
+#: project/templates/user/dashboard.html:317
 msgid "fois"
 msgstr "times"
 
@@ -4964,7 +5011,7 @@ msgstr "How to scan a book?"
 msgid "pour voir le verso (4ème de couverture)"
 msgstr "to see the back cover"
 
-#: project/templates/livre/livre_scann.html:782 project/templates/user/dashboard.html:444
+#: project/templates/livre/livre_scann.html:782 project/templates/user/dashboard.html:450
 msgid "Le"
 msgstr "On"
 
@@ -6001,7 +6048,7 @@ msgstr "Select from my class"
 msgid "Saisie libre / Autre élève"
 msgstr "Freeform entry / Other student"
 
-#: project/templates/ressources/diplome.html:80 project/templates/user/dashboard.html:350
+#: project/templates/ressources/diplome.html:80 project/templates/user/dashboard.html:356
 msgid "livres lus"
 msgstr "books read"
 
@@ -6029,8 +6076,8 @@ msgstr "Next"
 msgid "Diplômes générés pour chacun des"
 msgstr "Diplomas generated for each of the"
 
-#: project/templates/ressources/diplome.html:106 project/templates/user/reglage.html:1135
-#: project/templates/user/reglage.html:1171
+#: project/templates/ressources/diplome.html:106 project/templates/user/reglage.html:1157
+#: project/templates/user/reglage.html:1193
 msgid "élèves"
 msgstr "students"
 
@@ -6124,8 +6171,8 @@ msgstr "School / Class"
 msgid "Classe de CM1-B"
 msgstr "Class 4B"
 
-#: project/templates/ressources/diplome.html:183 project/templates/school/dashboard.html:397
-#: project/templates/school/dashboard.html:433
+#: project/templates/ressources/diplome.html:183 project/templates/school/dashboard.html:484
+#: project/templates/school/dashboard.html:520
 msgid "Date"
 msgstr "Date"
 
@@ -8506,7 +8553,7 @@ msgid ""
 "établissement."
 msgstr "Create your teacher account in 30 seconds to activate your school license immediately."
 
-#: project/templates/school/accept_invitation.html:60 project/templates/user/reglage.html:983
+#: project/templates/school/accept_invitation.html:60 project/templates/user/reglage.html:1005
 msgid "Adresse e-mail"
 msgstr "Email address"
 
@@ -8530,72 +8577,124 @@ msgstr "At least 6 characters"
 msgid "Créer mon compte & Activer Premium"
 msgstr "Create my account & Activate Premium"
 
-#: project/templates/school/dashboard.html:5 project/templates/utils/navbar.html:485
+#: project/templates/school/dashboard.html:5 project/templates/utils/navbar.html:514
 msgid "Mon École & Licences"
 msgstr "My School & Licenses"
 
-#: project/templates/school/dashboard.html:9 project/templates/utils/navbar.html:405
+#: project/templates/school/dashboard.html:9 project/templates/utils/navbar.html:391
+#: project/templates/utils/navbar.html:421 project/templates/utils/navbar.html:430
 msgid "Mon École"
 msgstr "My School"
 
-#: project/templates/school/dashboard.html:64
+#: project/templates/school/dashboard.html:60
+#, python-format
+msgid "Dépassement du nombre de licences : %(used)d classes actives pour %(max)d licences payées"
+msgstr "License limit exceeded: %(used)d active classes for %(max)d paid licenses"
+
+#: project/templates/school/dashboard.html:63
+#, python-format
+msgid ""
+"Veuillez libérer %(over)d licence(s) ou augmenter le nombre de classes de votre abonnement pour "
+"attribuer de nouveaux sièges."
+msgstr "Please release %(over)d license(s) or increase your subscription class count to assign new seats."
+
+#: project/templates/school/dashboard.html:88
 msgid "Licence Établissement Active"
 msgstr "Active School License"
 
-#: project/templates/school/dashboard.html:68
+#: project/templates/school/dashboard.html:92
 msgid "Accès anticipé 30j (En attente de règlement)"
 msgstr "30-day early access (Awaiting payment)"
 
-#: project/templates/school/dashboard.html:72
+#: project/templates/school/dashboard.html:96
 msgid "Licence expirée"
 msgstr "License expired"
 
-#: project/templates/school/dashboard.html:77 project/templates/school/dashboard.html:166
-#: project/templates/school/dashboard.html:215 project/templates/school/dashboard.html:279
+#: project/templates/school/dashboard.html:101 project/templates/school/dashboard.html:290
+#: project/templates/school/dashboard.html:319
+msgid "Gestionnaire (0 siège)"
+msgstr "Manager (0 seats)"
+
+#: project/templates/school/dashboard.html:103 project/templates/school/dashboard.html:292
+#: project/templates/school/dashboard.html:366
 msgid "Directeur / Référent"
 msgstr "Principal / Coordinator"
 
-#: project/templates/school/dashboard.html:87
+#: project/templates/school/dashboard.html:113
 #, python-format
 msgid "Échéance : %(date)s"
 msgstr "Expires: %(date)s"
 
-#: project/templates/school/dashboard.html:88 project/templates/user/reglage.html:719
+#: project/templates/school/dashboard.html:114 project/templates/user/reglage.html:719
 msgid "jours restants"
 msgstr "days remaining"
 
-#: project/templates/school/dashboard.html:99
+#: project/templates/school/dashboard.html:125
 msgid "Gérer / Ajouter des classes (Stripe)"
 msgstr "Manage / Add classes (Stripe)"
 
-#: project/templates/school/dashboard.html:105
+#: project/templates/school/dashboard.html:131
 msgid "Renouveler / Ajouter des licences"
 msgstr "Renew / Add licenses"
 
-#: project/templates/school/dashboard.html:110
+#: project/templates/school/dashboard.html:136
 msgid "DPA RGPD (PDF)"
 msgstr "GDPR DPA (PDF)"
 
-#: project/templates/school/dashboard.html:121
+#: project/templates/school/dashboard.html:144
+msgid "Activer aussi ma classe (1 siège)"
+msgstr "Also activate my classroom (1 seat)"
+
+#: project/templates/school/dashboard.html:157
 #, python-format
 msgid "%(used)d / %(max)d licences utilisées"
 msgstr "%(used)d / %(max)d licenses used"
 
-#: project/templates/school/dashboard.html:126
+#: project/templates/school/dashboard.html:159
+#, python-format
+msgid "+ %(mgr)d gestionnaire(s) sans classe"
+msgstr "+ %(mgr)d non-teaching manager(s)"
+
+#: project/templates/school/dashboard.html:165
 #, python-format
 msgid "%(count)d invitation(s) en attente"
 msgstr "%(count)d pending invitation(s)"
 
-#: project/templates/school/dashboard.html:130
+#: project/templates/school/dashboard.html:169
 #, python-format
 msgid "%(avail)d siège(s) libre(s)"
 msgstr "%(avail)d available seat(s)"
 
-#: project/templates/school/dashboard.html:145
+#: project/templates/school/dashboard.html:185
+msgid "Livres dans l'école"
+msgstr "Books across the school"
+
+#: project/templates/school/dashboard.html:188
+msgid "Catalogue cumulé des classes"
+msgstr "Combined classroom catalog"
+
+#: project/templates/school/dashboard.html:194
+msgid "Élèves actifs"
+msgstr "Active students"
+
+#: project/templates/school/dashboard.html:197
+msgid "Données agrégées (aucun nom visible)"
+msgstr "Aggregated data (no names shown)"
+
+#: project/templates/school/dashboard.html:203 project/templates/user/dashboard.html:181
+msgid "Prêts enregistrés"
+msgstr "Recorded loans"
+
+#: project/templates/school/dashboard.html:206
+#, python-format
+msgid "%(active)d prêt(s) en cours"
+msgstr "%(active)d active loan(s)"
+
+#: project/templates/school/dashboard.html:215
 msgid "Attribuer une licence ou inviter un enseignant"
 msgstr "Assign a license or invite a teacher"
 
-#: project/templates/school/dashboard.html:148
+#: project/templates/school/dashboard.html:218
 msgid ""
 "Saisissez l'adresse e-mail de votre collègue. S'il possède déjà un compte, il passe Premium "
 "instantanément ; sinon, il reçoit un lien d'invitation sécurisé."
@@ -8603,40 +8702,56 @@ msgstr ""
 "Enter your colleague's email address. If they already have an account, they get Premium "
 "instantly; otherwise, they receive a secure invitation link."
 
-#: project/templates/school/dashboard.html:157
+#: project/templates/school/dashboard.html:227
 msgid "prenom.nom@ac-academie.fr ou @edu-vd.ch"
 msgstr "firstname.lastname@school.edu"
 
-#: project/templates/school/dashboard.html:174
+#: project/templates/school/dashboard.html:235
+msgid "Enseignant (1 siège)"
+msgstr "Teacher (1 seat)"
+
+#: project/templates/school/dashboard.html:236
+msgid "Directeur avec classe (1 siège)"
+msgstr "Principal with classroom (1 seat)"
+
+#: project/templates/school/dashboard.html:237
+msgid "Gestionnaire / Mairie sans classe (0 siège)"
+msgstr "Manager / Municipality without classroom (0 seats)"
+
+#: project/templates/school/dashboard.html:245
 msgid "Attribuer / Inviter"
 msgstr "Assign / Invite"
 
-#: project/templates/school/dashboard.html:186
+#: project/templates/school/dashboard.html:257
 #, python-format
 msgid "Enseignants rattachés (%(count)d)"
 msgstr "Linked teachers (%(count)d)"
 
-#: project/templates/school/dashboard.html:194
+#: project/templates/school/dashboard.html:265
 msgid "E-mail"
 msgstr "Email"
 
-#: project/templates/school/dashboard.html:195 project/templates/school/dashboard.html:268
+#: project/templates/school/dashboard.html:266 project/templates/school/dashboard.html:355
 msgid "Rôle"
 msgstr "Role"
 
-#: project/templates/school/dashboard.html:197
+#: project/templates/school/dashboard.html:272
 msgid "Ajouté le"
 msgstr "Added on"
 
-#: project/templates/school/dashboard.html:209
+#: project/templates/school/dashboard.html:284
 msgid "Vous"
 msgstr "You"
 
-#: project/templates/school/dashboard.html:231
+#: project/templates/school/dashboard.html:316
 msgid "Changer le rôle"
 msgstr "Change role"
 
-#: project/templates/school/dashboard.html:238
+#: project/templates/school/dashboard.html:318
+msgid "Directeur (1 siège)"
+msgstr "Principal (1 seat)"
+
+#: project/templates/school/dashboard.html:325
 msgid ""
 "Libérer la licence de cet enseignant ? Aucune de ses données personnelles ne sera supprimée ; son"
 " compte repassera simplement en formule gratuite et le siège sera immédiatement libre."
@@ -8644,40 +8759,40 @@ msgstr ""
 "Release this teacher's license? None of their personal data will be deleted; their account will "
 "simply return to the free plan and the seat will be immediately available."
 
-#: project/templates/school/dashboard.html:241
+#: project/templates/school/dashboard.html:328
 msgid "Impossible de retirer le dernier administrateur"
 msgstr "Cannot remove the last administrator"
 
-#: project/templates/school/dashboard.html:243
-msgid "Libérer la licence"
-msgstr "Release license"
+#: project/templates/school/dashboard.html:330
+msgid "Libérer"
+msgstr "Release"
 
-#: project/templates/school/dashboard.html:261
+#: project/templates/school/dashboard.html:348
 #, python-format
 msgid "Invitations en attente (%(count)d)"
 msgstr "Pending invitations (%(count)d)"
 
-#: project/templates/school/dashboard.html:267
+#: project/templates/school/dashboard.html:354
 msgid "E-mail invité"
 msgstr "Invited email"
 
-#: project/templates/school/dashboard.html:269
+#: project/templates/school/dashboard.html:356
 msgid "Expire le"
 msgstr "Expires on"
 
-#: project/templates/school/dashboard.html:288
+#: project/templates/school/dashboard.html:375
 msgid "Copier le lien"
 msgstr "Copy link"
 
-#: project/templates/school/dashboard.html:294
+#: project/templates/school/dashboard.html:381
 msgid "Renvoyer"
 msgstr "Resend"
 
-#: project/templates/school/dashboard.html:319
+#: project/templates/school/dashboard.html:406
 msgid "Transférer une bibliothèque de classe au successeur"
 msgstr "Transfer a classroom library to a successor"
 
-#: project/templates/school/dashboard.html:322
+#: project/templates/school/dashboard.html:409
 msgid ""
 "Lors d'un changement de classe ou d'une mutation, transférez en 1 clic tous les livres, codes-"
 "barres et étiquettes/bacs vers le compte du nouvel enseignant. Conformément au RGPD, aucune "
@@ -8686,133 +8801,133 @@ msgstr ""
 "During a classroom change or transfer, move all books, barcodes, and labels/bins in 1 click to "
 "the new teacher's account. In compliance with GDPR, no student personal data is transferred."
 
-#: project/templates/school/dashboard.html:326
+#: project/templates/school/dashboard.html:413
 msgid "Confirmer le transfert de tous les livres et étiquettes vers le collègue sélectionné ?"
 msgstr "Confirm transferring all books and labels to the selected colleague?"
 
-#: project/templates/school/dashboard.html:331
+#: project/templates/school/dashboard.html:418
 msgid "De (enseignant partant)"
 msgstr "From (departing teacher)"
 
-#: project/templates/school/dashboard.html:350
+#: project/templates/school/dashboard.html:437
 msgid "Vers (successeur dans l'école)"
 msgstr "To (successor in the school)"
 
-#: project/templates/school/dashboard.html:353
+#: project/templates/school/dashboard.html:440
 msgid "Choisir un collègue..."
 msgstr "Choose a colleague..."
 
-#: project/templates/school/dashboard.html:367
+#: project/templates/school/dashboard.html:454
 msgid "Note de passation (facultatif)"
 msgstr "Handover note (optional)"
 
-#: project/templates/school/dashboard.html:368
+#: project/templates/school/dashboard.html:455
 msgid "Ex : Fonds classe CE1 — Rentrée 2026"
 msgstr "E.g. Grade 2 class library — Fall 2026"
 
-#: project/templates/school/dashboard.html:377
+#: project/templates/school/dashboard.html:464
 msgid "Libérer automatiquement la licence de l'enseignant partant juste après le transfert"
 msgstr "Automatically release the departing teacher's license right after the transfer"
 
-#: project/templates/school/dashboard.html:384
+#: project/templates/school/dashboard.html:471
 msgid "Transférer la bibliothèque de classe"
 msgstr "Transfer classroom library"
 
-#: project/templates/school/dashboard.html:391
+#: project/templates/school/dashboard.html:478
 msgid "Journal d'audit des passations de classe"
 msgstr "Classroom handover audit log"
 
-#: project/templates/school/dashboard.html:398
+#: project/templates/school/dashboard.html:485
 msgid "De"
 msgstr "From"
 
-#: project/templates/school/dashboard.html:399
+#: project/templates/school/dashboard.html:486
 msgid "Vers"
 msgstr "To"
 
-#: project/templates/school/dashboard.html:400
+#: project/templates/school/dashboard.html:487
 msgid "Volume transféré"
 msgstr "Transferred volume"
 
-#: project/templates/school/dashboard.html:401
+#: project/templates/school/dashboard.html:488
 msgid "Note"
 msgstr "Note"
 
-#: project/templates/school/dashboard.html:410
+#: project/templates/school/dashboard.html:497
 msgid "étiquettes"
 msgstr "labels"
 
-#: project/templates/school/dashboard.html:427
+#: project/templates/school/dashboard.html:514
 msgid "Factures de l'établissement"
 msgstr "School invoices"
 
-#: project/templates/school/dashboard.html:434
+#: project/templates/school/dashboard.html:521
 msgid "Licences"
 msgstr "Licenses"
 
-#: project/templates/school/dashboard.html:435
+#: project/templates/school/dashboard.html:522
 msgid "Montant HT"
 msgstr "Net amount"
 
-#: project/templates/school/dashboard.html:436
+#: project/templates/school/dashboard.html:523
 msgid "Statut"
 msgstr "Status"
 
-#: project/templates/school/dashboard.html:437
+#: project/templates/school/dashboard.html:524
 msgid "Documents"
 msgstr "Documents"
 
-#: project/templates/school/dashboard.html:444 project/templates/school/order.html:97
-#: project/templates/school/order.html:321 project/templates/school/quote.html:100
-#: project/templates/school/quote.html:234
+#: project/templates/school/dashboard.html:531 project/templates/school/order.html:107
+#: project/templates/school/order.html:359 project/templates/school/quote.html:109
+#: project/templates/school/quote.html:243
 msgid "classes"
 msgstr "classes"
 
-#: project/templates/school/dashboard.html:448
+#: project/templates/school/dashboard.html:535
 #: project/templates/subscription/facture_ecole_confirmation.html:105
 msgid "Payée"
 msgstr "Paid"
 
-#: project/templates/school/dashboard.html:450
+#: project/templates/school/dashboard.html:537
 #, python-format
 msgid "En attente (échéance %(date)s)"
 msgstr "Pending (due %(date)s)"
 
-#: project/templates/school/dashboard.html:458
+#: project/templates/school/dashboard.html:545
 msgid "Lien de paiement"
 msgstr "Payment link"
 
-#: project/templates/school/dashboard.html:480
+#: project/templates/school/dashboard.html:567
 msgid "Modifier les coordonnées de l'établissement"
 msgstr "Edit school details"
 
-#: project/templates/school/dashboard.html:486 project/templates/school/order.html:228
+#: project/templates/school/dashboard.html:573 project/templates/school/order.html:266
 msgid "Nom de l'établissement"
 msgstr "School name"
 
-#: project/templates/school/dashboard.html:490
+#: project/templates/school/dashboard.html:577
 msgid "Ville / Commune"
 msgstr "City / Municipality"
 
-#: project/templates/school/dashboard.html:494 project/templates/school/dpa.html:105
-#: project/templates/school/order.html:157 project/templates/school/order.html:244
-#: project/templates/school/quote.html:150
+#: project/templates/school/dashboard.html:581 project/templates/school/dpa.html:105
+#: project/templates/school/order.html:194 project/templates/school/order.html:282
+#: project/templates/school/quote.html:159
 msgid "Pays"
 msgstr "Country"
 
-#: project/templates/school/dashboard.html:498
+#: project/templates/school/dashboard.html:585
 msgid "Adresse"
 msgstr "Address"
 
-#: project/templates/school/dashboard.html:502
+#: project/templates/school/dashboard.html:589
 msgid "E-mail facturation"
 msgstr "Billing email"
 
-#: project/templates/school/dashboard.html:506 project/templates/school/order.html:183
+#: project/templates/school/dashboard.html:593 project/templates/school/order.html:220
 msgid "SIRET / IDE / TVA"
 msgstr "Tax ID / VAT / UID"
 
-#: project/templates/school/dashboard.html:528
+#: project/templates/school/dashboard.html:615
 msgid "Copié !"
 msgstr "Copied!"
 
@@ -8948,15 +9063,15 @@ msgstr ""
 msgid "Pack Établissement"
 msgstr "School Pack"
 
-#: project/templates/school/order.html:41
+#: project/templates/school/order.html:51
 msgid "Offre B2B Écoles, RPI & Communes"
 msgstr "B2B Offer for Schools & Municipalities"
 
-#: project/templates/school/order.html:44
+#: project/templates/school/order.html:54
 msgid "Pack Établissement — Licences multi-classes"
 msgstr "School Pack — Multi-class licenses"
 
-#: project/templates/school/order.html:47
+#: project/templates/school/order.html:57
 msgid ""
 "Un tarif unique et dégressif de 25.- CHF / 25 € par classe et par an dès 5 classes, avec gestion "
 "autonome des remplacements et transfert de bibliothèque en 1 clic."
@@ -8964,74 +9079,94 @@ msgstr ""
 "A single discounted rate of 25 CHF / 25 € per class per year from 5 classes, with self-service "
 "teacher replacements and 1-click library handover."
 
-#: project/templates/school/order.html:56
+#: project/templates/school/order.html:66
 #, python-format
 msgid "Vous administrez déjà : %(name)s (%(used)d/%(max)d licences)"
 msgstr "You already administer: %(name)s (%(used)d/%(max)d licenses)"
 
-#: project/templates/school/order.html:59
+#: project/templates/school/order.html:69
 msgid ""
 "Vous pouvez renouveler ou augmenter le nombre de licences ci-dessous, ou retourner sur votre "
 "tableau de bord."
 msgstr "You can renew or increase your license count below, or return to your dashboard."
 
-#: project/templates/school/order.html:64 project/templates/user/reglage.html:743
+#: project/templates/school/order.html:74 project/templates/user/reglage.html:743
 msgid "Mon espace École"
 msgstr "My School space"
 
-#: project/templates/school/order.html:74
+#: project/templates/school/order.html:84
 msgid "1. Nombre de classes / licences"
 msgstr "1. Number of classes / licenses"
 
-#: project/templates/school/order.html:82
+#: project/templates/school/order.html:92
 #, python-format
 msgid "Minimum %(min)d classes (ajustable à tout moment)."
 msgstr "Minimum %(min)d classes (adjustable anytime)."
 
-#: project/templates/school/order.html:85
+#: project/templates/school/order.html:95
 msgid "2. Devise"
 msgstr "2. Currency"
 
-#: project/templates/school/order.html:88
+#: project/templates/school/order.html:98
 msgid "Euros (€) — UE / France / Belgique"
 msgstr "Euros (€) — EU / France / Belgium"
 
-#: project/templates/school/order.html:89 project/templates/school/quote.html:82
+#: project/templates/school/order.html:99 project/templates/school/quote.html:91
 msgid "Francs suisses (CHF) — Suisse"
 msgstr "Swiss Francs (CHF) — Switzerland"
 
-#: project/templates/school/order.html:92
+#: project/templates/school/order.html:102
 msgid "25.00 € ou 25.00 CHF HT / classe / an."
 msgstr "25.00 € or 25.00 CHF net / class / year."
 
-#: project/templates/school/order.html:95
+#: project/templates/school/order.html:105
 msgid "Montant annuel total net HT"
 msgstr "Total annual net amount"
 
-#: project/templates/school/order.html:97 project/templates/school/order.html:321
-#: project/templates/school/quote.html:100 project/templates/school/quote.html:234
+#: project/templates/school/order.html:107 project/templates/school/order.html:359
+#: project/templates/school/quote.html:109 project/templates/school/quote.html:243
 #: project/templates/subscription/paiement.html:231 project/templates/subscription/tarifs.html:368
 #: project/templates/subscription/tarifs.html:485
 msgid "an"
 msgstr "year"
 
-#: project/templates/school/order.html:106
+#: project/templates/school/order.html:113
+msgid "3. Votre profil dans l'établissement"
+msgstr "3. Your role in the school"
+
+#: project/templates/school/order.html:119
+msgid "Direction / Mairie / Secrétariat sans classe (0 licence utilisée)"
+msgstr "Principal / Municipality / Office without classroom (0 licenses used)"
+
+#: project/templates/school/order.html:120
+msgid "Vous pilotez les licences et les statistiques sans consommer de siège enseignant."
+msgstr "Manage licenses and school statistics without consuming a teacher seat."
+
+#: project/templates/school/order.html:128
+msgid "Directeur / Référent avec ma propre classe (1 licence utilisée)"
+msgstr "Principal / Coordinator with my own classroom (1 license used)"
+
+#: project/templates/school/order.html:129
+msgid "Vous gérez l'établissement et votre propre bibliothèque de classe."
+msgstr "Manage the school and your own classroom library."
+
+#: project/templates/school/order.html:142
 msgid "Connectez-vous ou créez votre compte directeur / référent"
 msgstr "Log in or create your principal / coordinator account"
 
-#: project/templates/school/order.html:108
+#: project/templates/school/order.html:144
 msgid "Vous serez automatiquement désigné(e) administrateur de l'espace École pour inviter vos collègues."
 msgstr "You will automatically be assigned as administrator of the School space to invite your colleagues."
 
-#: project/templates/school/order.html:125
+#: project/templates/school/order.html:161
 msgid "Recommandé — Mairies, OCCE, Secrétariats"
 msgstr "Recommended — Municipalities, School Boards, Offices"
 
-#: project/templates/school/order.html:127
+#: project/templates/school/order.html:163
 msgid "Facture administrative / Virement (30j)"
 msgstr "Administrative invoice / Bank transfer (30 days)"
 
-#: project/templates/school/order.html:129
+#: project/templates/school/order.html:165
 #, python-format
 msgid ""
 "Débloquez immédiatement votre établissement et toutes ses licences pendant %(days)d jours (accès "
@@ -9042,63 +9177,63 @@ msgstr ""
 "municipality or office settles the invoice by SEPA transfer or purchase order. No automatic "
 "renewal."
 
-#: project/templates/school/order.html:141
+#: project/templates/school/order.html:178
 msgid "Nom de l'école / mairie / coopérative"
 msgstr "School / municipality / cooperative name"
 
-#: project/templates/school/order.html:144
+#: project/templates/school/order.html:181
 msgid "Ex : Groupe scolaire Jules Ferry"
 msgstr "E.g. Jules Ferry School District"
 
-#: project/templates/school/order.html:149 project/templates/school/order.html:236
+#: project/templates/school/order.html:186 project/templates/school/order.html:274
 msgid "Commune / Ville"
 msgstr "City / Municipality"
 
-#: project/templates/school/order.html:152
+#: project/templates/school/order.html:189
 msgid "Ex : Lyon / Lausanne"
 msgstr "E.g. Lyon / Lausanne"
 
-#: project/templates/school/order.html:171
+#: project/templates/school/order.html:208
 msgid "Adresse complète de facturation"
 msgstr "Full billing address"
 
-#: project/templates/school/order.html:173
+#: project/templates/school/order.html:210
 msgid "Numéro, rue, code postal, ville"
 msgstr "Number, street, postal code, city"
 
-#: project/templates/school/order.html:176
+#: project/templates/school/order.html:213
 msgid "E-mail de facturation (Secrétariat / Mairie)"
 msgstr "Billing email (School office / Municipality)"
 
-#: project/templates/school/order.html:179
+#: project/templates/school/order.html:216
 msgid "comptabilite@mairie.fr"
 msgstr "billing@school-district.org"
 
-#: project/templates/school/order.html:186 project/templates/school/order.html:190
+#: project/templates/school/order.html:223 project/templates/school/order.html:227
 msgid "Optionnel"
 msgstr "Optional"
 
-#: project/templates/school/order.html:189
+#: project/templates/school/order.html:226
 msgid "Réf. Bon de commande / Chorus"
 msgstr "PO Reference / Order No."
 
-#: project/templates/school/order.html:197
+#: project/templates/school/order.html:234
 msgid "Émettre la facture & Débloquer 30 jours"
 msgstr "Issue invoice & Unlock 30 days"
 
-#: project/templates/school/order.html:201
+#: project/templates/school/order.html:238
 msgid "Se connecter pour commander sur facture"
 msgstr "Log in to order by invoice"
 
-#: project/templates/school/order.html:212
+#: project/templates/school/order.html:249
 msgid "Paiement immédiat par carte"
 msgstr "Instant card payment"
 
-#: project/templates/school/order.html:214
+#: project/templates/school/order.html:251
 msgid "Carte bancaire d'établissement"
 msgstr "School credit/debit card"
 
-#: project/templates/school/order.html:216
+#: project/templates/school/order.html:253
 msgid ""
 "Réglez immédiatement via Stripe Checkout avec quantités ajustables (minimum 5 classes). Vous "
 "pourrez ajouter ou retirer des classes à tout moment depuis le portail de facturation."
@@ -9106,55 +9241,55 @@ msgstr ""
 "Pay immediately via Stripe Checkout with adjustable quantities (minimum 5 classes). You can add "
 "or remove classes anytime from the billing portal."
 
-#: project/templates/school/order.html:231
+#: project/templates/school/order.html:269
 msgid "Ex : École primaire Saint-Exupéry"
 msgstr "E.g. Saint-Exupéry Primary School"
 
-#: project/templates/school/order.html:239
+#: project/templates/school/order.html:277
 msgid "Ex : Genève / Nantes"
 msgstr "E.g. Geneva / Nantes"
 
-#: project/templates/school/order.html:258
+#: project/templates/school/order.html:296
 msgid "Adresse (facultatif)"
 msgstr "Address (optional)"
 
-#: project/templates/school/order.html:261
+#: project/templates/school/order.html:299
 msgid "Adresse de l'école"
 msgstr "School address"
 
-#: project/templates/school/order.html:266
+#: project/templates/school/order.html:304
 msgid "Activation immédiate de l'espace Directeur & des licences"
 msgstr "Instant activation of the Principal space & licenses"
 
-#: project/templates/school/order.html:267
+#: project/templates/school/order.html:305
 msgid "Facture acquittée PDF avec SIRET / IDE disponible instantanément"
 msgstr "Paid PDF invoice with Tax ID / VAT available immediately"
 
-#: project/templates/school/order.html:268
+#: project/templates/school/order.html:306
 msgid "Ajout de classes supplémentaires possible en cours d'année"
 msgstr "Add extra classes anytime during the school year"
 
-#: project/templates/school/order.html:275
+#: project/templates/school/order.html:313
 msgid "Payer par carte via Stripe"
 msgstr "Pay by card via Stripe"
 
-#: project/templates/school/order.html:279
+#: project/templates/school/order.html:317
 msgid "Se connecter pour payer par carte"
 msgstr "Log in to pay by card"
 
-#: project/templates/school/order.html:291
+#: project/templates/school/order.html:329
 msgid "Besoin de faire valider le projet avant commande ?"
 msgstr "Need approval before placing an order?"
 
-#: project/templates/school/order.html:292
+#: project/templates/school/order.html:330
 msgid "Téléchargez nos documents institutionnels officiels au format PDF en 1 clic."
 msgstr "Download our official institutional PDF documents in 1 click."
 
-#: project/templates/school/order.html:297
+#: project/templates/school/order.html:335
 msgid "Devis / Bon de commande PDF"
 msgstr "Quote / Purchase Order PDF"
 
-#: project/templates/school/order.html:301
+#: project/templates/school/order.html:339
 msgid "Accord DPA RGPD / nLPD"
 msgstr "GDPR / FADP DPA Agreement"
 
@@ -9174,15 +9309,15 @@ msgstr ""
 msgid "Devis École"
 msgstr "School Quote"
 
-#: project/templates/school/quote.html:39
+#: project/templates/school/quote.html:48
 msgid "Document officiel prêt à faire signer"
 msgstr "Official document ready to sign"
 
-#: project/templates/school/quote.html:42
+#: project/templates/school/quote.html:51
 msgid "Faire financer par mon école ou ma mairie"
 msgstr "Get funded by my school or municipality"
 
-#: project/templates/school/quote.html:45
+#: project/templates/school/quote.html:54
 msgid ""
 "Générez instantanément un Devis / Bon de commande officiel PDF au tarif établissement (25.- CHF "
 "ou 25 € / classe / an dès 5 classes) à transmettre à votre direction, mairie ou coopérative."
@@ -9190,106 +9325,106 @@ msgstr ""
 "Instantly generate an official PDF Quote / Purchase Order at the school rate (25 CHF or 25 € / "
 "class / year from 5 classes) to submit to your principal, municipality, or school fund."
 
-#: project/templates/school/quote.html:58
+#: project/templates/school/quote.html:67
 msgid "Nombre de classes / enseignants"
 msgstr "Number of classes / teachers"
 
-#: project/templates/school/quote.html:68
+#: project/templates/school/quote.html:77
 #, python-format
 msgid "Minimum %(min)d classes • 25.- CHF ou 25 € HT / classe / an."
 msgstr "Minimum %(min)d classes • 25 CHF or 25 € net / class / year."
 
-#: project/templates/school/quote.html:74
+#: project/templates/school/quote.html:83
 msgid "Devise de facturation"
 msgstr "Billing currency"
 
-#: project/templates/school/quote.html:79
+#: project/templates/school/quote.html:88
 msgid "Euros (€) — France, Belgique, UE"
 msgstr "Euros (€) — France, Belgium, EU"
 
-#: project/templates/school/quote.html:97
+#: project/templates/school/quote.html:106
 msgid "Pack Établissement — Licence annuelle (12 mois)"
 msgstr "School Pack — Annual license (12 months)"
 
-#: project/templates/school/quote.html:105
+#: project/templates/school/quote.html:114
 msgid "Exonéré de TVA — Net à payer"
 msgstr "VAT-exempt — Net payable"
 
-#: project/templates/school/quote.html:113
+#: project/templates/school/quote.html:122
 msgid "Nom officiel de l'école, mairie ou coopérative"
 msgstr "Official name of the school, municipality, or school fund"
 
-#: project/templates/school/quote.html:117
+#: project/templates/school/quote.html:126
 msgid "Ex : École primaire Victor Hugo / Mairie de Lausanne / OCCE"
 msgstr "E.g. Victor Hugo Primary School / City of Lausanne"
 
-#: project/templates/school/quote.html:126
+#: project/templates/school/quote.html:135
 msgid "Adresse postale"
 msgstr "Postal address"
 
-#: project/templates/school/quote.html:129
+#: project/templates/school/quote.html:138
 msgid "Numéro et nom de rue"
 msgstr "Street number and name"
 
-#: project/templates/school/quote.html:137
+#: project/templates/school/quote.html:146
 msgid "Code postal & Ville"
 msgstr "Postal code & City"
 
-#: project/templates/school/quote.html:140
+#: project/templates/school/quote.html:149
 msgid "Ex : 69001 Lyon"
 msgstr "E.g. 69001 Lyon"
 
-#: project/templates/school/quote.html:158
+#: project/templates/school/quote.html:167
 msgid "Autre"
 msgstr "Other"
 
-#: project/templates/school/quote.html:165
+#: project/templates/school/quote.html:174
 msgid "SIRET / IDE / N° TVA"
 msgstr "Tax ID / VAT / UID No."
 
-#: project/templates/school/quote.html:165 project/templates/school/quote.html:173
-#: project/templates/school/quote.html:184 project/templates/school/quote.html:192
+#: project/templates/school/quote.html:174 project/templates/school/quote.html:182
+#: project/templates/school/quote.html:193 project/templates/school/quote.html:201
 #: project/templates/subscription/facture_ecole.html:216
 msgid "Facultatif"
 msgstr "Optional"
 
-#: project/templates/school/quote.html:167
+#: project/templates/school/quote.html:176
 msgid "Ex : 21690123400010 ou CHE-..."
 msgstr "E.g. FR12345678901 or CHE-..."
 
-#: project/templates/school/quote.html:173
+#: project/templates/school/quote.html:182
 msgid "Réf. interne / Chorus"
 msgstr "Internal Ref. / PO No."
 
-#: project/templates/school/quote.html:175
+#: project/templates/school/quote.html:184
 msgid "Ex : BC-2026-01"
 msgstr "E.g. PO-2026-01"
 
-#: project/templates/school/quote.html:184
+#: project/templates/school/quote.html:193
 msgid "Nom du directeur / référent"
 msgstr "Principal / coordinator name"
 
-#: project/templates/school/quote.html:186
+#: project/templates/school/quote.html:195
 msgid "Ex : Mme Claire Martin"
 msgstr "E.g. Ms. Claire Martin"
 
-#: project/templates/school/quote.html:192
+#: project/templates/school/quote.html:201
 msgid "E-mail du secrétariat / direction"
 msgstr "School office / principal email"
 
-#: project/templates/school/quote.html:194
+#: project/templates/school/quote.html:203
 msgid "direction@ecole.fr"
 msgstr "principal@school.org"
 
-#: project/templates/school/quote.html:202
+#: project/templates/school/quote.html:211
 msgid "Télécharger le Devis / Bon de commande officiel (PDF)"
 msgstr "Download official Quote / Purchase Order (PDF)"
 
-#: project/templates/school/quote.html:211
+#: project/templates/school/quote.html:220
 msgid "Télécharger le DPA RGPD / nLPD (PDF)"
 msgstr "Download GDPR / FADP DPA (PDF)"
 
-#: project/templates/school/quote.html:215
+#: project/templates/school/quote.html:224
 msgid "Prêt à commander ? Activer le Pack Établissement →"
 msgstr "Ready to order? Activate the School Pack →"
 
@@ -9662,8 +9797,8 @@ msgstr "You already have unlimited access to all features for your class."
 msgid "Gérer mon abonnement & facturation"
 msgstr "Manage my subscription & billing"
 
-#: project/templates/subscription/paiement.html:190 project/templates/user/reglage.html:903
-#: project/templates/user/reglage.html:930
+#: project/templates/subscription/paiement.html:190 project/templates/user/reglage.html:925
+#: project/templates/user/reglage.html:952
 msgid "Télécharger ma facture (PDF)"
 msgstr "Download my invoice (PDF)"
 
@@ -10028,7 +10163,7 @@ msgstr "Free"
 msgid "Souscrire pour 30.- CHF / an"
 msgstr "Subscribe for 30.- CHF / year"
 
-#: project/templates/subscription/tarifs.html:53 project/templates/utils/navbar.html:533
+#: project/templates/subscription/tarifs.html:53 project/templates/utils/navbar.html:562
 msgid "Tarifs"
 msgstr "Pricing"
 
@@ -10061,7 +10196,7 @@ msgstr ""
 "paid invoice issued immediately for reimbursement, or invoice sent directly to your school office"
 " with 30-day payment terms."
 
-#: project/templates/subscription/tarifs.html:190 project/templates/user/reglage.html:947
+#: project/templates/subscription/tarifs.html:190 project/templates/user/reglage.html:969
 msgid "Faire financer par mon école / ma mairie"
 msgstr "Get funded by my school / municipality"
 
@@ -10091,7 +10226,7 @@ msgstr "You enjoy unlimited Premium access thanks to your school's School Pack."
 msgid "Accéder à mon espace École"
 msgstr "Go to my School space"
 
-#: project/templates/subscription/tarifs.html:240 project/templates/user/reglage.html:817
+#: project/templates/subscription/tarifs.html:240 project/templates/user/reglage.html:839
 msgid "Résiliation programmée : accès Premium maintenu"
 msgstr "Cancellation scheduled: Premium access maintained"
 
@@ -10285,10 +10420,10 @@ msgstr "View our GDPR / FADP guarantees & DPA"
 msgid "Comparatif des fonctionnalités"
 msgstr "Feature comparison"
 
-#: project/templates/subscription/tarifs.html:515 project/templates/user/reglage.html:1234
-#: project/templates/user/reglage.html:1264 project/templates/user/reglage.html:1294
-#: project/templates/user/reglage.html:1324 project/templates/utils/navbar.html:371
-#: project/templates/utils/navbar.html:469
+#: project/templates/subscription/tarifs.html:515 project/templates/user/reglage.html:1256
+#: project/templates/user/reglage.html:1286 project/templates/user/reglage.html:1316
+#: project/templates/user/reglage.html:1346 project/templates/utils/navbar.html:375
+#: project/templates/utils/navbar.html:498
 msgid "Premium"
 msgstr "Premium"
 
@@ -10317,7 +10452,7 @@ msgstr "Camera barcode scanner"
 msgid "scans / semaine"
 msgstr "scans / week"
 
-#: project/templates/subscription/tarifs.html:535 project/templates/user/reglage.html:1321
+#: project/templates/subscription/tarifs.html:535 project/templates/user/reglage.html:1343
 msgid "Historique des prêts"
 msgstr "Loan history"
 
@@ -10394,241 +10529,242 @@ msgid ""
 "frais supplémentaires."
 msgstr "French, Swiss, and international bank cards (CB, Visa, Mastercard) accepted with no extra fees."
 
-#: project/templates/user/dashboard.html:25
+#: project/templates/user/dashboard.html:26
 msgid "Bienvenue dans votre bibliothèque !"
 msgstr "Welcome to your library!"
 
-#: project/templates/user/dashboard.html:26
+#: project/templates/user/dashboard.html:27
 msgid "Suivez ces 3 étapes pour commencer en moins de 5 minutes"
 msgstr "Follow these 3 steps to get started in less than 5 minutes"
 
-#: project/templates/user/dashboard.html:39
+#: project/templates/user/dashboard.html:40
 msgid "Étape 1 — Ajoutez vos livres"
 msgstr "Step 1 — Add your books"
 
-#: project/templates/user/dashboard.html:40
+#: project/templates/user/dashboard.html:41
 msgid "Scannez le code-barres ISBN ou saisissez manuellement le titre"
 msgstr "Scan the ISBN barcode or enter the title manually"
 
-#: project/templates/user/dashboard.html:50
+#: project/templates/user/dashboard.html:51
 msgid "Manuel"
 msgstr "Manual"
 
-#: project/templates/user/dashboard.html:65
+#: project/templates/user/dashboard.html:66
 msgid "Étape 2 — Ajoutez vos élèves"
 msgstr "Step 2 — Add your students"
 
-#: project/templates/user/dashboard.html:66
+#: project/templates/user/dashboard.html:67
 msgid "Ajoutez la liste de vos élèves pour pouvoir leur prêter des livres"
 msgstr "Add the list of your students to be able to loan them books"
 
-#: project/templates/user/dashboard.html:85
+#: project/templates/user/dashboard.html:86
 msgid "Étape 3 — Faites votre premier prêt"
 msgstr "Step 3 — Make your first loan"
 
-#: project/templates/user/dashboard.html:86
+#: project/templates/user/dashboard.html:87
 msgid "Sélectionnez un livre → choisissez un élève → c'est fait !"
 msgstr "Select a book → choose a student → you're done!"
 
-#: project/templates/user/dashboard.html:100
+#: project/templates/user/dashboard.html:101
 msgid "Besoin d'aide ? Consulter le guide complet"
 msgstr "Need help? Check the complete guide"
 
-#: project/templates/user/dashboard.html:110
+#: project/templates/user/dashboard.html:111
 msgid "Ajoutez vos premiers livres"
 msgstr "Add your first books"
 
-#: project/templates/user/dashboard.html:110
+#: project/templates/user/dashboard.html:111
 msgid "pour pouvoir faire des prêts."
 msgstr "to be able to make loans."
 
-#: project/templates/user/dashboard.html:122
+#: project/templates/user/dashboard.html:123
 msgid "pour pouvoir effectuer des prêts."
 msgstr "to be able to make loans."
 
-#: project/templates/user/dashboard.html:134
+#: project/templates/user/dashboard.html:135
 msgid "Infos & Quotas"
 msgstr "Info & Quotas"
 
-#: project/templates/user/dashboard.html:140
+#: project/templates/user/dashboard.html:141
 msgid "Échéance proche"
 msgstr "Due soon"
 
-#: project/templates/user/dashboard.html:142 project/templates/user/dashboard.html:144
+#: project/templates/user/dashboard.html:143 project/templates/user/dashboard.html:145
 #: project/templates/user/reglage.html:714
 #, python-format
 msgid "Premium jusqu'au %(date)s"
 msgstr "Premium until %(date)s"
 
-#: project/templates/user/dashboard.html:146
+#: project/templates/user/dashboard.html:147
 msgid "Premium bientôt échu"
 msgstr "Premium expiring soon"
 
-#: project/templates/user/dashboard.html:153
+#: project/templates/user/dashboard.html:153 project/templates/utils/navbar.html:363
+#: project/templates/utils/navbar.html:486
+msgid "Licence École"
+msgstr "School License"
+
+#: project/templates/user/dashboard.html:159
 #, python-format
 msgid "Essai Premium : encore %(days)s jours"
 msgstr "Premium Trial: %(days)s days left"
 
-#: project/templates/user/dashboard.html:157
+#: project/templates/user/dashboard.html:163
 msgid "Passer Premium"
 msgstr "Upgrade to Premium"
 
-#: project/templates/user/dashboard.html:167
+#: project/templates/user/dashboard.html:173
 msgid "Livres enregistrés"
 msgstr "Registered books"
 
-#: project/templates/user/dashboard.html:171
+#: project/templates/user/dashboard.html:177
 msgid "Élèves enregistrés"
 msgstr "Registered students"
 
-#: project/templates/user/dashboard.html:175
-msgid "Prêts enregistrés"
-msgstr "Recorded loans"
-
-#: project/templates/user/dashboard.html:189
+#: project/templates/user/dashboard.html:195
 #, python-format
 msgid ""
 "Bravo ! Votre classe compte déjà %(count)s livres. Vous approchez de la limite des %(max)s livres"
 " gratuits."
 msgstr "Great! Your class already has %(count)s books. You are approaching the %(max)s free book limit."
 
-#: project/templates/user/dashboard.html:206 project/templates/user/dashboard.html:220
+#: project/templates/user/dashboard.html:212 project/templates/user/dashboard.html:226
 msgid "Augmenter la limite"
 msgstr "Increase limit"
 
-#: project/templates/user/dashboard.html:230
+#: project/templates/user/dashboard.html:236
 msgid "Remis à zéro chaque dimanche à 00h00 UTC"
 msgstr "Resets every Sunday at 00:00 UTC"
 
-#: project/templates/user/dashboard.html:230
+#: project/templates/user/dashboard.html:236
 msgid "Scans cette semaine"
 msgstr "Scans this week"
 
-#: project/templates/user/dashboard.html:230
+#: project/templates/user/dashboard.html:236
 msgid "dimanche 00h"
 msgstr "Sunday 00:00"
 
-#: project/templates/user/dashboard.html:234
+#: project/templates/user/dashboard.html:240
 msgid "Débloquer scans illimités"
 msgstr "Unlock unlimited scans"
 
-#: project/templates/user/dashboard.html:251
+#: project/templates/user/dashboard.html:257
 msgid "Prêts en retard"
 msgstr "Overdue loans"
 
-#: project/templates/user/dashboard.html:257
+#: project/templates/user/dashboard.html:263
 msgid "Voir tous les emprunts"
 msgstr "View all loans"
 
-#: project/templates/user/dashboard.html:287
+#: project/templates/user/dashboard.html:293
 msgid "Enregistrer le retour"
 msgstr "Record return"
 
-#: project/templates/user/dashboard.html:301 project/templates/user/dashboard.html:319
+#: project/templates/user/dashboard.html:307 project/templates/user/dashboard.html:325
 msgid "Meilleurs livres"
 msgstr "Top books"
 
-#: project/templates/user/dashboard.html:321
+#: project/templates/user/dashboard.html:327
 msgid "Vous n'avez pas encore de livres dans votre bibliothèque."
 msgstr "You don't have any books in your library yet."
 
-#: project/templates/user/dashboard.html:326
+#: project/templates/user/dashboard.html:332
 msgid "Ajouter un livre à votre bibliothèque"
 msgstr "Add a book to your library"
 
-#: project/templates/user/dashboard.html:340 project/templates/user/dashboard.html:358
+#: project/templates/user/dashboard.html:346 project/templates/user/dashboard.html:364
 msgid "Élèves qui ont le plus lu"
 msgstr "Top reading students"
 
-#: project/templates/user/dashboard.html:360
+#: project/templates/user/dashboard.html:366
 msgid "Vous n'avez pas encore d'élèves dans votre bibliothèque."
 msgstr "You don't have any students in your library yet."
 
-#: project/templates/user/dashboard.html:373 project/templates/user/dashboard.html:393
+#: project/templates/user/dashboard.html:379 project/templates/user/dashboard.html:399
 msgid "Derniers prêts"
 msgstr "Recent loans"
 
-#: project/templates/user/dashboard.html:378
+#: project/templates/user/dashboard.html:384
 msgid "emprunté par"
 msgstr "borrowed by"
 
-#: project/templates/user/dashboard.html:382
+#: project/templates/user/dashboard.html:388
 msgid "Du"
 msgstr "From"
 
-#: project/templates/user/dashboard.html:384
+#: project/templates/user/dashboard.html:390
 msgid "Prêté le"
 msgstr "Loaned on"
 
-#: project/templates/user/dashboard.html:395
+#: project/templates/user/dashboard.html:401
 msgid "Vous n'avez pas encore effectué de prêts."
 msgstr "You haven't made any loans yet."
 
-#: project/templates/user/dashboard.html:396
+#: project/templates/user/dashboard.html:402
 msgid "Sélectionnez un livre pour le prêter à un élève."
 msgstr "Select a book to loan it to a student."
 
-#: project/templates/user/dashboard.html:401
+#: project/templates/user/dashboard.html:407
 msgid "Voir mes livres"
 msgstr "View my books"
 
-#: project/templates/user/dashboard.html:410
+#: project/templates/user/dashboard.html:416
 msgid "Prêts sur l'année"
 msgstr "Loans over the year"
 
-#: project/templates/user/dashboard.html:429
+#: project/templates/user/dashboard.html:435
 msgid "Lun"
 msgstr "Mon"
 
-#: project/templates/user/dashboard.html:431
+#: project/templates/user/dashboard.html:437
 msgid "Mer"
 msgstr "Wed"
 
-#: project/templates/user/dashboard.html:433
+#: project/templates/user/dashboard.html:439
 msgid "Ven"
 msgstr "Fri"
 
-#: project/templates/user/dashboard.html:435
+#: project/templates/user/dashboard.html:441
 msgid "Dim"
 msgstr "Sun"
 
-#: project/templates/user/dashboard.html:444
+#: project/templates/user/dashboard.html:450
 msgid "prêts,"
 msgstr "loans,"
 
-#: project/templates/user/dashboard.html:444
+#: project/templates/user/dashboard.html:450
 msgid "retours"
 msgstr "returns"
 
-#: project/templates/user/dashboard.html:459
+#: project/templates/user/dashboard.html:465
 msgid "Nombres de prêts :"
 msgstr "Number of loans:"
 
-#: project/templates/user/dashboard.html:465
+#: project/templates/user/dashboard.html:471
 msgid "moins → plus"
 msgstr "less → more"
 
-#: project/templates/user/dashboard.html:471
+#: project/templates/user/dashboard.html:477
 msgid "Livres lus par élève"
 msgstr "Books read per student"
 
-#: project/templates/user/dashboard.html:476
+#: project/templates/user/dashboard.html:482
 msgid "De :"
 msgstr "From:"
 
-#: project/templates/user/dashboard.html:482
+#: project/templates/user/dashboard.html:488
 msgid "À :"
 msgstr "To:"
 
-#: project/templates/user/dashboard.html:488
+#: project/templates/user/dashboard.html:494
 msgid "Afficher"
 msgstr "Show"
 
-#: project/templates/user/dashboard.html:513
+#: project/templates/user/dashboard.html:519
 msgid "Livres lus"
 msgstr "Books read"
 
-#: project/templates/user/dashboard.html:554
+#: project/templates/user/dashboard.html:560
 msgid "Nombre de livres lus"
 msgstr "Number of books read"
 
@@ -10650,8 +10786,8 @@ msgstr "School Pack — %(school)s"
 msgid "Abonnement École (jusqu'au %(date)s)"
 msgstr "School Subscription (until %(date)s)"
 
-#: project/templates/user/reglage.html:709 project/templates/utils/navbar.html:363
-#: project/templates/utils/navbar.html:461
+#: project/templates/user/reglage.html:709 project/templates/utils/navbar.html:367
+#: project/templates/utils/navbar.html:490
 msgid "Abonnement École"
 msgstr "School Subscription"
 
@@ -10668,7 +10804,7 @@ msgstr "Premium Subscriber (until %(date)s)"
 msgid "Abonné Premium"
 msgstr "Premium Subscriber"
 
-#: project/templates/user/reglage.html:732 project/templates/user/reglage.html:855
+#: project/templates/user/reglage.html:732 project/templates/user/reglage.html:877
 msgid "Formule Gratuite"
 msgstr "Free Plan"
 
@@ -10676,12 +10812,12 @@ msgstr "Free Plan"
 msgid "Facture école"
 msgstr "School invoice"
 
-#: project/templates/user/reglage.html:753 project/templates/user/reglage.html:910
+#: project/templates/user/reglage.html:753 project/templates/user/reglage.html:932
 msgid "Consulter la facture école"
 msgstr "View school invoice"
 
-#: project/templates/user/reglage.html:760 project/templates/user/reglage.html:918
-#: project/templates/user/reglage.html:936
+#: project/templates/user/reglage.html:760 project/templates/user/reglage.html:940
+#: project/templates/user/reglage.html:958
 msgid "Gérer ma facturation"
 msgstr "Manage billing"
 
@@ -10706,7 +10842,7 @@ msgid "Exports"
 msgstr "Exports"
 
 #: project/templates/user/reglage.html:785 project/templates/user/reglage.html:787
-#: project/templates/user/reglage.html:1354
+#: project/templates/user/reglage.html:1376
 msgid "Zone de danger"
 msgstr "Danger Zone"
 
@@ -10715,10 +10851,28 @@ msgid "Danger"
 msgstr "Danger"
 
 #: project/templates/user/reglage.html:803
+msgid "Double abonnement détecté : votre école couvre déjà votre licence !"
+msgstr "Duplicate subscription detected: your school already covers your license!"
+
+#: project/templates/user/reglage.html:806
+#, python-format
+msgid ""
+"Votre compte est désormais inclus dans le Pack Établissement de %(school)s, mais vous avez "
+"toujours un abonnement individuel Stripe actif. Pensez à le résilier pour éviter un double "
+"prélèvement."
+msgstr ""
+"Your account is now included in %(school)s's School Pack, but you still have an active individual"
+" Stripe subscription. Remember to cancel it to avoid being billed twice."
+
+#: project/templates/user/reglage.html:813
+msgid "Résilier mon abonnement individuel"
+msgstr "Cancel my individual subscription"
+
+#: project/templates/user/reglage.html:825
 msgid "Renouvellement annuel : votre abonnement école arrive à échéance"
 msgstr "Annual renewal: your school subscription is expiring soon"
 
-#: project/templates/user/reglage.html:806
+#: project/templates/user/reglage.html:828
 #, python-format
 msgid ""
 "Votre formule annuelle expire le %(date)s (dans %(days)d jours). Vous pouvez dès à présent "
@@ -10728,7 +10882,7 @@ msgstr ""
 "Your annual plan expires on %(date)s (in %(days)d days). You can generate the invoice for the "
 "next school year now to keep your access uninterrupted."
 
-#: project/templates/user/reglage.html:820
+#: project/templates/user/reglage.html:842
 #, python-format
 msgid ""
 "Votre abonnement ne sera pas renouvelé, mais vous conservez tous vos accès illimités (scans, "
@@ -10737,56 +10891,56 @@ msgstr ""
 "Your subscription will not renew, but you retain all unlimited access (scans, exports, labels) "
 "until %(date)s."
 
-#: project/templates/user/reglage.html:833
+#: project/templates/user/reglage.html:855
 msgid "Formule Fondateur"
 msgstr "Founder Plan"
 
-#: project/templates/user/reglage.html:835
+#: project/templates/user/reglage.html:857
 #, python-format
 msgid "Licence Établissement — %(school)s"
 msgstr "School License — %(school)s"
 
-#: project/templates/user/reglage.html:837
+#: project/templates/user/reglage.html:859
 #, python-format
 msgid "Abonnement Annuel École (actif jusqu'au %(date)s)"
 msgstr "Annual School Subscription (active until %(date)s)"
 
-#: project/templates/user/reglage.html:837
+#: project/templates/user/reglage.html:859
 msgid "Abonnement Annuel École"
 msgstr "Annual School Subscription"
 
-#: project/templates/user/reglage.html:840 project/templates/user/reglage.html:850
+#: project/templates/user/reglage.html:862 project/templates/user/reglage.html:872
 #, python-format
 msgid "Abonnement Annuel (actif jusqu'au %(date)s)"
 msgstr "Annual Subscription (active until %(date)s)"
 
-#: project/templates/user/reglage.html:842
+#: project/templates/user/reglage.html:864
 #, python-format
 msgid "Abonnement résilié (actif jusqu'au %(date)s)"
 msgstr "Subscription canceled (active until %(date)s)"
 
-#: project/templates/user/reglage.html:845
+#: project/templates/user/reglage.html:867
 msgid "Facture École en cours (Accès 30j actif)"
 msgstr "Pending School Invoice (30-day access active)"
 
-#: project/templates/user/reglage.html:847
+#: project/templates/user/reglage.html:869
 msgid "Période d'essai Premium"
 msgstr "Premium Trial Period"
 
-#: project/templates/user/reglage.html:852
+#: project/templates/user/reglage.html:874
 msgid "Abonnement Premium Actif"
 msgstr "Active Premium Subscription"
 
-#: project/templates/user/reglage.html:860
+#: project/templates/user/reglage.html:882
 msgid "Vous bénéficiez d'un accès complet et illimité à vie pour vous remercier de votre soutien initial."
 msgstr "You enjoy lifetime full and unlimited access as a thank you for your early support."
 
-#: project/templates/user/reglage.html:862
+#: project/templates/user/reglage.html:884
 #, python-format
 msgid "Votre compte bénéficie d'un accès Premium illimité pris en charge par %(school)s%(exp)s."
 msgstr "Your account enjoys unlimited Premium access covered by %(school)s%(exp)s."
 
-#: project/templates/user/reglage.html:864
+#: project/templates/user/reglage.html:886
 #, python-format
 msgid ""
 "Votre abonnement annuel a été financé par votre établissement (%(school)s). Vous profitez de "
@@ -10798,7 +10952,7 @@ msgstr ""
 "all features until %(date)s. After this date, your account will automatically switch to the free "
 "plan without deleting any books, students, or loans."
 
-#: project/templates/user/reglage.html:867
+#: project/templates/user/reglage.html:889
 #, python-format
 msgid ""
 "Votre formule est active et garantie jusqu'au %(date)s. Vous profitez de l'ensemble des "
@@ -10810,7 +10964,7 @@ msgstr ""
 "without interruption (auto-renewal disabled). After this date, your account will automatically "
 "switch to the free plan without deleting any books, students, or loans."
 
-#: project/templates/user/reglage.html:869
+#: project/templates/user/reglage.html:891
 #, python-format
 msgid ""
 "Votre demande de résiliation a bien été prise en compte. Vous continuez à profiter de l'ensemble "
@@ -10821,7 +10975,7 @@ msgstr ""
 "without interruption until %(date)s. After this date, your account will automatically switch to "
 "the free plan without losing any of your books, students, or loans."
 
-#: project/templates/user/reglage.html:872
+#: project/templates/user/reglage.html:894
 #, python-format
 msgid ""
 "Une facture officielle de %(amount).2f %(curr)s a été émise pour %(school)s. Votre classe dispose"
@@ -10832,12 +10986,12 @@ msgstr ""
 "immediate full Premium access for 30 days (%(days)d days remaining) while your school office "
 "processes payment."
 
-#: project/templates/user/reglage.html:874
+#: project/templates/user/reglage.html:896
 #, python-format
 msgid "Vous bénéficiez de l'accès Premium complet pendant 30 jours (encore %(days)d jours)."
 msgstr "You enjoy full Premium access for 30 days (%(days)d days remaining)."
 
-#: project/templates/user/reglage.html:877
+#: project/templates/user/reglage.html:899
 #, python-format
 msgid ""
 "Votre formule est active et validée jusqu'au %(date)s. Vous profitez de l'ensemble des "
@@ -10848,13 +11002,13 @@ msgstr ""
 "this date, your account will automatically switch to the free plan without deleting any books, "
 "students, or loans."
 
-#: project/templates/user/reglage.html:879
+#: project/templates/user/reglage.html:901
 msgid ""
 "Votre abonnement Premium est actif. Vous disposez de toutes les fonctionnalités sans aucune "
 "limite."
 msgstr "Your Premium subscription is active. You have access to all features without any limits."
 
-#: project/templates/user/reglage.html:882
+#: project/templates/user/reglage.html:904
 #, python-format
 msgid ""
 "Vous utilisez la version gratuite (jusqu'à %(students)s élèves, %(books)s livres et %(scans)s "
@@ -10863,63 +11017,63 @@ msgstr ""
 "You are using the free version (up to %(students)s students, %(books)s books, and %(scans)s "
 "barcode scans per week)."
 
-#: project/templates/user/reglage.html:892
+#: project/templates/user/reglage.html:914
 msgid "Gérer mon espace École"
 msgstr "Manage my School space"
 
-#: project/templates/user/reglage.html:892
+#: project/templates/user/reglage.html:914
 msgid "Voir mon établissement"
 msgstr "View my school"
 
-#: project/templates/user/reglage.html:898
+#: project/templates/user/reglage.html:920
 msgid "Renouveler ma facture école"
 msgstr "Renew my school invoice"
 
-#: project/templates/user/reglage.html:918
+#: project/templates/user/reglage.html:940
 msgid "Réactiver ou modifier mon abonnement"
 msgstr "Reactivate or manage my subscription"
 
-#: project/templates/user/reglage.html:923
+#: project/templates/user/reglage.html:945
 msgid "Se réabonner à Premium"
 msgstr "Resubscribe to Premium"
 
-#: project/templates/user/reglage.html:943
+#: project/templates/user/reglage.html:965
 msgid "Passer à Premium (dès 3.- CHF/mois)"
 msgstr "Upgrade to Premium (from 3.- CHF/month)"
 
-#: project/templates/user/reglage.html:951
+#: project/templates/user/reglage.html:973
 msgid "Facture école 1 classe"
 msgstr "Single-class school invoice"
 
-#: project/templates/user/reglage.html:968
+#: project/templates/user/reglage.html:990
 msgid "Coordonnées du compte"
 msgstr "Account details"
 
-#: project/templates/user/reglage.html:974
+#: project/templates/user/reglage.html:996
 msgid "Nom d'affichage"
 msgstr "Display name"
 
-#: project/templates/user/reglage.html:988
+#: project/templates/user/reglage.html:1010
 msgid "Changer votre e-mail nécessitera une nouvelle vérification."
 msgstr "Changing your email address will require a new verification."
 
-#: project/templates/user/reglage.html:994
+#: project/templates/user/reglage.html:1016
 msgid "Langue de l'interface"
 msgstr "Interface language"
 
-#: project/templates/user/reglage.html:1012
+#: project/templates/user/reglage.html:1034
 msgid "Préférences de la bibliothèque"
 msgstr "Library preferences"
 
-#: project/templates/user/reglage.html:1018
+#: project/templates/user/reglage.html:1040
 msgid "Durée habituelle d'un prêt"
 msgstr "Default loan duration"
 
-#: project/templates/user/reglage.html:1026
+#: project/templates/user/reglage.html:1048
 msgid "ex. : 14 jours = 2 semaines"
 msgstr "e.g.: 14 days = 2 weeks"
 
-#: project/templates/user/reglage.html:1029
+#: project/templates/user/reglage.html:1051
 msgid ""
 "Cette durée pré-remplira automatiquement la date de retour prévue lors de chaque nouvel emprunt. "
 "Les retards seront signalés sur le tableau de bord."
@@ -10927,19 +11081,19 @@ msgstr ""
 "This duration will automatically pre-fill the expected return date for each new loan. Overdue "
 "loans will be flagged on the dashboard."
 
-#: project/templates/user/reglage.html:1037
+#: project/templates/user/reglage.html:1059
 msgid "Afficher les images de couverture des livres"
 msgstr "Show book cover images"
 
-#: project/templates/user/reglage.html:1039
+#: project/templates/user/reglage.html:1061
 msgid "Activé"
 msgstr "Enabled"
 
-#: project/templates/user/reglage.html:1039
+#: project/templates/user/reglage.html:1061
 msgid "Mode compact"
 msgstr "Compact mode"
 
-#: project/templates/user/reglage.html:1044
+#: project/templates/user/reglage.html:1066
 msgid ""
 "Affiche l'illustration de la couverture des livres sur la liste de tous vos livres, la gestion "
 "des emprunts et les fiches détaillées d'un livre ou d'un élève. Décochez pour conserver "
@@ -10948,19 +11102,19 @@ msgstr ""
 "Displays book cover illustrations in your book list, loan management, and book/student detail "
 "pages. Uncheck to keep a classic text-only view."
 
-#: project/templates/user/reglage.html:1052
+#: project/templates/user/reglage.html:1074
 msgid "Recevoir la newsletter et les actualités par e-mail"
 msgstr "Receive the newsletter and news by email"
 
-#: project/templates/user/reglage.html:1054
+#: project/templates/user/reglage.html:1076
 msgid "Abonné"
 msgstr "Subscribed"
 
-#: project/templates/user/reglage.html:1054
+#: project/templates/user/reglage.html:1076
 msgid "Désabonné"
 msgstr "Unsubscribed"
 
-#: project/templates/user/reglage.html:1059
+#: project/templates/user/reglage.html:1081
 msgid ""
 "Recevez par e-mail les annonces de nouvelles fonctionnalités, conseils pour gérer votre "
 "bibliothèque de classe et actualités. Vous pouvez vous désabonner à tout moment."
@@ -10968,23 +11122,23 @@ msgstr ""
 "Receive announcements of new features, tips for managing your classroom library, and news by "
 "email. You can unsubscribe at any time."
 
-#: project/templates/user/reglage.html:1068
+#: project/templates/user/reglage.html:1090
 msgid "Changer de mot de passe"
 msgstr "Change password"
 
-#: project/templates/user/reglage.html:1070
+#: project/templates/user/reglage.html:1092
 msgid "Laissez ces deux champs vides si vous ne souhaitez pas modifier votre mot de passe."
 msgstr "Leave both fields blank if you do not wish to change your password."
 
-#: project/templates/user/reglage.html:1075 project/templates/user/reglage.html:1077
+#: project/templates/user/reglage.html:1097 project/templates/user/reglage.html:1099
 msgid "Mot de passe actuel"
 msgstr "Current password"
 
-#: project/templates/user/reglage.html:1084 project/templates/user/reglage.html:1086
+#: project/templates/user/reglage.html:1106 project/templates/user/reglage.html:1108
 msgid "Nouveau mot de passe"
 msgstr "New password"
 
-#: project/templates/user/reglage.html:1094
+#: project/templates/user/reglage.html:1116
 msgid ""
 "Pour un mot de passe sécurisé : au moins 8 caractères avec majuscules, minuscules, chiffres et "
 "caractères spéciaux."
@@ -10992,15 +11146,15 @@ msgstr ""
 "For a secure password: at least 8 characters with uppercase, lowercase, numbers, and special "
 "characters."
 
-#: project/templates/user/reglage.html:1102
+#: project/templates/user/reglage.html:1124
 msgid "Enregistrer les modifications"
 msgstr "Save changes"
 
-#: project/templates/user/reglage.html:1114
+#: project/templates/user/reglage.html:1136
 msgid "Année scolaire & Archivage"
 msgstr "School Year & Archiving"
 
-#: project/templates/user/reglage.html:1117
+#: project/templates/user/reglage.html:1139
 msgid ""
 "Gérez la transition entre les années scolaires, conservez vos cours doubles et libérez votre "
 "quota d'élèves."
@@ -11008,55 +11162,55 @@ msgstr ""
 "Manage the transition between school years, keep your multi-grade students, and free up your "
 "student quota."
 
-#: project/templates/user/reglage.html:1132
+#: project/templates/user/reglage.html:1154
 msgid "Année scolaire en cours"
 msgstr "Current school year"
 
-#: project/templates/user/reglage.html:1135
+#: project/templates/user/reglage.html:1157
 msgid "Classe active :"
 msgstr "Active class:"
 
-#: project/templates/user/reglage.html:1136
+#: project/templates/user/reglage.html:1158
 msgid "Prêts en cours :"
 msgstr "Current loans:"
 
-#: project/templates/user/reglage.html:1142
+#: project/templates/user/reglage.html:1164
 msgid "Lancer l'assistant"
 msgstr "Launch wizard"
 
-#: project/templates/user/reglage.html:1152
+#: project/templates/user/reglage.html:1174
 msgid "Promotions archivées"
 msgstr "Archived cohorts"
 
-#: project/templates/user/reglage.html:1163
+#: project/templates/user/reglage.html:1185
 msgid "Promotion"
 msgstr "Cohort"
 
-#: project/templates/user/reglage.html:1173
+#: project/templates/user/reglage.html:1195
 msgid "prêts/élève"
 msgstr "loans/student"
 
-#: project/templates/user/reglage.html:1178
+#: project/templates/user/reglage.html:1200
 msgid "Top livre :"
 msgstr "Top book:"
 
-#: project/templates/user/reglage.html:1184
+#: project/templates/user/reglage.html:1206
 msgid "Top lecteur :"
 msgstr "Top reader:"
 
-#: project/templates/user/reglage.html:1191
+#: project/templates/user/reglage.html:1213
 msgid "Consulter le bilan"
 msgstr "View summary"
 
-#: project/templates/user/reglage.html:1194
+#: project/templates/user/reglage.html:1216
 msgid "Imprimer le bilan officiel"
 msgstr "Print official summary"
 
-#: project/templates/user/reglage.html:1208
+#: project/templates/user/reglage.html:1230
 msgid "Aucune année scolaire n'est encore archivée"
 msgstr "No school year archived yet"
 
-#: project/templates/user/reglage.html:1210
+#: project/templates/user/reglage.html:1232
 msgid ""
 "Lorsque vous clôturez votre classe à la fin de l'année scolaire, vos statistiques, vos bilans de "
 "lecture et vos élèves sortants sont archivés ici sans encombrer votre nouvelle rentrée."
@@ -11064,134 +11218,134 @@ msgstr ""
 "When you close your class at the end of the school year, your statistics, reading summaries, and "
 "graduating students are archived here without cluttering your new school year."
 
-#: project/templates/user/reglage.html:1220
+#: project/templates/user/reglage.html:1242
 msgid "Télécharger vos données"
 msgstr "Download your data"
 
-#: project/templates/user/reglage.html:1221
+#: project/templates/user/reglage.html:1243
 msgid ""
 "Générez et téléchargez facilement vos fichiers au format Excel pour les sauvegarder ou les "
 "analyser."
 msgstr "Easily generate and download your files in Excel format to back them up or analyze them."
 
-#: project/templates/user/reglage.html:1231
+#: project/templates/user/reglage.html:1253
 msgid "Tous les livres"
 msgstr "All books"
 
-#: project/templates/user/reglage.html:1239
+#: project/templates/user/reglage.html:1261
 msgid "La liste complète de tous les livres enregistrés dans votre bibliothèque."
 msgstr "The complete list of all books registered in your library."
 
-#: project/templates/user/reglage.html:1243 project/templates/user/reglage.html:1248
-#: project/templates/user/reglage.html:1273 project/templates/user/reglage.html:1278
-#: project/templates/user/reglage.html:1303 project/templates/user/reglage.html:1308
-#: project/templates/user/reglage.html:1333 project/templates/user/reglage.html:1338
+#: project/templates/user/reglage.html:1265 project/templates/user/reglage.html:1270
+#: project/templates/user/reglage.html:1295 project/templates/user/reglage.html:1300
+#: project/templates/user/reglage.html:1325 project/templates/user/reglage.html:1330
+#: project/templates/user/reglage.html:1355 project/templates/user/reglage.html:1360
 msgid "Télécharger (Excel)"
 msgstr "Download (Excel)"
 
-#: project/templates/user/reglage.html:1261
+#: project/templates/user/reglage.html:1283
 msgid "Lectures par élève"
 msgstr "Readings per student"
 
-#: project/templates/user/reglage.html:1269
+#: project/templates/user/reglage.html:1291
 msgid "Historique des livres lus et empruntés classé par élève."
 msgstr "History of books read and borrowed sorted by student."
 
-#: project/templates/user/reglage.html:1291
+#: project/templates/user/reglage.html:1313
 msgid "Prêts en cours"
 msgstr "Current loans"
 
-#: project/templates/user/reglage.html:1299
+#: project/templates/user/reglage.html:1321
 msgid "La liste des emprunts actifs non encore retournés."
 msgstr "The list of active loans not yet returned."
 
-#: project/templates/user/reglage.html:1329
+#: project/templates/user/reglage.html:1351
 msgid "L'ensemble de tous les prêts réalisés depuis la création de la bibliothèque."
 msgstr "All loans made since the creation of the library."
 
-#: project/templates/user/reglage.html:1360
+#: project/templates/user/reglage.html:1382
 msgid "Attention :"
 msgstr "Warning:"
 
-#: project/templates/user/reglage.html:1360
+#: project/templates/user/reglage.html:1382
 msgid "Les actions ci-dessous sont irréversibles et entraînent la suppression définitive de vos données."
 msgstr "The actions below are irreversible and will permanently delete your data."
 
-#: project/templates/user/reglage.html:1367 project/templates/user/reglage.html:1372
+#: project/templates/user/reglage.html:1389 project/templates/user/reglage.html:1394
 msgid "Supprimer tous les élèves"
 msgstr "Delete all students"
 
-#: project/templates/user/reglage.html:1368
+#: project/templates/user/reglage.html:1390
 msgid "Efface l'ensemble de vos élèves ainsi que l'historique de leurs prêts."
 msgstr "Deletes all your students and their loan history."
 
-#: project/templates/user/reglage.html:1379 project/templates/user/reglage.html:1384
+#: project/templates/user/reglage.html:1401 project/templates/user/reglage.html:1406
 msgid "Supprimer tous les prêts"
 msgstr "Delete all loans"
 
-#: project/templates/user/reglage.html:1380
+#: project/templates/user/reglage.html:1402
 msgid "Efface tous les enregistrements de prêts (en cours et retournés)."
 msgstr "Deletes all loan records (current and returned)."
 
-#: project/templates/user/reglage.html:1391 project/templates/user/reglage.html:1396
+#: project/templates/user/reglage.html:1413 project/templates/user/reglage.html:1418
 msgid "Supprimer tous les livres"
 msgstr "Delete all books"
 
-#: project/templates/user/reglage.html:1392
+#: project/templates/user/reglage.html:1414
 msgid "Vide totalement votre catalogue de livres."
 msgstr "Completely empties your book catalog."
 
-#: project/templates/user/reglage.html:1406 project/templates/user/reglage.html:1411
+#: project/templates/user/reglage.html:1428 project/templates/user/reglage.html:1433
 msgid "Supprimer mon compte"
 msgstr "Delete my account"
 
-#: project/templates/user/reglage.html:1407
+#: project/templates/user/reglage.html:1429
 msgid "Supprime définitivement votre compte et l'intégralité de vos données."
 msgstr "Permanently deletes your account and all of your data."
 
-#: project/templates/user/reglage.html:1423 project/templates/user/reglage.html:1668
+#: project/templates/user/reglage.html:1445 project/templates/user/reglage.html:1690
 msgid "Modifications non enregistrées"
 msgstr "Unsaved changes"
 
-#: project/templates/user/reglage.html:1447
+#: project/templates/user/reglage.html:1469
 msgid "Supprimer tous les élèves ?"
 msgstr "Delete all students?"
 
-#: project/templates/user/reglage.html:1451
+#: project/templates/user/reglage.html:1473
 msgid "Êtes-vous sûr de vouloir supprimer tous les élèves ? Cette action est"
 msgstr "Are you sure you want to delete all students? This action is"
 
-#: project/templates/user/reglage.html:1451 project/templates/user/reglage.html:1472
-#: project/templates/user/reglage.html:1493 project/templates/user/reglage.html:1531
+#: project/templates/user/reglage.html:1473 project/templates/user/reglage.html:1494
+#: project/templates/user/reglage.html:1515 project/templates/user/reglage.html:1553
 msgid "irréversible"
 msgstr "irreversible"
 
-#: project/templates/user/reglage.html:1457 project/templates/user/reglage.html:1478
-#: project/templates/user/reglage.html:1506
+#: project/templates/user/reglage.html:1479 project/templates/user/reglage.html:1500
+#: project/templates/user/reglage.html:1528
 msgid "Oui, supprimer"
 msgstr "Yes, delete"
 
-#: project/templates/user/reglage.html:1468
+#: project/templates/user/reglage.html:1490
 msgid "Supprimer tous les prêts ?"
 msgstr "Delete all loans?"
 
-#: project/templates/user/reglage.html:1472
+#: project/templates/user/reglage.html:1494
 msgid "Êtes-vous sûr de vouloir réinitialiser l'historique des prêts ? Cette action est"
 msgstr "Are you sure you want to reset the loan history? This action is"
 
-#: project/templates/user/reglage.html:1489
+#: project/templates/user/reglage.html:1511
 msgid "Supprimer tous les livres ?"
 msgstr "Delete all books?"
 
-#: project/templates/user/reglage.html:1493
+#: project/templates/user/reglage.html:1515
 msgid "Êtes-vous sûr de vouloir vider l'ensemble de votre catalogue de livres ? Cette action est"
 msgstr "Are you sure you want to empty your entire book catalog? This action is"
 
-#: project/templates/user/reglage.html:1498 project/templates/user/reglage.html:1539
+#: project/templates/user/reglage.html:1520 project/templates/user/reglage.html:1561
 msgid "Catalogue collaboratif :"
 msgstr "Collaborative catalog:"
 
-#: project/templates/user/reglage.html:1498 project/templates/user/reglage.html:1539
+#: project/templates/user/reglage.html:1520 project/templates/user/reglage.html:1561
 msgid ""
 "Afin de préserver le catalogue partagé pour tous les enseignants, les fiches bibliographiques des"
 " livres munis d'un code ISBN seront conservées de manière anonyme dans la base collaborative."
@@ -11199,83 +11353,83 @@ msgstr ""
 "In order to preserve the shared catalog for all teachers, bibliographic records of books with an "
 "ISBN will be kept anonymously in the collaborative database."
 
-#: project/templates/user/reglage.html:1522
+#: project/templates/user/reglage.html:1544
 msgid "Supprimer définitivement mon compte ?"
 msgstr "Permanently delete my account?"
 
-#: project/templates/user/reglage.html:1531
+#: project/templates/user/reglage.html:1553
 msgid "Attention : Cette action est"
 msgstr "Warning: This action is"
 
-#: project/templates/user/reglage.html:1531
+#: project/templates/user/reglage.html:1553
 msgid "Vos élèves, prêts et données personnelles seront définitivement supprimés."
 msgstr "Your students, loans, and personal data will be permanently deleted."
 
-#: project/templates/user/reglage.html:1546
+#: project/templates/user/reglage.html:1568
 msgid "Pourquoi souhaitez-vous supprimer votre compte ?"
 msgstr "Why do you want to delete your account?"
 
-#: project/templates/user/reglage.html:1552
+#: project/templates/user/reglage.html:1574
 msgid "Le tarif est trop élevé / trop cher"
 msgstr "The price is too high / too expensive"
 
-#: project/templates/user/reglage.html:1558
+#: project/templates/user/reglage.html:1580
 msgid "Les quotas de la version gratuite sont trop limités"
 msgstr "The free plan quotas are too limited"
 
-#: project/templates/user/reglage.html:1564
+#: project/templates/user/reglage.html:1586
 msgid "Je n'en ai plus l'utilité (changement de niveau, départ...)"
 msgstr "I no longer need it (grade change, departure...)"
 
-#: project/templates/user/reglage.html:1569
+#: project/templates/user/reglage.html:1591
 msgid "Il manque des fonctionnalités importantes"
 msgstr "Important features are missing"
 
-#: project/templates/user/reglage.html:1574
+#: project/templates/user/reglage.html:1596
 msgid "Trop difficile ou complexe à utiliser"
 msgstr "Too difficult or complex to use"
 
-#: project/templates/user/reglage.html:1579
+#: project/templates/user/reglage.html:1601
 msgid "Autre raison"
 msgstr "Other reason"
 
-#: project/templates/user/reglage.html:1587
+#: project/templates/user/reglage.html:1609
 msgid "Précisez votre retour (facultatif) :"
 msgstr "Please provide more details (optional):"
 
-#: project/templates/user/reglage.html:1590
+#: project/templates/user/reglage.html:1612
 msgid "Vos remarques nous aident à améliorer Livres en Classe..."
 msgstr "Your feedback helps us improve Livres en Classe..."
 
-#: project/templates/user/reglage.html:1598
+#: project/templates/user/reglage.html:1620
 msgid "Attendez ! Une offre spéciale pour votre classe"
 msgstr "Wait! A special offer for your classroom"
 
-#: project/templates/user/reglage.html:1601
+#: project/templates/user/reglage.html:1623
 #, python-format
 msgid ""
 "Avant de supprimer votre compte, profitez de -30%% de réduction sur l'abonnement Premium avec le "
 "code promo :"
 msgstr "Before deleting your account, enjoy a -30%% discount on the Premium plan with the promo code:"
 
-#: project/templates/user/reglage.html:1610
+#: project/templates/user/reglage.html:1632
 #, python-format
 msgid "Profiter du code promo (-30%%)"
 msgstr "Claim the promo code (-30%%)"
 
-#: project/templates/user/reglage.html:1618
+#: project/templates/user/reglage.html:1640
 msgid "Supprimer définitivement mon compte"
 msgstr "Permanently delete my account"
 
-#: project/templates/user/reglage.html:1622 project/templates/user/reglage.html:1682
+#: project/templates/user/reglage.html:1644 project/templates/user/reglage.html:1704
 msgid "Annuler et rester"
 msgstr "Cancel and stay"
 
-#: project/templates/user/reglage.html:1635
+#: project/templates/user/reglage.html:1657
 msgid "Fonctionnalité Premium : Export Excel"
 msgstr "Premium Feature: Excel Export"
 
-#: project/templates/user/reglage.html:1641
+#: project/templates/user/reglage.html:1663
 msgid ""
 "L'exportation de vos données au format Excel (catalogue des livres, lectures par élève, emprunts "
 "actifs et historique complet) est réservée aux abonnés Premium et membres Fondateurs."
@@ -11283,27 +11437,27 @@ msgstr ""
 "Exporting your data in Excel format (book catalog, student reading history, active loans, and "
 "full history) is reserved for Premium subscribers and Founder members."
 
-#: project/templates/user/reglage.html:1644
+#: project/templates/user/reglage.html:1666
 msgid ""
 "Sauvegardez vos listes, partagez-les avec vos collègues ou intégrez-les dans vos bilans scolaires"
 " en un clic."
 msgstr "Save your lists, share them with colleagues, or include them in school reports in one click."
 
-#: project/templates/user/reglage.html:1648
+#: project/templates/user/reglage.html:1670
 msgid ""
 "Éligible au financement par votre coopérative scolaire (OCCE), les crédits mairie ou votre budget"
 " de classe."
 msgstr "Eligible for funding by your school cooperative, municipal budget, or classroom funds."
 
-#: project/templates/user/reglage.html:1655
+#: project/templates/user/reglage.html:1677
 msgid "Découvrir la formule complète (30.- CHF/an)"
 msgstr "Discover the full plan (30.- CHF/year)"
 
-#: project/templates/user/reglage.html:1674
+#: project/templates/user/reglage.html:1696
 msgid "Vous avez modifié des réglages sur votre compte sans les enregistrer."
 msgstr "You modified settings on your account without saving them."
 
-#: project/templates/user/reglage.html:1677
+#: project/templates/user/reglage.html:1699
 msgid ""
 "Si vous quittez cette page maintenant, vos modifications seront perdues. Souhaitez-vous "
 "enregistrer vos modifications avant de partir ?"
@@ -11311,11 +11465,11 @@ msgstr ""
 "If you leave this page now, your changes will be lost. Would you like to save your changes before"
 " leaving?"
 
-#: project/templates/user/reglage.html:1685
+#: project/templates/user/reglage.html:1707
 msgid "Quitter sans enregistrer"
 msgstr "Leave without saving"
 
-#: project/templates/user/reglage.html:1689
+#: project/templates/user/reglage.html:1711
 msgid "Enregistrer et continuer"
 msgstr "Save and continue"
 
@@ -11413,8 +11567,8 @@ msgstr "Features"
 msgid "Comparatif Excel"
 msgstr "Excel Comparison"
 
-#: project/templates/utils/footer.html:27 project/templates/utils/navbar.html:398
-#: project/templates/utils/navbar.html:539
+#: project/templates/utils/footer.html:27 project/templates/utils/navbar.html:416
+#: project/templates/utils/navbar.html:568
 msgid "Ressources"
 msgstr "Resources"
 
@@ -11450,56 +11604,64 @@ msgstr "Mobile navigation"
 msgid "Scan"
 msgstr "Scan"
 
-#: project/templates/utils/navbar.html:359 project/templates/utils/navbar.html:457
-msgid "Licence École"
-msgstr "School License"
+#: project/templates/utils/navbar.html:359 project/templates/utils/navbar.html:482
+msgid "Gestionnaire École"
+msgstr "School Manager"
 
-#: project/templates/utils/navbar.html:367
+#: project/templates/utils/navbar.html:371
 msgid "Résiliation en cours"
 msgstr "Cancellation in progress"
 
-#: project/templates/utils/navbar.html:375 project/templates/utils/navbar.html:473
+#: project/templates/utils/navbar.html:379 project/templates/utils/navbar.html:502
 #, python-format
 msgid "Essai (%(days)sj)"
 msgstr "Trial (%(days)sd)"
 
-#: project/templates/utils/navbar.html:410 project/templates/utils/navbar.html:490
+#: project/templates/utils/navbar.html:395
+msgid "RGPD / DPA"
+msgstr "GDPR / DPA"
+
+#: project/templates/utils/navbar.html:399
+msgid "Devis PDF"
+msgstr "Quote PDF"
+
+#: project/templates/utils/navbar.html:435 project/templates/utils/navbar.html:519
 msgid "Tarifs & Abonnements"
 msgstr "Pricing & Plans"
 
-#: project/templates/utils/navbar.html:414 project/templates/utils/navbar.html:494
+#: project/templates/utils/navbar.html:439 project/templates/utils/navbar.html:523
 msgid "Aide"
 msgstr "Help"
 
-#: project/templates/utils/navbar.html:418 project/templates/utils/navbar.html:498
+#: project/templates/utils/navbar.html:443 project/templates/utils/navbar.html:527
 msgid "Avis & Bugs"
 msgstr "Feedback & Bugs"
 
-#: project/templates/utils/navbar.html:422 project/templates/utils/navbar.html:502
+#: project/templates/utils/navbar.html:447 project/templates/utils/navbar.html:531
 msgid "Réglages"
 msgstr "Settings"
 
-#: project/templates/utils/navbar.html:440 project/templates/utils/navbar.html:523
+#: project/templates/utils/navbar.html:465 project/templates/utils/navbar.html:552
 msgid "Déconnexion"
 msgstr "Log Out"
 
-#: project/templates/utils/navbar.html:446
+#: project/templates/utils/navbar.html:471
 msgid "Menu utilisateur"
 msgstr "User menu"
 
-#: project/templates/utils/navbar.html:464 project/templates/utils/navbar.html:465
+#: project/templates/utils/navbar.html:493 project/templates/utils/navbar.html:494
 msgid "Résiliation programmée"
 msgstr "Cancellation scheduled"
 
-#: project/templates/utils/navbar.html:536
+#: project/templates/utils/navbar.html:565
 msgid "Guides"
 msgstr "Guides"
 
-#: project/templates/utils/navbar.html:545
+#: project/templates/utils/navbar.html:574
 msgid "À propos"
 msgstr "About"
 
-#: project/templates/utils/navbar.html:549
+#: project/templates/utils/navbar.html:578
 msgid "Changer de langue"
 msgstr "Change language"
 
@@ -13468,4 +13630,7 @@ msgstr "Borrowed by:"
 
 #~ msgid "Facture école / mairie"
 #~ msgstr "School / municipality invoice"
+
+#~ msgid "Libérer la licence"
+#~ msgstr "Release license"
 

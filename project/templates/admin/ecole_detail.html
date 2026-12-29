@@ -1,0 +1,187 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin_title %}{{ school.name }} - Écoles B2B{% endblock %}
+{% block admin_header_title %}{{ school.name }}{% endblock %}
+{% block admin_header_subtitle %}{{ school.city or '' }} ({{ school.country }}) &bull; {{ school.billing_email or 'Aucun e-mail de facturation' }}{% endblock %}
+
+{% block admin_actions %}
+<a href="{{ url_for('admin.ecoles') }}" class="button is-small is-light is-rounded">← Toutes les écoles</a>
+{% endblock %}
+
+{% block admin_content %}
+<!-- Synthèse -->
+<div class="columns is-variable is-3 mb-4">
+  <div class="column is-3">
+    <div class="stat-card">
+      <div class="stat-card-header"><span class="stat-card-label">Licences utilisées</span></div>
+      <div class="title is-3 mb-0" style="color: #2563eb;">{{ school.used_seats }} / {{ school.max_seats }}</div>
+      <div class="is-size-7 has-text-grey">{{ school.managers_count }} gestionnaire(s) sans siège</div>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="stat-card">
+      <div class="stat-card-header"><span class="stat-card-label">Livres cumulés</span></div>
+      <div class="title is-3 mb-0">{{ school_stats.total_books }}</div>
+      <div class="is-size-7 has-text-grey">Dans toutes les classes</div>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="stat-card">
+      <div class="stat-card-header"><span class="stat-card-label">Élèves actifs</span></div>
+      <div class="title is-3 mb-0">{{ school_stats.total_students }}</div>
+      <div class="is-size-7 has-text-grey">Volume agrégé</div>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="stat-card">
+      <div class="stat-card-header"><span class="stat-card-label">Prêts enregistrés</span></div>
+      <div class="title is-3 mb-0">{{ school_stats.total_loans }}</div>
+      <div class="is-size-7 has-text-grey">
+        Échéance : {{ school.subscription_expires_at.strftime('%d/%m/%Y') if school.subscription_expires_at else '-' }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Actions de pilotage rapide -->
+<div class="columns is-variable is-4 mb-4">
+  <div class="column is-7">
+    <div class="admin-card" style="height: 100%;">
+      <h3 class="title is-6 mb-3">Pilotage licences, statut & prolongation</h3>
+      <form method="POST" action="{{ url_for('admin.admin_update_school', school_id=school.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="columns is-variable is-2">
+          <div class="column is-4">
+            <label class="label is-small">Statut</label>
+            <div class="select is-small is-fullwidth">
+              <select name="status">
+                <option value="active" {% if school.status == 'active' %}selected{% endif %}>Actif (payé)</option>
+                <option value="trial" {% if school.status == 'trial' %}selected{% endif %}>Accès anticipé (trial)</option>
+                <option value="expired" {% if school.status == 'expired' %}selected{% endif %}>Expiré</option>
+                <option value="canceled" {% if school.status == 'canceled' %}selected{% endif %}>Résilié</option>
+              </select>
+            </div>
+          </div>
+          <div class="column is-4">
+            <label class="label is-small">Nombre max de sièges</label>
+            <input class="input is-small" type="number" name="max_seats" min="1" value="{{ school.max_seats }}">
+          </div>
+          <div class="column is-4">
+            <label class="label is-small">Prolonger l'échéance</label>
+            <div class="select is-small is-fullwidth">
+              <select name="extend_days">
+                <option value="">Ne pas prolonger</option>
+                <option value="15">+ 15 jours (délai mandat)</option>
+                <option value="30">+ 30 jours (grâce)</option>
+                <option value="365">+ 365 jours (1 an)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="button is-small is-link is-rounded has-text-weight-bold">Enregistrer les modifications</button>
+      </form>
+    </div>
+  </div>
+  <div class="column is-5">
+    <div class="admin-card" style="height: 100%;">
+      <h3 class="title is-6 mb-3">Rattacher un compte existant</h3>
+      <form method="POST" action="{{ url_for('admin.admin_add_school_member', school_id=school.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="field mb-2">
+          <input class="input is-small" type="email" name="email" required placeholder="email@ecole.fr">
+        </div>
+        <div class="field mb-3">
+          <div class="select is-small is-fullwidth">
+            <select name="role">
+              <option value="teacher">Enseignant (1 siège)</option>
+              <option value="admin">Directeur avec classe (1 siège)</option>
+              <option value="manager">Gestionnaire sans classe (0 siège)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="button is-small is-dark is-rounded has-text-weight-bold">Rattacher à l'école</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Membres -->
+<div class="admin-card">
+  <h3 class="title is-6 mb-3">Membres ({{ school.members|length }})</h3>
+  <div class="table-container mb-0">
+    <table class="table is-fullwidth is-narrow is-hoverable is-size-7">
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Rôle</th>
+          <th>Siège</th>
+          <th>Livres</th>
+          <th>Élèves</th>
+          <th>Prêts</th>
+          <th>Ajouté le</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in school.members %}
+        <tr>
+          <td>
+            <a href="{{ url_for('admin.user_detail', user_id=m.user.id) }}" class="has-text-weight-semibold">{{ m.user.name or m.user.email }}</a>
+            <div class="has-text-grey">{{ m.user.email }}</div>
+          </td>
+          <td>{{ m.role }}</td>
+          <td>
+            {% if m.occupies_seat %}
+              <span class="tag is-link is-light is-rounded">1 siège</span>
+            {% else %}
+              <span class="tag is-info is-light is-rounded">0 siège</span>
+            {% endif %}
+          </td>
+          <td>{{ book_counts.get(m.user_id, 0) }}</td>
+          <td>{{ student_counts.get(m.user_id, 0) }}</td>
+          <td>{{ loan_counts.get(m.user_id, 0) }}</td>
+          <td>{{ m.joined_at.strftime('%d/%m/%Y') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Factures -->
+{% if school.invoices %}
+<div class="admin-card">
+  <h3 class="title is-6 mb-3">Factures associées ({{ school.invoices|length }})</h3>
+  <table class="table is-fullwidth is-narrow is-size-7">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Licences</th>
+        <th>Montant</th>
+        <th>Statut</th>
+        <th>Échéance</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in school.invoices %}
+      <tr>
+        <td>{{ inv.created_at.strftime('%d/%m/%Y') }}</td>
+        <td>{{ inv.seats }} classes</td>
+        <td><strong>{{ "%.2f"|format(inv.amount) }} {{ inv.currency }}</strong></td>
+        <td>{{ inv.status }}</td>
+        <td>{{ inv.due_at.strftime('%d/%m/%Y') if inv.due_at else '-' }}</td>
+        <td>
+          {% if inv.status == 'pending' %}
+          <form method="POST" action="{{ url_for('admin.admin_mark_facture_ecole_paid', invoice_id=inv.id) }}" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <button type="submit" class="button is-small is-success is-light is-rounded">Marquer payée (+365j)</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

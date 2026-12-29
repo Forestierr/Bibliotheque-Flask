@@ -1,6 +1,6 @@
 <!-- templates/base.html -->
 
-{% from "utils/footer.html" import footer, footer_mobile %}
+{% from "utils/footer.html" import footer, footer_mobile with context %}
 
 <!DOCTYPE html>
 <html lang="{{ get_locale() }}" data-theme="light">
@@ -186,7 +186,7 @@
         </main>
     </div>
 
-    {% if request.endpoint in ['main.index', 'main.install', 'auth.login', 'auth.signup', 'main.mentions_legales', 'main.apropos'] %}
+    {% if request.endpoint in ['main.index', 'main.install', 'auth.login', 'auth.signup', 'main.mentions_legales', 'main.apropos'] or (request.endpoint in ['school.quote', 'school.dpa', 'school.order', 'school.accept_invitation'] and not current_user.is_authenticated) %}
         {# pass #}
     {% elif request.endpoint == 'livre.livre_db' or (request.endpoint and request.endpoint.startswith('livre.') and request.endpoint != 'livre.livre_scann') %}
         {{ footer_mobile(1) }}

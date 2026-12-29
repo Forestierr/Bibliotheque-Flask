@@ -14,7 +14,7 @@ import time
 from datetime import UTC, datetime
 
 from . import db
-from .models import User, get_current_scan_period_start
+from .models import School, User, get_current_scan_period_start
 
 logger = logging.getLogger(__name__)
 
@@ -172,6 +172,145 @@ def send_renewal_reminders(app, window_days: int = 30) -> int:
             db.session.remove()
 
 
+def _collect_school_admin_recipients(school: School) -> list[str]:
+    """Retourne les e-mails uniques des administrateurs/gestionnaires + billing_email d'une école."""
+    recipients: list[str] = []
+    for m in school.members:
+        if m.is_admin_role and m.user and m.user.email:
+            email = m.user.email.strip()
+            if email and email not in recipients:
+                recipients.append(email)
+    if school.billing_email:
+        be = school.billing_email.strip()
+        if be and be not in recipients:
+            recipients.append(be)
+    return recipients
+
+
+def expire_lapsed_schools(app) -> int:
+    """Bascule en statut 'expired' les établissements dont l'échéance est dépassée."""
+    with app.app_context():
+        now = datetime.now(UTC)
+        lapsed = School.query.filter(
+            School.status.in_(("active", "trial")),
+            School.subscription_expires_at.isnot(None),
+            School.subscription_expires_at <= now,
+        ).all()
+        if not lapsed:
+            return 0
+        for school in lapsed:
+            school.status = "expired"
+        try:
+            db.session.commit()
+            logger.info(
+                "Scheduler: %d établissement(s) échu(s) basculé(s) en statut expired.",
+                len(lapsed),
+            )
+            return len(lapsed)
+        except Exception as e:  # noqa: BLE001
+            db.session.rollback()
+            logger.error("Scheduler: Erreur expiration établissements : %s", e)
+            return 0
+        finally:
+            db.session.remove()
+
+
+def send_school_grace_reminders(app, window_days: int = 7) -> int:
+    """Envoie un rappel à J-7 avant la fin de la période de grâce 30j des écoles en statut 'trial'."""
+    from datetime import timedelta
+
+    with app.app_context():
+        now = datetime.now(UTC)
+        threshold = now + timedelta(days=window_days)
+        candidates = School.query.filter(
+            School.status == "trial",
+            School.subscription_expires_at.isnot(None),
+            School.subscription_expires_at > now,
+            School.subscription_expires_at <= threshold,
+            School.grace_reminder_sent.is_(False),
+        ).all()
+        if not candidates:
+            return 0
+
+        from .email import send_email_school_grace_reminder
+
+        sent = 0
+        for school in candidates:
+            recipients = _collect_school_admin_recipients(school)
+            if not recipients:
+                continue
+            pending_inv = next(
+                (inv for inv in school.invoices if inv.status == "pending"), None
+            )
+            hosted_url = pending_inv.hosted_invoice_url if pending_inv else None
+            try:
+                send_email_school_grace_reminder(
+                    school, recipients, hosted_invoice_url=hosted_url
+                )
+                school.grace_reminder_sent = True
+                sent += 1
+            except Exception as e:  # noqa: BLE001
+                logger.warning(
+                    "Scheduler: Échec rappel fin de grâce école %s : %s",
+                    school.id,
+                    e,
+                )
+        try:
+            db.session.commit()
+            return sent
+        except Exception as e:  # noqa: BLE001
+            db.session.rollback()
+            logger.error("Scheduler: Erreur commit rappels grâce école : %s", e)
+            return 0
+        finally:
+            db.session.remove()
+
+
+def send_school_renewal_reminders(app, window_days: int = 30) -> int:
+    """Envoie un rappel annuel à J-30 avant l'échéance des établissements actifs."""
+    from datetime import timedelta
+
+    with app.app_context():
+        now = datetime.now(UTC)
+        threshold = now + timedelta(days=window_days)
+        candidates = School.query.filter(
+            School.status == "active",
+            School.subscription_expires_at.isnot(None),
+            School.subscription_expires_at > now,
+            School.subscription_expires_at <= threshold,
+            School.renewal_reminder_sent.is_(False),
+        ).all()
+        if not candidates:
+            return 0
+
+        from .email import send_email_school_renewal_reminder
+
+        sent = 0
+        for school in candidates:
+            recipients = _collect_school_admin_recipients(school)
+            if not recipients:
+                continue
+            try:
+                send_email_school_renewal_reminder(school, recipients)
+                school.renewal_reminder_sent = True
+                sent += 1
+            except Exception as e:  # noqa: BLE001
+                logger.warning(
+                    "Scheduler: Échec rappel renouvellement école %s : %s",
+                    school.id,
+                    e,
+                )
+        try:
+            db.session.commit()
+            return sent
+        except Exception as e:  # noqa: BLE001
+            db.session.rollback()
+            logger.error("Scheduler: Erreur commit rappels renouvellement école : %s", e)
+            return 0
+        finally:
+            db.session.remove()
+
+
 def _should_run_tasks(app, min_interval_seconds: int) -> bool:
     """
     Coordination multi-workers (Gunicorn -w 4) via un fichier horodaté dans instance/.
@@ -212,6 +351,9 @@ def run_maintenance_tasks(app, min_interval_seconds: int = 600) -> dict:
     scans_reset = reset_weekly_scans(app)
     downgraded = downgrade_expired_subscriptions(app)
     renewals_sent = send_renewal_reminders(app)
+    schools_expired = expire_lapsed_schools(app)
+    school_grace_reminders = send_school_grace_reminders(app)
+    school_renewal_reminders = send_school_renewal_reminders(app)
 
     pinterest_result = {}
     try:
@@ -226,6 +368,9 @@ def run_maintenance_tasks(app, min_interval_seconds: int = 600) -> dict:
         "scans_reset": scans_reset,
         "downgraded_subscriptions": downgraded,
         "renewals_sent": renewals_sent,
+        "schools_expired": schools_expired,
+        "school_grace_reminders": school_grace_reminders,
+        "school_renewal_reminders": school_renewal_reminders,
         "pinterest": pinterest_result,
     }
 

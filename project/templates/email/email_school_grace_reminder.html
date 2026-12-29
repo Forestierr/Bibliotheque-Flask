@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Rappel échéance facture — {{ school.name }} | Livres en Classe</title>
+  </head>
+  <body style="font-family: Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.5; background-color: #f4f5f6; margin: 0; padding: 0;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="background-color: #f4f5f6; width: 100%;">
+      <tr>
+        <td>&nbsp;</td>
+        <td style="max-width: 600px; padding: 24px 0; margin: 0 auto;">
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="background: #ffffff; border: 1px solid #eaebed; border-radius: 16px; width: 100%;">
+            <tr>
+              <td style="padding: 32px 28px;">
+                <h2 style="color: #92400e; font-size: 21px; font-weight: 700; margin: 0 0 16px 0;">
+                  Votre accès anticipé de 30 jours arrive à échéance dans {{ days_left }} jour(s)
+                </h2>
+                <p style="margin: 0 0 14px 0; color: #374151;">Bonjour,</p>
+                <p style="margin: 0 0 14px 0; color: #374151;">
+                  L'établissement <strong>{{ school.name }}</strong> ({{ school.max_seats }} licences) bénéficie actuellement de son accès anticipé de 30 jours jusqu'au <strong>{{ end_date_str }}</strong>, en attente du règlement de la facture administrative.
+                </p>
+                <div style="background-color: #fffbeb; border-left: 4px solid #d97706; border-radius: 8px; padding: 14px 16px; margin: 18px 0;">
+                  <p style="margin: 0; font-size: 14px; color: #78350f;">
+                    Dès réception du virement SEPA ou du paiement par carte, vos {{ school.max_seats }} licences seront automatiquement prolongées pour <strong>365 jours complets</strong>. Si le mandat administratif nécessite un délai supplémentaire, répondez simplement à cet e-mail pour que nous prolongions votre accès sans coupure.
+                  </p>
+                </div>
+                <p style="margin: 22px 0;">
+                  {% if hosted_invoice_url %}
+                  <a href="{{ hosted_invoice_url }}" target="_blank" style="background-color: #2563eb; border-radius: 8px; color: #ffffff; display: inline-block; font-size: 15px; font-weight: bold; padding: 12px 22px; text-decoration: none;">
+                    Consulter / Régler la facture en ligne
+                  </a>
+                  {% else %}
+                  <a href="{{ dashboard_url }}" target="_blank" style="background-color: #2563eb; border-radius: 8px; color: #ffffff; display: inline-block; font-size: 15px; font-weight: bold; padding: 12px 22px; text-decoration: none;">
+                    Accéder à mon espace École
+                  </a>
+                  {% endif %}
+                </p>
+                <p style="margin: 16px 0 0 0; color: #374151;">Bien cordialement,<br><strong style="color: #1e3a8a;">L'équipe Livres en Classe</strong></p>
+              </td>
+            </tr>
+          </table>
+        </td>
+        <td>&nbsp;</td>
+      </tr>
+    </table>
+  </body>
+</html>

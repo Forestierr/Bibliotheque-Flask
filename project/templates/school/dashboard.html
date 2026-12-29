@@ -53,6 +53,18 @@
 
         {% include "utils/flash_message.html" %}
 
+        {% if is_admin and school.is_over_seat_limit %}
+        <div class="notification is-danger is-light mb-4" style="border-radius: 12px; border-left: 5px solid #dc2626;">
+            <p class="has-text-weight-bold mb-1" style="color: #991b1b;">
+                <i class="fas fa-exclamation-triangle mr-1"></i>
+                {{ _("Dépassement du nombre de licences : %(used)d classes actives pour %(max)d licences payées", used=school.used_seats, max=school.max_seats) }}
+            </p>
+            <p class="is-size-7 mb-0" style="color: #7f1d1d;">
+                {{ _("Veuillez libérer %(over)d licence(s) ou augmenter le nombre de classes de votre abonnement pour attribuer de nouveaux sièges.", over=school.over_seat_count) }}
+            </p>
+        </div>
+        {% endif %}
+
         <!-- Sélecteur si l'utilisateur appartient à plusieurs établissements -->
         {% if all_memberships|length > 1 %}
         <div class="buttons mb-4">
@@ -85,7 +97,9 @@
                             </span>
                         {% endif %}
                         <span class="tag is-light is-rounded">
-                            {% if is_admin %}
+                            {% if membership.role == 'manager' %}
+                                <i class="fas fa-user-tie mr-1 has-text-link"></i> {{ _("Gestionnaire (0 siège)") }}
+                            {% elif membership.role == 'admin' %}
                                 <i class="fas fa-user-shield mr-1 has-text-link"></i> {{ _("Directeur / Référent") }}
                             {% else %}
                                 <i class="fas fa-chalkboard-teacher mr-1"></i> {{ _("Enseignant") }}
@@ -121,6 +135,16 @@
                         <span class="icon has-text-success"><i class="fas fa-shield-alt"></i></span>
                         <span>{{ _("DPA RGPD (PDF)") }}</span>
                     </a>
+                    {% if membership.role == 'manager' and school.is_active and school.available_seats > 0 %}
+                    <form method="POST" action="{{ url_for('school.update_member_role', school_id=school.id, member_id=membership.id) }}" hx-boost="false" style="display:inline;">
+                        {% include 'utils/csrf.html' %}
+                        <input type="hidden" name="role" value="admin">
+                        <button type="submit" class="button is-success is-light is-rounded is-small has-text-weight-semibold">
+                            <span class="icon"><i class="fas fa-chalkboard-teacher"></i></span>
+                            <span>{{ _("Activer aussi ma classe (1 siège)") }}</span>
+                        </button>
+                    </form>
+                    {% endif %}
                 </div>
             </div>
 
@@ -131,6 +155,9 @@
                     <span class="has-text-weight-bold" style="color: #1e293b;">
                         <i class="fas fa-id-badge has-text-link mr-1"></i>
                         {{ _("%(used)d / %(max)d licences utilisées", used=school.used_seats, max=school.max_seats) }}
+                        {% if school.managers_count > 0 %}
+                        <span class="is-size-7 has-text-grey has-text-weight-normal ml-1">({{ _("+ %(mgr)d gestionnaire(s) sans classe", mgr=school.managers_count) }})</span>
+                        {% endif %}
                     </span>
                     <div class="tags mb-0">
                         {% if pending_invitations %}
@@ -150,6 +177,37 @@
         </div>
 
         {% if is_admin %}
+        <!-- Statistiques synthétiques de l'établissement (agrégées, 100% RGPD sans nom d'élève) -->
+        <div class="columns is-variable is-3 mb-4">
+            <div class="column is-4">
+                <div class="school-panel-card mb-0" style="padding: 1.15rem 1.35rem;">
+                    <p class="is-size-7 has-text-grey has-text-weight-semibold mb-1">
+                        <i class="fas fa-book has-text-link mr-1"></i> {{ _("Livres dans l'école") }}
+                    </p>
+                    <p class="title is-3 mb-0" style="color: #0f172a;">{{ school_stats.total_books }}</p>
+                    <p class="is-size-7 has-text-grey mt-1 mb-0">{{ _("Catalogue cumulé des classes") }}</p>
+                </div>
+            </div>
+            <div class="column is-4">
+                <div class="school-panel-card mb-0" style="padding: 1.15rem 1.35rem;">
+                    <p class="is-size-7 has-text-grey has-text-weight-semibold mb-1">
+                        <i class="fas fa-user-graduate has-text-success mr-1"></i> {{ _("Élèves actifs") }}
+                    </p>
+                    <p class="title is-3 mb-0" style="color: #0f172a;">{{ school_stats.total_students }}</p>
+                    <p class="is-size-7 has-text-grey mt-1 mb-0">{{ _("Données agrégées (aucun nom visible)") }}</p>
+                </div>
+            </div>
+            <div class="column is-4">
+                <div class="school-panel-card mb-0" style="padding: 1.15rem 1.35rem;">
+                    <p class="is-size-7 has-text-grey has-text-weight-semibold mb-1">
+                        <i class="fas fa-exchange-alt has-text-info mr-1"></i> {{ _("Prêts enregistrés") }}
+                    </p>
+                    <p class="title is-3 mb-0" style="color: #0f172a;">{{ school_stats.total_loans }}</p>
+                    <p class="is-size-7 has-text-grey mt-1 mb-0">{{ _("%(active)d prêt(s) en cours", active=school_stats.active_loans) }}</p>
+                </div>
+            </div>
+        </div>
+
         <!-- Bloc Attribution / Invitation simplifiée -->
         <div class="school-panel-card">
             <h2 class="title is-5 mb-2" style="color: #0f172a;">
@@ -163,25 +221,26 @@
             <form method="POST" action="{{ url_for('school.invite_member', school_id=school.id) }}" hx-boost="false">
                 {% include 'utils/csrf.html' %}
                 <div class="columns is-variable is-2 is-vcentered">
-                    <div class="column is-6">
+                    <div class="column is-5">
                         <div class="control has-icons-left">
                             <input class="input" type="email" name="email" required
                                    placeholder="{{ _('prenom.nom@ac-academie.fr ou @edu-vd.ch') }}"
-                                   {% if not school.is_active or school.available_seats_for_invite <= 0 %}disabled{% endif %}>
+                                   {% if not school.is_active %}disabled{% endif %}>
                             <span class="icon is-small is-left"><i class="fas fa-envelope"></i></span>
                         </div>
                     </div>
-                    <div class="column is-3">
+                    <div class="column is-4">
                         <div class="select is-fullwidth">
-                            <select name="role" {% if not school.is_active or school.available_seats_for_invite <= 0 %}disabled{% endif %}>
-                                <option value="teacher">{{ _("Enseignant") }}</option>
-                                <option value="admin">{{ _("Directeur / Référent") }}</option>
+                            <select name="role" {% if not school.is_active %}disabled{% endif %}>
+                                <option value="teacher">{{ _("Enseignant (1 siège)") }}</option>
+                                <option value="admin">{{ _("Directeur avec classe (1 siège)") }}</option>
+                                <option value="manager">{{ _("Gestionnaire / Mairie sans classe (0 siège)") }}</option>
                             </select>
                         </div>
                     </div>
                     <div class="column is-3">
                         <button type="submit" class="button is-link is-fullwidth is-rounded has-text-weight-bold"
-                                {% if not school.is_active or school.available_seats_for_invite <= 0 %}disabled{% endif %}>
+                                {% if not school.is_active %}disabled{% endif %}>
                             <span class="icon"><i class="fas fa-paper-plane"></i></span>
                             <span>{{ _("Attribuer / Inviter") }}</span>
                         </button>
@@ -206,6 +265,10 @@
                             <th>{{ _("E-mail") }}</th>
                             <th>{{ _("Rôle") }}</th>
                             <th>{{ _("Livres") }}</th>
+                            {% if is_admin %}
+                            <th>{{ _("Élèves") }}</th>
+                            <th>{{ _("Prêts") }}</th>
+                            {% endif %}
                             <th style="white-space: nowrap;">{{ _("Ajouté le") }}</th>
                             {% if is_admin %}
                             <th class="has-text-right">{{ _("Actions") }}</th>
@@ -223,7 +286,9 @@
                             </td>
                             <td class="is-size-7 has-text-grey">{{ m.user.email }}</td>
                             <td>
-                                {% if m.role == 'admin' %}
+                                {% if m.role == 'manager' %}
+                                    <span class="tag is-info is-light is-rounded has-text-weight-semibold">{{ _("Gestionnaire (0 siège)") }}</span>
+                                {% elif m.role == 'admin' %}
                                     <span class="tag is-link is-light is-rounded has-text-weight-semibold">{{ _("Directeur / Référent") }}</span>
                                 {% else %}
                                     <span class="tag is-light is-rounded">{{ _("Enseignant") }}</span>
@@ -232,27 +297,37 @@
                             <td>
                                 <span class="tag is-light is-rounded">{{ book_counts.get(m.user_id, 0) }}</span>
                             </td>
+                            {% if is_admin %}
+                            <td>
+                                <span class="tag is-light is-rounded">{{ student_counts.get(m.user_id, 0) }}</span>
+                            </td>
+                            <td>
+                                <span class="tag is-light is-rounded">{{ loan_counts.get(m.user_id, 0) }}</span>
+                            </td>
+                            {% endif %}
                             <td class="is-size-7 has-text-grey">{{ m.joined_at|format_date }}</td>
                             {% if is_admin %}
                             <td class="has-text-right">
                                 <div class="buttons is-right" style="gap: 0.35rem; flex-wrap: nowrap;">
                                     <!-- Changer rôle -->
-                                    <form method="POST" action="{{ url_for('school.update_member_role', school_id=school.id, member_id=m.id) }}" hx-boost="false" style="display:inline;">
+                                    <form method="POST" action="{{ url_for('school.update_member_role', school_id=school.id, member_id=m.id) }}" hx-boost="false" style="display:inline-flex; align-items:center; gap:0.25rem;">
                                         {% include 'utils/csrf.html' %}
-                                        <input type="hidden" name="role" value="{{ 'teacher' if m.role == 'admin' else 'admin' }}">
-                                        <button type="submit" class="button is-small is-light is-rounded" title="{{ _('Changer le rôle') }}"
-                                                {% if m.role == 'admin' and school.admins_count <= 1 %}disabled{% endif %}>
-                                            <span class="icon is-small"><i class="fas fa-user-cog"></i></span>
-                                        </button>
+                                        <div class="select is-small is-rounded">
+                                            <select name="role" onchange="this.form.submit()" aria-label="{{ _('Changer le rôle') }}">
+                                                <option value="teacher" {% if m.role == 'teacher' %}selected{% endif %} {% if m.is_admin_role and school.admins_count <= 1 %}disabled{% endif %}>{{ _("Enseignant") }}</option>
+                                                <option value="admin" {% if m.role == 'admin' %}selected{% endif %}>{{ _("Directeur (1 siège)") }}</option>
+                                                <option value="manager" {% if m.role == 'manager' %}selected{% endif %}>{{ _("Gestionnaire (0 siège)") }}</option>
+                                            </select>
+                                        </div>
                                     </form>
                                     <!-- Libérer la licence -->
                                     <form method="POST" action="{{ url_for('school.remove_member', school_id=school.id, member_id=m.id) }}" hx-boost="false" style="display:inline;"
                                           onsubmit="return confirm('{{ _('Libérer la licence de cet enseignant ? Aucune de ses données personnelles ne sera supprimée ; son compte repassera simplement en formule gratuite et le siège sera immédiatement libre.') }}');">
                                         {% include 'utils/csrf.html' %}
                                         <button type="submit" class="button is-small is-danger is-light is-rounded"
-                                                {% if m.role == 'admin' and school.admins_count <= 1 %}disabled title="{{ _('Impossible de retirer le dernier administrateur') }}"{% endif %}>
+                                                {% if m.is_admin_role and school.admins_count <= 1 %}disabled title="{{ _('Impossible de retirer le dernier administrateur') }}"{% endif %}>
                                             <span class="icon is-small"><i class="fas fa-user-minus"></i></span>
-                                            <span>{{ _("Libérer la licence") }}</span>
+                                            <span>{{ _("Libérer") }}</span>
                                         </button>
                                     </form>
                                 </div>

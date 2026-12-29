@@ -354,6 +354,16 @@
           </div>
         </a>
 
+        <a href="{{ url_for('admin.ecoles') }}" class="admin-nav-item {% if active_page == 'ecoles' %}is-active{% endif %}">
+          <div class="nav-left">
+            <span class="icon is-small"><i class="fas fa-school"></i></span>
+            <span>Écoles (B2B)</span>
+          </div>
+          {% if total_schools_count is defined and total_schools_count > 0 %}
+            <span class="tag is-link is-light is-rounded is-small has-text-weight-bold" style="font-size: 0.65rem; padding: 2px 6px;">{{ total_schools_count }}</span>
+          {% endif %}
+        </a>
+
         <a href="{{ url_for('admin.factures_ecole') }}" class="admin-nav-item {% if active_page == 'factures_ecole' %}is-active{% endif %}">
           <div class="nav-left">
             <span class="icon is-small"><i class="fas fa-file-invoice-dollar"></i></span>

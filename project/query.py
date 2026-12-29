@@ -1313,9 +1313,6 @@ def delete_user_account(user, reason=None, details=None):
 
     # 6. Détachement des livraisons de newsletter et références d'établissement
     NewsletterDelivery.query.filter_by(user_id=user_id).update({"user_id": None})
-    for membership in list(user.school_memberships):
-        db.session.delete(membership)
-    db.session.flush()
     School.query.filter_by(created_by_user_id=user_id).update(
         {"created_by_user_id": None}
     )

@@ -1222,3 +1222,327 @@ def test_dashboard_and_reglage_show_school_license_without_free_quotas_or_false_
     assert "Ecole_Victor_Hugo" in resp_pdf.headers.get("Content-Disposition", "")
 
 
+# =============================================================================
+# TESTS P0 (V2) : RÔLE MANAGER (0 SIÈGE), STATS AGRÉGÉES, BACK-OFFICE /ADMIN/ECOLES,
+# SCHEDULER RELANCES/EXPIRATION, DOUBLE ABONNEMENT, ANTI-DOUBLON & OVER-SEAT
+# =============================================================================
+
+
+def test_manager_zero_seat_role_login_redirect_navbar_and_stats(client, app):
+    """Un gestionnaire sans classe consomme 0 siège, atterrit sur /ecole/tableau-de-bord et voit les stats agrégées sans nom d'élève."""
+    with app.app_context():
+        now = datetime.now(UTC)
+        manager = _create_user("mairie@commune.fr", name="Secrétariat Mairie")
+        prof1 = _create_user("prof_s1@ecole.fr", name="Prof CP")
+        prof2 = _create_user("prof_s2@ecole.fr", name="Prof CE1")
+        deputy = _create_user("adjoint@commune.fr", name="Adjoint Mairie")
+
+        school = School(
+            name="École Communale Molière",
+            city="Annecy",
+            country="FR",
+            max_seats=2,
+            status="active",
+            subscription_expires_at=now + timedelta(days=365),
+            created_by_user_id=manager.id,
+        )
+        db.session.add(school)
+        db.session.flush()
+        mgr_member = SchoolMember(
+            school_id=school.id,
+            user_id=manager.id,
+            role="manager",
+            occupies_seat=False,
+        )
+        db.session.add_all(
+            [
+                mgr_member,
+                SchoolMember(
+                    school_id=school.id,
+                    user_id=prof1.id,
+                    role="teacher",
+                    occupies_seat=True,
+                ),
+                SchoolMember(
+                    school_id=school.id,
+                    user_id=prof2.id,
+                    role="teacher",
+                    occupies_seat=True,
+                ),
+            ]
+        )
+
+        # Ajouter livres, élèves (dont 1 archivé) et prêts (1 en cours, 1 rendu)
+        b1 = Book(title="Livre 1", author="A", user_id=prof1.id)
+        b2 = Book(title="Livre 2", author="B", user_id=prof2.id)
+        s1 = Student(name="ConfidentielNom", firstname="Alice", user_id=prof1.id, is_archived=False)
+        s2 = Student(name="ConfidentielNom2", firstname="Bob", user_id=prof2.id, is_archived=False)
+        s_arch = Student(name="Ancien", firstname="Zoe", user_id=prof1.id, is_archived=True)
+        db.session.add_all([b1, b2, s1, s2, s_arch])
+        db.session.flush()
+        db.session.add_all(
+            [
+                Loan(student_id=s1.id, book_id=b1.id, date_loan=date.today(), date_return=None),
+                Loan(student_id=s2.id, book_id=b2.id, date_loan=date.today(), date_return=date.today()),
+            ]
+        )
+        db.session.commit()
+
+        assert school.used_seats == 2  # Le manager ne consomme pas de siège !
+        assert school.managers_count == 1
+        assert school.available_seats == 0
+        assert manager.is_school_manager_only is True
+        assert manager.is_school_admin is True
+        assert manager.is_premium is False  # 0 siège -> pas de classe premium gratuite
+        school_id, mgr_member_id, deputy_email = school.id, mgr_member.id, deputy.email
+
+    # 1. Connexion du gestionnaire -> redirection directe vers /ecole/tableau-de-bord !
+    resp_login = _login(client, "mairie@commune.fr")
+    assert resp_login.status_code == 302
+    assert "/ecole/tableau-de-bord" in resp_login.headers["Location"] or "/school/dashboard" in resp_login.headers["Location"]
+
+    # 2. Dashboard gestionnaire : navbar épurée + stats agrégées (2 livres, 2 élèves actifs, 2 prêts) et ZÉRO nom d'élève !
+    resp_dash = client.get(f"/ecole/tableau-de-bord?school_id={school_id}")
+    assert resp_dash.status_code == 200
+    assert b"Gestionnaire" in resp_dash.data
+    assert b"ConfidentielNom" not in resp_dash.data
+    assert b"1 pr" in resp_dash.data  # "1 prêt(s) en cours"
+    assert b'href="/fr/livre"' not in resp_dash.data  # Navbar + footer mobile sans onglets classe
+    assert b'href="/fr/eleve"' not in resp_dash.data
+
+    # 3. Même à 2/2 sièges pleins, on peut ajouter un 2e gestionnaire (0 siège) !
+    with patch("project.school.send_email_school_member_added"):
+        client.post(
+            f"/ecole/{school_id}/inviter",
+            data={"email": deputy_email, "role": "manager"},
+            follow_redirects=True,
+        )
+    with app.app_context():
+        school_db = db.session.get(School, school_id)
+        assert school_db.used_seats == 2
+        assert school_db.managers_count == 2
+
+    # 4. Passer le gestionnaire en directeur avec classe échoue tant que 0 siège libre
+    client.post(
+        f"/ecole/{school_id}/membres/{mgr_member_id}/role",
+        data={"role": "admin"},
+        follow_redirects=True,
+    )
+    with app.app_context():
+        assert db.session.get(SchoolMember, mgr_member_id).role == "manager"
+
+
+def test_admin_backoffice_schools_create_extend_and_add_member(client, app):
+    """Vérifie le back-office /admin/ecoles : création manuelle, prolongation, ajustement de sièges et rattachement."""
+    with app.app_context():
+        _create_user("dir_bo@ecole.fr", name="Dir BO")
+        _create_user("prof_bo@ecole.fr", name="Prof BO")
+        db.session.commit()
+
+    # 1. Création manuelle d'une école en trial depuis /admin/ecoles/creer
+    resp_create = client.post(
+        "/admin/ecoles/creer",
+        data={
+            "name": "École Pilote Admin",
+            "city": "Lausanne",
+            "country": "CH",
+            "billing_email": "compta@pilote.ch",
+            "max_seats": "10",
+            "days_valid": "30",
+            "status": "trial",
+            "admin_email": "dir_bo@ecole.fr",
+            "admin_role": "manager",
+        },
+        follow_redirects=False,
+    )
+    assert resp_create.status_code == 302
+
+    with app.app_context():
+        school = School.query.filter_by(name="École Pilote Admin").first()
+        assert school is not None
+        assert school.max_seats == 10
+        assert school.status == "trial"
+        assert school.used_seats == 0
+        assert school.managers_count == 1
+        school_id = school.id
+
+    # 2. Liste et fiche détail accessibles
+    resp_list = client.get("/admin/ecoles")
+    assert resp_list.status_code == 200
+    assert "École Pilote Admin".encode() in resp_list.data
+
+    resp_detail = client.get(f"/admin/ecoles/{school_id}")
+    assert resp_detail.status_code == 200
+    assert "École Pilote Admin".encode() in resp_detail.data
+
+    # 3. Mise à jour : passage à active, 15 sièges, prolongation +365j
+    client.post(
+        f"/admin/ecoles/{school_id}/update",
+        data={"status": "active", "max_seats": "15", "extend_days": "365"},
+    )
+    with app.app_context():
+        school_db = db.session.get(School, school_id)
+        assert school_db.status == "active"
+        assert school_db.max_seats == 15
+        assert school_db.days_left >= 390
+
+    # 4. Rattachement manuel d'un enseignant depuis /admin
+    client.post(
+        f"/admin/ecoles/{school_id}/add-member",
+        data={"email": "prof_bo@ecole.fr", "role": "teacher"},
+    )
+    with app.app_context():
+        assert db.session.get(School, school_id).used_seats == 1
+        assert User.query.filter_by(email="prof_bo@ecole.fr").first().is_premium is True
+
+
+def test_scheduler_school_expiration_grace_and_renewal_reminders(app):
+    """Vérifie l'expiration automatique et les relances J-7 grâce / J-30 renouvellement dans scheduler.py."""
+    from project.scheduler import (
+        expire_lapsed_schools,
+        send_school_grace_reminders,
+        send_school_renewal_reminders,
+    )
+
+    with app.app_context():
+        now = datetime.now(UTC)
+        u1 = _create_user("sched_dir1@ecole.fr")
+        u2 = _create_user("sched_dir2@ecole.fr")
+
+        s_lapsed = School(
+            name="École Échue",
+            max_seats=5,
+            status="trial",
+            subscription_expires_at=now - timedelta(days=1),
+        )
+        s_grace = School(
+            name="École Grâce J-5",
+            max_seats=8,
+            status="trial",
+            billing_email="mairie@grace.fr",
+            subscription_expires_at=now + timedelta(days=5),
+        )
+        s_renew = School(
+            name="École Renouvellement J-20",
+            max_seats=10,
+            status="active",
+            billing_email="compta@renew.fr",
+            subscription_expires_at=now + timedelta(days=20),
+        )
+        db.session.add_all([s_lapsed, s_grace, s_renew])
+        db.session.flush()
+        db.session.add_all(
+            [
+                SchoolMember(school_id=s_grace.id, user_id=u1.id, role="manager", occupies_seat=False),
+                SchoolMember(school_id=s_renew.id, user_id=u2.id, role="admin", occupies_seat=True),
+            ]
+        )
+        db.session.commit()
+        lapsed_id, grace_id, renew_id = s_lapsed.id, s_grace.id, s_renew.id
+
+    # 1. Expiration automatique
+    assert expire_lapsed_schools(app) == 1
+    with app.app_context():
+        assert db.session.get(School, lapsed_id).status == "expired"
+
+    # 2. Relance fin de grâce J-7 (idempotente)
+    with patch("project.email.send_email_school_grace_reminder") as mock_grace:
+        assert send_school_grace_reminders(app, window_days=7) == 1
+        assert send_school_grace_reminders(app, window_days=7) == 0
+        mock_grace.assert_called_once()
+        recipients = mock_grace.call_args.args[1]
+        assert "sched_dir1@ecole.fr" in recipients
+        assert "mairie@grace.fr" in recipients
+    with app.app_context():
+        assert db.session.get(School, grace_id).grace_reminder_sent is True
+
+    # 3. Relance renouvellement J-30 (idempotente)
+    with patch("project.email.send_email_school_renewal_reminder") as mock_renew:
+        assert send_school_renewal_reminders(app, window_days=30) == 1
+        assert send_school_renewal_reminders(app, window_days=30) == 0
+        mock_renew.assert_called_once()
+    with app.app_context():
+        assert db.session.get(School, renew_id).renewal_reminder_sent is True
+
+
+def test_double_subscription_alert_anti_duplicate_invoice_and_over_seat_banner(
+    client, app, monkeypatch
+):
+    """Vérifie l'alerte double abonnement B2C/B2B, l'anti-doublon facture admin et le bandeau dépassement de sièges."""
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_fake")
+
+    with app.app_context():
+        now = datetime.now(UTC)
+        # Enseignant déjà abonné individuellement qui rejoint une école
+        solo_prem = _create_user("double_sub@ecole.fr", name="Prof Double", plan="premium")
+        solo_prem.stripe_subscription_status = "active"
+        solo_prem.stripe_subscription_id = "sub_indiv_999"
+        solo_prem.stripe_customer_id = "cus_indiv_999"
+
+        prof2 = _create_user("prof_over@ecole.fr", name="Prof 2")
+
+        school = School(
+            name="École OverSeat",
+            max_seats=1,  # Réduit à 1 alors que 2 sièges sont occupés !
+            status="active",
+            subscription_expires_at=now + timedelta(days=200),
+        )
+        db.session.add(school)
+        db.session.flush()
+        db.session.add_all(
+            [
+                SchoolMember(school_id=school.id, user_id=solo_prem.id, role="admin", occupies_seat=True),
+                SchoolMember(school_id=school.id, user_id=prof2.id, role="teacher", occupies_seat=True),
+                SchoolInvoice(
+                    user_id=solo_prem.id,
+                    school_id=school.id,
+                    seats=5,
+                    stripe_invoice_id="in_pending_dup",
+                    stripe_customer_id="cus_dup",
+                    school_name="École OverSeat",
+                    school_address="1 rue Test",
+                    school_billing_email="compta@test.fr",
+                    amount=125.0,
+                    currency="EUR",
+                    status="pending",
+                    due_at=now + timedelta(days=25),
+                ),
+            ]
+        )
+        db.session.commit()
+        assert solo_prem.has_double_subscription is True
+        assert school.is_over_seat_limit is True
+        assert school.over_seat_count == 1
+        school_id = school.id
+
+    _login(client, "double_sub@ecole.fr")
+
+    # 1. Alerte double abonnement visible dans /reglage
+    resp_reg = client.get("/reglage")
+    assert resp_reg.status_code == 200
+    assert b"Double abonnement" in resp_reg.data
+
+    # 2. Bandeau dépassement de sièges visible dans /ecole/tableau-de-bord
+    resp_dash = client.get(f"/ecole/tableau-de-bord?school_id={school_id}")
+    assert resp_dash.status_code == 200
+    assert "Dépassement du nombre de licences".encode() in resp_dash.data
+
+    # 3. Anti-doublon facture : soumettre une 2e facture sur la même école échoue sans appeler Stripe
+    with patch("stripe.Invoice.create") as mock_inv_create:
+        resp_dup = client.post(
+            "/ecole/facture",
+            data={
+                "school_id": str(school_id),
+                "school_name": "École OverSeat",
+                "school_address": "1 rue Test",
+                "school_billing_email": "compta@test.fr",
+                "seats": "5",
+                "country_currency": "EUR",
+            },
+            follow_redirects=False,
+        )
+        assert resp_dup.status_code == 302
+        mock_inv_create.assert_not_called()
+
+
+

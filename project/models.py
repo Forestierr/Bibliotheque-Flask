@@ -432,19 +432,24 @@ class User(UserMixin, db.Model):
         backref="user",
         lazy=True,
         cascade="all, delete-orphan",
+        passive_deletes=True,
         order_by="desc(SchoolMember.joined_at)",
     )
 
     @property
     def active_school_membership(self):
-        """Retourne le rattachement SchoolMember actif si l'utilisateur appartient à une école valide."""
+        """Retourne le rattachement SchoolMember actif occupant un siège (couvrant le statut Premium)."""
         try:
             memberships = self.school_memberships
         except Exception:  # noqa: BLE001
             return None
         for membership in memberships:
             school = getattr(membership, "school", None)
-            if school is not None and getattr(school, "is_active", False):
+            if (
+                school is not None
+                and getattr(school, "is_active", False)
+                and getattr(membership, "occupies_seat", True)
+            ):
                 return membership
         return None
 
@@ -456,7 +461,7 @@ class User(UserMixin, db.Model):
 
     @property
     def primary_school_membership(self):
-        """Retourne le rattachement actif ou, à défaut, le dernier rattachement (ex. école expirée pour renouvellement)."""
+        """Retourne le rattachement actif (siège ou gestionnaire) ou le dernier rattachement."""
         active = self.active_school_membership
         if active is not None:
             return active
@@ -464,21 +469,52 @@ class User(UserMixin, db.Model):
             memberships = self.school_memberships
         except Exception:  # noqa: BLE001
             return None
+        for membership in memberships:
+            school = getattr(membership, "school", None)
+            if school is not None and getattr(school, "is_active", False):
+                return membership
         return memberships[0] if memberships else None
 
     @property
     def has_active_school_license(self) -> bool:
-        """Indique si l'utilisateur bénéficie d'une licence via un établissement actif."""
+        """Indique si l'utilisateur bénéficie d'une licence classe via un établissement actif."""
         return self.active_school is not None
 
     @property
     def is_school_admin(self) -> bool:
-        """Indique si l'utilisateur est directeur ou référent administrateur d'un établissement."""
+        """Indique si l'utilisateur est directeur ou gestionnaire administrateur d'un établissement."""
         try:
             memberships = self.school_memberships
         except Exception:  # noqa: BLE001
             return False
-        return any(getattr(m, "role", None) == "admin" for m in memberships)
+        return any(
+            getattr(m, "role", None) in ("admin", "manager") for m in memberships
+        )
+
+    @property
+    def is_school_manager_only(self) -> bool:
+        """Indique si l'utilisateur est uniquement gestionnaire/direction sans classe (0 siège consommé)."""
+        try:
+            memberships = self.school_memberships
+        except Exception:  # noqa: BLE001
+            return False
+        if not memberships:
+            return False
+        return all(
+            getattr(m, "role", None) == "manager"
+            and not getattr(m, "occupies_seat", True)
+            for m in memberships
+        )
+
+    @property
+    def has_double_subscription(self) -> bool:
+        """Détecte si un enseignant paie encore un abonnement Stripe individuel tout en étant couvert par son école."""
+        return bool(
+            self.has_active_school_license
+            and self.plan == "premium"
+            and self.stripe_subscription_status == "active"
+            and self.stripe_subscription_id
+        )
 
     @property
     def active_pending_school_invoice(self):
@@ -859,6 +895,12 @@ class School(db.Model):
     status = db.Column(
         db.String(30), nullable=False, default="active", server_default="active"
     )  # "active", "trial", "expired", "canceled"
+    grace_reminder_sent = db.Column(
+        db.Boolean, default=False, server_default="0", nullable=False
+    )
+    renewal_reminder_sent = db.Column(
+        db.Boolean, default=False, server_default="0", nullable=False
+    )
     created_by_user_id = db.Column(
         db.Integer,
         ForeignKey("user.id", ondelete="SET NULL"),
@@ -932,7 +974,13 @@ class School(db.Model):
 
     @property
     def used_seats(self) -> int:
-        return len(self.members)
+        """Nombre de sièges classe occupés (exclut les gestionnaires/mairies sans classe)."""
+        return sum(1 for m in self.members if getattr(m, "occupies_seat", True))
+
+    @property
+    def managers_count(self) -> int:
+        """Nombre de gestionnaires sans classe (0 siège consommé)."""
+        return sum(1 for m in self.members if not getattr(m, "occupies_seat", True))
 
     @property
     def pending_invitations(self) -> list:
@@ -940,7 +988,8 @@ class School(db.Model):
 
     @property
     def pending_invitations_count(self) -> int:
-        return len(self.pending_invitations)
+        """Nombre d'invitations en attente consommant un siège (hors invitations gestionnaire 0 siège)."""
+        return sum(1 for inv in self.pending_invitations if inv.role != "manager")
 
     @property
     def available_seats(self) -> int:
@@ -953,12 +1002,20 @@ class School(db.Model):
         )
 
     @property
+    def is_over_seat_limit(self) -> bool:
+        return self.used_seats > (self.max_seats or 0)
+
+    @property
+    def over_seat_count(self) -> int:
+        return max(0, self.used_seats - (self.max_seats or 0))
+
+    @property
     def admins_count(self) -> int:
-        return sum(1 for m in self.members if m.role == "admin")
+        return sum(1 for m in self.members if m.role in ("admin", "manager"))
 
 
 class SchoolMember(db.Model):
-    """Association entre un utilisateur (enseignant/directeur) et un siège de l'établissement."""
+    """Association entre un utilisateur (enseignant/directeur/gestionnaire) et un établissement."""
 
     __tablename__ = "school_member"
     __table_args__ = (
@@ -980,10 +1037,18 @@ class SchoolMember(db.Model):
     )
     role = db.Column(
         db.String(20), nullable=False, default="teacher", server_default="teacher"
-    )  # "admin" (directeur/référent) ou "teacher"
+    )  # "manager" (direction/mairie sans classe, 0 siège), "admin" (directeur avec classe, 1 siège), "teacher" (1 siège)
+    occupies_seat = db.Column(
+        db.Boolean, default=True, server_default="1", nullable=False
+    )
+    class_label = db.Column(db.String(80), nullable=True)
     joined_at = db.Column(
         db.DateTime, default=lambda: datetime.now(UTC), nullable=False
     )
+
+    @property
+    def is_admin_role(self) -> bool:
+        return self.role in ("admin", "manager")
 
 
 class SchoolInvitation(db.Model):

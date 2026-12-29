@@ -1147,6 +1147,8 @@ def _handle_invoice_paid(invoice_data):
                 school.status = "active"
                 school.max_seats = max(school.max_seats or 0, school_inv.seats or 1)
                 school.subscription_expires_at = base_date + timedelta(days=365)
+                school.grace_reminder_sent = False
+                school.renewal_reminder_sent = False
                 db.session.commit()
                 logger.info(
                     "Facture Pack Établissement %s payée. École %s (%d sièges) prolongée de 365j jusqu'au %s",

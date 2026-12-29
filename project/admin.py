@@ -44,7 +44,9 @@ from .models import (
     Loan,
     NewsletterCampaign,
     NewsletterDelivery,
+    School,
     SchoolInvoice,
+    SchoolMember,
     Student,
     User,
 )
@@ -86,16 +88,19 @@ def inject_admin_globals():
         total_users = User.query.count()
         pending_invoices = SchoolInvoice.query.filter_by(status="pending").count()
         pending_pinterest = PinterestBatch.query.filter_by(status="draft").count()
+        total_schools = School.query.count()
     except SQLAlchemyError:
         new_feedbacks = 0
         total_users = 0
         pending_invoices = 0
         pending_pinterest = 0
+        total_schools = 0
     return {
         "new_feedbacks_count": new_feedbacks,
         "total_users_count": total_users,
         "pending_school_invoices_count": pending_invoices,
         "pending_pinterest_count": pending_pinterest,
+        "total_schools_count": total_schools,
     }
 
 
@@ -1224,6 +1229,250 @@ def eleves():
         search_query=q,
         active_page="eleves",
     )
+
+
+@admin.route("/admin/ecoles")
+def ecoles():
+    """Back-office B2B : liste et pilotage des établissements (Packs Établissement)."""
+    status_filter = (request.args.get("status") or "all").strip().lower()
+    search_q = (request.args.get("q") or "").strip()
+
+    query = School.query
+    if status_filter in ("active", "trial", "expired", "canceled"):
+        query = query.filter(School.status == status_filter)
+    if search_q:
+        like_pat = f"%{search_q}%"
+        query = query.filter(
+            or_(
+                School.name.ilike(like_pat),
+                School.city.ilike(like_pat),
+                School.billing_email.ilike(like_pat),
+            )
+        )
+
+    schools = query.order_by(School.created_at.desc()).all()
+    all_schools = School.query.all()
+
+    active_schools_count = sum(
+        1 for s in all_schools if s.status == "active" and s.is_active
+    )
+    trial_schools_count = sum(
+        1 for s in all_schools if s.status == "trial" and s.is_active
+    )
+    total_seats_active = sum(
+        s.max_seats for s in all_schools if s.is_active
+    )
+    estimated_arr = sum(
+        s.max_seats * config_plans.SCHOOL_PRICE_PER_SEAT_CHF
+        for s in all_schools
+        if s.status == "active" and s.is_active
+    )
+
+    return render_template(
+        "admin/ecoles.html",
+        schools=schools,
+        status_filter=status_filter,
+        search_q=search_q,
+        active_schools_count=active_schools_count,
+        trial_schools_count=trial_schools_count,
+        total_seats_active=total_seats_active,
+        estimated_arr=estimated_arr,
+        active_page="ecoles",
+    )
+
+
+@admin.route("/admin/ecoles/creer", methods=["POST"])
+def admin_create_school():
+    """Création manuelle d'un établissement depuis le back-office (ex. virement hors Stripe / pilote)."""
+    name = (request.form.get("name") or "").strip()
+    city = (request.form.get("city") or "").strip() or None
+    country = (request.form.get("country") or "FR").strip().upper()[:10]
+    billing_email = (request.form.get("billing_email") or "").strip() or None
+    status = (request.form.get("status") or "active").strip().lower()
+    if status not in ("active", "trial", "expired"):
+        status = "active"
+    max_seats = max(1, request.form.get("max_seats", type=int) or 10)
+    days_valid = max(1, request.form.get("days_valid", type=int) or 365)
+    admin_email = (request.form.get("admin_email") or "").strip().lower()
+    admin_role = (request.form.get("admin_role") or "manager").strip().lower()
+    if admin_role not in ("manager", "admin"):
+        admin_role = "manager"
+
+    if not name:
+        flash(_("Le nom de l'établissement est obligatoire."), "error")
+        return redirect(url_for("admin.ecoles"))
+
+    now = datetime.now(UTC)
+    school = School(
+        name=name,
+        city=city,
+        country=country,
+        billing_email=billing_email,
+        max_seats=max_seats,
+        status=status,
+        subscription_expires_at=now + timedelta(days=days_valid),
+        created_at=now,
+    )
+    db.session.add(school)
+    db.session.flush()
+
+    if admin_email:
+        user = User.query.filter(func.lower(User.email) == admin_email).first()
+        if user:
+            db.session.add(
+                SchoolMember(
+                    school_id=school.id,
+                    user_id=user.id,
+                    role=admin_role,
+                    occupies_seat=(admin_role != "manager"),
+                    joined_at=now,
+                )
+            )
+            school.created_by_user_id = user.id
+        else:
+            flash(
+                _(
+                    "Établissement créé, mais aucun compte utilisateur trouvé pour %(email)s.",
+                    email=admin_email,
+                ),
+                "warning",
+            )
+
+    db.session.commit()
+    flash(
+        _("Établissement « %(name)s » créé avec %(seats)d licences.", name=school.name, seats=school.max_seats),
+        "success",
+    )
+    return redirect(url_for("admin.ecole_detail", school_id=school.id))
+
+
+@admin.route("/admin/ecoles/<int:school_id>")
+def ecole_detail(school_id):
+    """Fiche détaillée d'un établissement dans le back-office admin."""
+    school = db.session.get(School, school_id)
+    if not school:
+        flash(_("Établissement introuvable."), "error")
+        return redirect(url_for("admin.ecoles"))
+
+    member_ids = [m.user_id for m in school.members]
+    book_counts = {}
+    student_counts = {}
+    loan_counts = {}
+    if member_ids:
+        book_counts = dict(
+            db.session.query(Book.user_id, func.count(Book.id))
+            .filter(Book.user_id.in_(member_ids))
+            .group_by(Book.user_id)
+            .all()
+        )
+        student_counts = dict(
+            db.session.query(Student.user_id, func.count(Student.id))
+            .filter(
+                Student.user_id.in_(member_ids),
+                Student.is_archived.is_(False),
+            )
+            .group_by(Student.user_id)
+            .all()
+        )
+        loan_counts = dict(
+            db.session.query(Book.user_id, func.count(Loan.id))
+            .join(Loan, Loan.book_id == Book.id)
+            .filter(Book.user_id.in_(member_ids))
+            .group_by(Book.user_id)
+            .all()
+        )
+
+    school_stats = {
+        "total_books": sum(book_counts.values()),
+        "total_students": sum(student_counts.values()),
+        "total_loans": sum(loan_counts.values()),
+    }
+
+    return render_template(
+        "admin/ecole_detail.html",
+        school=school,
+        book_counts=book_counts,
+        student_counts=student_counts,
+        loan_counts=loan_counts,
+        school_stats=school_stats,
+        active_page="ecoles",
+    )
+
+
+@admin.route("/admin/ecoles/<int:school_id>/update", methods=["POST"])
+def admin_update_school(school_id):
+    """Permet à l'admin d'ajuster sièges, statut et prolongation d'échéance d'une école."""
+    school = db.session.get(School, school_id)
+    if not school:
+        flash(_("Établissement introuvable."), "error")
+        return redirect(url_for("admin.ecoles"))
+
+    new_status = (request.form.get("status") or "").strip().lower()
+    if new_status in ("active", "trial", "expired", "canceled"):
+        school.status = new_status
+
+    new_max_seats = request.form.get("max_seats", type=int)
+    if new_max_seats is not None and new_max_seats >= 1:
+        school.max_seats = new_max_seats
+
+    extend_days = request.form.get("extend_days", type=int)
+    if extend_days and extend_days > 0:
+        now = datetime.now(UTC)
+        base = now
+        if school.subscription_expires_at:
+            exp = (
+                school.subscription_expires_at.replace(tzinfo=UTC)
+                if school.subscription_expires_at.tzinfo is None
+                else school.subscription_expires_at
+            )
+            if exp > now:
+                base = exp
+        school.subscription_expires_at = base + timedelta(days=extend_days)
+        school.grace_reminder_sent = False
+        school.renewal_reminder_sent = False
+        if school.status == "expired":
+            school.status = "active"
+
+    db.session.commit()
+    flash(_("Établissement mis à jour avec succès."), "success")
+    return redirect(url_for("admin.ecole_detail", school_id=school.id))
+
+
+@admin.route("/admin/ecoles/<int:school_id>/add-member", methods=["POST"])
+def admin_add_school_member(school_id):
+    """Rattache manuellement un utilisateur existant à un établissement depuis le back-office."""
+    school = db.session.get(School, school_id)
+    if not school:
+        flash(_("Établissement introuvable."), "error")
+        return redirect(url_for("admin.ecoles"))
+
+    email = (request.form.get("email") or "").strip().lower()
+    role = (request.form.get("role") or "teacher").strip().lower()
+    if role not in ("manager", "admin", "teacher"):
+        role = "teacher"
+
+    user = User.query.filter(func.lower(User.email) == email).first()
+    if not user:
+        flash(_("Aucun compte utilisateur trouvé pour %(email)s.", email=email), "error")
+        return redirect(url_for("admin.ecole_detail", school_id=school.id))
+
+    existing = SchoolMember.query.filter_by(school_id=school.id, user_id=user.id).first()
+    if existing:
+        existing.role = role
+        existing.occupies_seat = role != "manager"
+    else:
+        db.session.add(
+            SchoolMember(
+                school_id=school.id,
+                user_id=user.id,
+                role=role,
+                occupies_seat=(role != "manager"),
+                joined_at=datetime.now(UTC),
+            )
+        )
+    db.session.commit()
+    flash(_("%(email)s rattaché(e) à %(school)s.", email=user.email, school=school.name), "success")
+    return redirect(url_for("admin.ecole_detail", school_id=school.id))
 
 
 @admin.route("/admin/factures-ecole")

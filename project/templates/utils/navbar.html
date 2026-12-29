@@ -325,7 +325,7 @@
 
 <nav class="navbar is-fixed-top custom-navbar" role="navigation" aria-label="main navigation">
     <div class="navbar-brand">
-        <a class="navbar-item" href="{% if current_user.is_authenticated %}{{ url_for('main.dashboard') }}{% else %}{{ url_for('main.index') }}{% endif %}" style="background-color: transparent !important;">
+        <a class="navbar-item" href="{% if current_user.is_authenticated %}{% if current_user.is_school_manager_only is sameas true %}{{ url_for('school.dashboard') }}{% else %}{{ url_for('main.dashboard') }}{% endif %}{% else %}{{ url_for('main.index') }}{% endif %}" style="background-color: transparent !important;">
             <img src="/static/image/icons/favicon-96x96.png" width="35" height="35" alt="{{ _('Logo Livres en Classe') }}" style="max-height: 2.2rem; width: auto; margin-right: 0.5rem;"/>
             <span class="navbar-logo-text">{{ titre }}</span>
         </a>
@@ -354,6 +354,10 @@
                     <span class="has-text-weight-bold is-size-6">{{ current_user.name }}</span>
                     {% if current_user.plan == 'founder' %}
                         {# Aucun badge #}
+                    {% elif current_user.is_school_manager_only is sameas true %}
+                        <span class="tag is-link is-light is-rounded has-text-weight-bold" style="font-size: 0.72rem; border: 1px solid #2563eb;">
+                            {{ _("Gestionnaire École") }}
+                        </span>
                     {% elif current_user.has_active_school_license is sameas true %}
                         <span class="tag is-success is-light is-rounded has-text-weight-bold" style="font-size: 0.72rem; border: 1px solid #48c774;">
                             {{ _("Licence École") }}
@@ -381,6 +385,20 @@
                     {% endif %}
                 </div>
             </div>
+            {% if current_user.is_school_manager_only is sameas true %}
+            <a href="{{ url_for('school.dashboard') }}" class="navbar-item navbar-item-custom {% if request.endpoint and 'school.dashboard' == request.endpoint %}is-active-link{% endif %}">
+                <span class="icon"><i class="fas fa-school"></i></span>
+                <span>{{ _('Mon École') }}</span>
+            </a>
+            <a href="{{ url_for('school.dpa') }}" class="navbar-item navbar-item-custom {% if request.endpoint and 'school.dpa' == request.endpoint %}is-active-link{% endif %}">
+                <span class="icon"><i class="fas fa-shield-alt"></i></span>
+                <span>{{ _('RGPD / DPA') }}</span>
+            </a>
+            <a href="{{ url_for('school.quote') }}" class="navbar-item navbar-item-custom {% if request.endpoint and 'school.quote' == request.endpoint %}is-active-link{% endif %}">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <span>{{ _('Devis PDF') }}</span>
+            </a>
+            {% else %}
             <a href="{{ url_for('livre.livre_db') }}" class="navbar-item navbar-item-custom {% if request.endpoint and 'livre.' in request.endpoint %}is-active-link{% endif %}">
                 <span class="icon"><i class="fas fa-book"></i></span>
                 <span>{{ _('Livres') }}</span>
@@ -397,6 +415,13 @@
                 <span class="icon"><i class="fas fa-print"></i></span>
                 <span>{{ _('Ressources') }}</span>
             </a>
+            {% if current_user.is_school_admin is sameas true %}
+            <a href="{{ url_for('school.dashboard') }}" class="navbar-item navbar-item-custom {% if request.endpoint and 'school.' in request.endpoint %}is-active-link{% endif %}">
+                <span class="icon"><i class="fas fa-school"></i></span>
+                <span>{{ _('Mon École') }}</span>
+            </a>
+            {% endif %}
+            {% endif %}
 
             <!-- Liens directs visibles uniquement sur mobile -->
             {% if current_user.primary_school_membership and current_user.primary_school_membership.__class__.__name__ != 'MagicMock' %}
@@ -452,6 +477,10 @@
                             <div style="margin-top: 4px;">
                                 {% if current_user.plan == 'founder' %}
                                     {# Aucun badge dans le menu déroulant pour les fondateurs #}
+                                {% elif current_user.is_school_manager_only is sameas true %}
+                                    <span class="tag is-link is-light is-rounded has-text-weight-bold" style="font-size: 0.72rem; border: 1px solid #2563eb;">
+                                        {{ _("Gestionnaire École") }}
+                                    </span>
                                 {% elif current_user.has_active_school_license is sameas true %}
                                     <span class="tag is-success is-light is-rounded has-text-weight-bold" style="font-size: 0.72rem; border: 1px solid #48c774;">
                                         {{ _("Licence École") }}

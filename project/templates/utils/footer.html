@@ -44,6 +44,33 @@
 {% macro footer_mobile(id) %}
 <nav class="footer-mobile is-hidden-desktop" aria-label="{{ _('Navigation mobile') }}">
     <div class="footer-mobile-container">
+        {% if current_user is defined and current_user.is_authenticated and current_user.is_school_manager_only is sameas true %}
+        <!-- Navigation mobile dédiée Gestionnaire École (0 siège) -->
+        <a href="{{ url_for('school.dashboard') }}" class="footer-nav-item {% if request.endpoint == 'school.dashboard' %}is-active{% endif %}">
+            <span class="footer-nav-icon">
+                <i class="fas fa-school"></i>
+            </span>
+            <span class="footer-nav-label">{{ _("Mon École") }}</span>
+        </a>
+        <a href="{{ url_for('school.quote') }}" class="footer-nav-item {% if request.endpoint == 'school.quote' %}is-active{% endif %}">
+            <span class="footer-nav-icon">
+                <i class="fas fa-file-pdf"></i>
+            </span>
+            <span class="footer-nav-label">{{ _("Devis PDF") }}</span>
+        </a>
+        <a href="{{ url_for('school.dpa') }}" class="footer-nav-item {% if request.endpoint == 'school.dpa' %}is-active{% endif %}">
+            <span class="footer-nav-icon">
+                <i class="fas fa-shield-alt"></i>
+            </span>
+            <span class="footer-nav-label">{{ _("RGPD / DPA") }}</span>
+        </a>
+        <a href="{{ url_for('auth.reglage') }}" class="footer-nav-item {% if id == 5 or id == 'compte' %}is-active{% endif %}">
+            <span class="footer-nav-icon">
+                <i class="fas fa-user-circle"></i>
+            </span>
+            <span class="footer-nav-label">{{ _("Compte") }}</span>
+        </a>
+        {% else %}
         <!-- 1. Livres -->
         <a href="{{ url_for('livre.livre_db') }}" class="footer-nav-item {% if id == 1 or id == 'livres' %}is-active{% endif %}">
             <span class="footer-nav-icon">
@@ -83,6 +110,7 @@
             </span>
             <span class="footer-nav-label">{{ _("Compte") }}</span>
         </a>
+        {% endif %}
     </div>
 </nav>
 

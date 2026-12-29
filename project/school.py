@@ -54,6 +54,7 @@ from .models import (
     SchoolInvitation,
     SchoolInvoice,
     SchoolMember,
+    Student,
     Tags,
     User,
 )
@@ -155,7 +156,15 @@ def _activate_school_from_checkout_session(session_data: dict, user: User) -> Sc
         if subscription_id:
             school.stripe_subscription_id = subscription_id
 
-    # S'assurer que l'acheteur est administrateur de l'école
+    # S'assurer que l'acheteur est administrateur/gestionnaire de l'école
+    buyer_has_class = str(metadata.get("buyer_has_class", "1")).lower() not in (
+        "0",
+        "false",
+        "no",
+    )
+    desired_role = "admin" if buyer_has_class else "manager"
+    desired_seat = buyer_has_class
+
     membership = SchoolMember.query.filter_by(
         school_id=school.id, user_id=user.id
     ).first()
@@ -163,13 +172,17 @@ def _activate_school_from_checkout_session(session_data: dict, user: User) -> Sc
         membership = SchoolMember(
             school_id=school.id,
             user_id=user.id,
-            role="admin",
+            role=desired_role,
+            occupies_seat=desired_seat,
             joined_at=now,
         )
         db.session.add(membership)
-    elif membership.role != "admin":
-        membership.role = "admin"
+    elif not membership.is_admin_role:
+        membership.role = desired_role
+        membership.occupies_seat = desired_seat
 
+    school.grace_reminder_sent = False
+    school.renewal_reminder_sent = False
     db.session.commit()
     return school
 
@@ -376,7 +389,7 @@ def order():
     existing_school = None
     if current_user.is_authenticated:
         membership = current_user.primary_school_membership
-        if membership and membership.role == "admin":
+        if membership and membership.is_admin_role:
             existing_school = membership.school
 
     return render_template(
@@ -406,6 +419,8 @@ def checkout():
         if (request.form.get("currency") or DEFAULT_CURRENCY).upper() == "EUR"
         else "chf"
     )
+    buyer_role_choice = (request.form.get("buyer_role") or "admin").strip().lower()
+    buyer_has_class = buyer_role_choice != "manager"
     school_id_raw = request.form.get("school_id")
 
     if not school_name:
@@ -440,13 +455,14 @@ def checkout():
         "school_address": school_address,
         "seats": str(seats),
         "currency": currency.upper(),
+        "buyer_has_class": "1" if buyer_has_class else "0",
     }
     if school_id_raw:
-        # Vérifier que l'utilisateur est bien admin de l'école ciblée
+        # Vérifier que l'utilisateur est bien admin/gestionnaire de l'école ciblée
         try:
             sid = int(school_id_raw)
             m = _get_user_membership_for_school(current_user.id, sid)
-            if m and m.role == "admin":
+            if m and m.is_admin_role:
                 metadata["school_id"] = str(sid)
         except (TypeError, ValueError):
             pass
@@ -601,6 +617,8 @@ def create_invoice():
         else "CHF"
     )
     currency = currency_upper.lower()
+    buyer_role_choice = (request.form.get("buyer_role") or "admin").strip().lower()
+    buyer_has_class = buyer_role_choice != "manager"
     school_id_raw = request.form.get("school_id")
 
     if not school_name or not school_address or not school_billing_email:
@@ -611,6 +629,47 @@ def create_invoice():
             "error",
         )
         return redirect(url_for("school.order", seats=seats))
+
+    # Vérifier si on renouvelle / étend une école existante dont l'utilisateur est admin/gestionnaire
+    school = None
+    if school_id_raw:
+        try:
+            sid = int(school_id_raw)
+            m = _get_user_membership_for_school(current_user.id, sid)
+            if m and m.is_admin_role:
+                school = db.session.get(School, sid)
+        except (TypeError, ValueError):
+            school = None
+
+    # Anti-doublon : empêcher l'émission de 2 factures administratives en attente simultanées
+    if school is not None:
+        existing_pending_inv = SchoolInvoice.query.filter_by(
+            school_id=school.id, status="pending"
+        ).first()
+        if existing_pending_inv:
+            flash(
+                _(
+                    "Une facture administrative est déjà en attente de règlement pour cet établissement."
+                ),
+                "warning",
+            )
+            return redirect(url_for("school.dashboard", school_id=school.id))
+    else:
+        existing_user_pending = SchoolInvoice.query.filter(
+            SchoolInvoice.user_id == current_user.id,
+            SchoolInvoice.school_id.isnot(None),
+            SchoolInvoice.status == "pending",
+        ).first()
+        if existing_user_pending:
+            flash(
+                _(
+                    "Une facture Pack Établissement est déjà en cours de règlement pour votre compte."
+                ),
+                "warning",
+            )
+            return redirect(
+                url_for("school.dashboard", school_id=existing_user_pending.school_id)
+            )
 
     stripe_secret = os.getenv("STRIPE_SECRET_KEY")
     if not stripe_secret:
@@ -626,17 +685,6 @@ def create_invoice():
     stripe.api_key = stripe_secret
     total_amount = get_school_total_price(seats, currency_upper)
     unit_amount_cents = round(total_amount * 100)
-
-    # Vérifier si on renouvelle / étend une école existante dont l'utilisateur est admin
-    school = None
-    if school_id_raw:
-        try:
-            sid = int(school_id_raw)
-            m = _get_user_membership_for_school(current_user.id, sid)
-            if m and m.role == "admin":
-                school = db.session.get(School, sid)
-        except (TypeError, ValueError):
-            school = None
 
     try:
         # 1. Créer le client Stripe pour l'établissement
@@ -761,7 +809,7 @@ def create_invoice():
                 school.status = "trial"
                 school.subscription_expires_at = due_date
 
-        # Rattacher l'initiateur comme administrateur de l'école
+        # Rattacher l'initiateur comme administrateur ou gestionnaire sans classe
         existing_member = SchoolMember.query.filter_by(
             school_id=school.id, user_id=current_user.id
         ).first()
@@ -770,7 +818,8 @@ def create_invoice():
                 SchoolMember(
                     school_id=school.id,
                     user_id=current_user.id,
-                    role="admin",
+                    role="admin" if buyer_has_class else "manager",
+                    occupies_seat=buyer_has_class,
                     joined_at=now,
                 )
             )
@@ -837,7 +886,7 @@ def create_invoice():
 def portal(school_id: int):
     """Redirige le directeur vers le Stripe Customer Portal pour ajuster ses licences ou factures."""
     membership = _get_user_membership_for_school(current_user.id, school_id)
-    if not membership or membership.role != "admin":
+    if not membership or not membership.is_admin_role:
         flash(_("Accès réservé au directeur ou référent de l'établissement."), "error")
         return redirect(url_for("school.dashboard"))
 
@@ -897,19 +946,54 @@ def dashboard():
         active_membership = current_user.primary_school_membership or memberships[0]
 
     school = active_membership.school
-    is_admin = active_membership.role == "admin"
+    is_admin = active_membership.is_admin_role
 
-    # Compter les livres par membre en une seule requête SQL
+    # Statistiques agrégées de l'établissement (zéro donnée nominative d'élève — 100% RGPD)
     member_user_ids = [m.user_id for m in school.members]
     book_counts = {}
+    student_counts = {}
+    loan_counts = {}
+    active_loans_total = 0
     if member_user_ids:
-        rows = (
+        book_counts = dict(
             db.session.query(Book.user_id, func.count(Book.id))
             .filter(Book.user_id.in_(member_user_ids))
             .group_by(Book.user_id)
             .all()
         )
-        book_counts = dict(rows)
+        student_counts = dict(
+            db.session.query(Student.user_id, func.count(Student.id))
+            .filter(
+                Student.user_id.in_(member_user_ids),
+                Student.is_archived.is_(False),
+            )
+            .group_by(Student.user_id)
+            .all()
+        )
+        loan_counts = dict(
+            db.session.query(Book.user_id, func.count(Loan.id))
+            .join(Loan, Loan.book_id == Book.id)
+            .filter(Book.user_id.in_(member_user_ids))
+            .group_by(Book.user_id)
+            .all()
+        )
+        active_loans_total = (
+            db.session.query(func.count(Loan.id))
+            .join(Book, Loan.book_id == Book.id)
+            .filter(
+                Book.user_id.in_(member_user_ids),
+                Loan.date_return.is_(None),
+            )
+            .scalar()
+            or 0
+        )
+
+    school_stats = {
+        "total_books": sum(book_counts.values()),
+        "total_students": sum(student_counts.values()),
+        "total_loans": sum(loan_counts.values()),
+        "active_loans": active_loans_total,
+    }
 
     pending_invitations = school.pending_invitations
     transfer_logs = school.transfer_logs[:20]
@@ -921,6 +1005,9 @@ def dashboard():
         all_memberships=memberships,
         is_admin=is_admin,
         book_counts=book_counts,
+        student_counts=student_counts,
+        loan_counts=loan_counts,
+        school_stats=school_stats,
         pending_invitations=pending_invitations,
         transfer_logs=transfer_logs,
         seat_price_chf=SCHOOL_PRICE_PER_SEAT_CHF,
@@ -934,7 +1021,7 @@ def dashboard():
 def invite_member(school_id: int):
     """Rattache un enseignant existant instantanément ou envoie une invitation sécurisée."""
     membership = _get_user_membership_for_school(current_user.id, school_id)
-    if not membership or membership.role != "admin":
+    if not membership or not membership.is_admin_role:
         flash(_("Action réservée au directeur ou référent de l'établissement."), "error")
         return redirect(url_for("school.dashboard"))
 
@@ -954,8 +1041,9 @@ def invite_member(school_id: int):
 
     email = (request.form.get("email") or "").strip().lower()
     role = (request.form.get("role") or "teacher").strip().lower()
-    if role not in ("teacher", "admin"):
+    if role not in ("teacher", "admin", "manager"):
         role = "teacher"
+    needs_seat = role != "manager"
 
     if not email or not EMAIL_REGEX.match(email):
         flash(_("Veuillez saisir une adresse e-mail valide."), "error")
@@ -985,9 +1073,13 @@ def invite_member(school_id: int):
             .order_by(SchoolInvitation.created_at.desc())
             .first()
         )
-        has_reserved_slot = bool(matching_pending_inv and matching_pending_inv.is_pending)
+        has_reserved_slot = bool(
+            matching_pending_inv
+            and matching_pending_inv.is_pending
+            and matching_pending_inv.role != "manager"
+        )
 
-        if not has_reserved_slot and school.available_seats_for_invite <= 0:
+        if needs_seat and not has_reserved_slot and school.available_seats_for_invite <= 0:
             flash(
                 _(
                     "Toutes les licences disponibles (%(used)d/%(max)d) sont utilisées ou réservées par des invitations en attente. Libérez un siège ou ajoutez des classes.",
@@ -998,7 +1090,7 @@ def invite_member(school_id: int):
             )
             return redirect(url_for("school.dashboard", school_id=school.id))
 
-        if school.available_seats <= 0:
+        if needs_seat and school.available_seats <= 0:
             flash(
                 _(
                     "Aucun siège libre disponible (%(used)d/%(max)d). Libérez une licence ou ajoutez des classes.",
@@ -1014,6 +1106,7 @@ def invite_member(school_id: int):
             school_id=school.id,
             user_id=existing_user.id,
             role=role,
+            occupies_seat=needs_seat,
             joined_at=now,
         )
         db.session.add(new_member)
@@ -1051,7 +1144,7 @@ def invite_member(school_id: int):
         )
         return redirect(url_for("school.dashboard", school_id=school.id))
 
-    if school.available_seats_for_invite <= 0:
+    if needs_seat and school.available_seats_for_invite <= 0:
         flash(
             _(
                 "Toutes vos licences (%(max)d) sont occupées ou réservées par des invitations en attente. Libérez un siège, annulez une invitation ou ajoutez des classes.",
@@ -1100,7 +1193,7 @@ def invite_member(school_id: int):
 def remove_member(school_id: int, member_id: int):
     """Libère instantanément le siège d'un enseignant sans supprimer ses données personnelles."""
     membership = _get_user_membership_for_school(current_user.id, school_id)
-    if not membership or membership.role != "admin":
+    if not membership or not membership.is_admin_role:
         flash(_("Action réservée au directeur ou référent de l'établissement."), "error")
         return redirect(url_for("school.dashboard"))
 
@@ -1110,7 +1203,7 @@ def remove_member(school_id: int, member_id: int):
         flash(_("Membre introuvable dans cet établissement."), "error")
         return redirect(url_for("school.dashboard", school_id=school_id))
 
-    if target.role == "admin" and school.admins_count <= 1:
+    if target.is_admin_role and school.admins_count <= 1:
         flash(
             _(
                 "Impossible de libérer la licence du dernier administrateur de l'établissement. Nommez d'abord un autre directeur/référent."
@@ -1139,9 +1232,9 @@ def remove_member(school_id: int, member_id: int):
 @school_bp.route("/ecole/<int:school_id>/membres/<int:member_id>/role", methods=["POST"])
 @login_required
 def update_member_role(school_id: int, member_id: int):
-    """Change le rôle d'un membre entre 'admin' (Directeur/Référent) et 'teacher'."""
+    """Change le rôle d'un membre entre 'manager' (0 siège), 'admin' (1 siège) et 'teacher' (1 siège)."""
     membership = _get_user_membership_for_school(current_user.id, school_id)
-    if not membership or membership.role != "admin":
+    if not membership or not membership.is_admin_role:
         flash(_("Action réservée au directeur ou référent de l'établissement."), "error")
         return redirect(url_for("school.dashboard"))
 
@@ -1149,11 +1242,11 @@ def update_member_role(school_id: int, member_id: int):
     target = SchoolMember.query.filter_by(id=member_id, school_id=school_id).first()
     new_role = (request.form.get("role") or "").strip().lower()
 
-    if not school or not target or new_role not in ("admin", "teacher"):
+    if not school or not target or new_role not in ("manager", "admin", "teacher"):
         flash(_("Paramètres invalides."), "error")
         return redirect(url_for("school.dashboard", school_id=school_id))
 
-    if target.role == "admin" and new_role == "teacher" and school.admins_count <= 1:
+    if target.is_admin_role and new_role == "teacher" and school.admins_count <= 1:
         flash(
             _(
                 "L'établissement doit conserver au moins un administrateur (directeur/référent)."
@@ -1162,7 +1255,20 @@ def update_member_role(school_id: int, member_id: int):
         )
         return redirect(url_for("school.dashboard", school_id=school_id))
 
+    new_occupies_seat = new_role != "manager"
+    if not target.occupies_seat and new_occupies_seat and school.available_seats <= 0:
+        flash(
+            _(
+                "Aucun siège libre disponible (%(used)d/%(max)d). Libérez une licence ou ajoutez des classes.",
+                used=school.used_seats,
+                max=school.max_seats,
+            ),
+            "warning",
+        )
+        return redirect(url_for("school.dashboard", school_id=school_id))
+
     target.role = new_role
+    target.occupies_seat = new_occupies_seat
     db.session.commit()
     flash(_("Le rôle du membre a été mis à jour."), "success")
     return redirect(url_for("school.dashboard", school_id=school_id))
@@ -1178,7 +1284,7 @@ def update_member_role(school_id: int, member_id: int):
 def cancel_invitation(school_id: int, invitation_id: int):
     """Annule une invitation en attente et libère le siège réservé."""
     membership = _get_user_membership_for_school(current_user.id, school_id)
-    if not membership or membership.role != "admin":
+    if not membership or not membership.is_admin_role:
         flash(_("Action réservée au directeur ou référent de l'établissement."), "error")
         return redirect(url_for("school.dashboard"))
 
@@ -1209,7 +1315,7 @@ def cancel_invitation(school_id: int, invitation_id: int):
 def resend_invitation(school_id: int, invitation_id: int):
     """Renouvelle le jeton et renvoie l'e-mail d'invitation."""
     membership = _get_user_membership_for_school(current_user.id, school_id)
-    if not membership or membership.role != "admin":
+    if not membership or not membership.is_admin_role:
         flash(_("Action réservée au directeur ou référent de l'établissement."), "error")
         return redirect(url_for("school.dashboard"))
 
@@ -1249,7 +1355,7 @@ def resend_invitation(school_id: int, invitation_id: int):
 def update_settings(school_id: int):
     """Met à jour les coordonnées administratives de l'établissement."""
     membership = _get_user_membership_for_school(current_user.id, school_id)
-    if not membership or membership.role != "admin":
+    if not membership or not membership.is_admin_role:
         flash(_("Action réservée au directeur ou référent de l'établissement."), "error")
         return redirect(url_for("school.dashboard"))
 
@@ -1323,7 +1429,8 @@ def accept_invitation(token: str):
         )
         return redirect(url_for("main.index"))
 
-    if school.available_seats <= 0:
+    needs_seat = invitation.role != "manager"
+    if needs_seat and school.available_seats <= 0:
         flash(
             _(
                 "Toutes les licences de l'établissement %(name)s sont actuellement occupées. Contactez la direction.",
@@ -1350,6 +1457,7 @@ def accept_invitation(token: str):
                         school_id=school.id,
                         user_id=target_user.id,
                         role=invitation.role,
+                        occupies_seat=needs_seat,
                         joined_at=now,
                     )
                 )
@@ -1363,6 +1471,8 @@ def accept_invitation(token: str):
                 ),
                 "success",
             )
+            if not needs_seat:
+                return redirect(url_for("school.dashboard", school_id=school.id))
             return redirect(url_for("main.dashboard"))
 
         # Visiteur non connecté sans compte existant : création express vérifiée par le jeton e-mail
@@ -1411,6 +1521,7 @@ def accept_invitation(token: str):
                 school_id=school.id,
                 user_id=new_user.id,
                 role=invitation.role,
+                occupies_seat=needs_seat,
                 joined_at=now,
             )
         )
@@ -1427,6 +1538,8 @@ def accept_invitation(token: str):
             ),
             "success",
         )
+        if not needs_seat:
+            return redirect(url_for("school.dashboard", school_id=school.id))
         return redirect(url_for("main.dashboard"))
 
     # GET : si visiteur non connecté avec compte existant, mémoriser le jeton pour le post-login
@@ -1467,7 +1580,7 @@ def transfer_library(school_id: int):
     note = (request.form.get("note") or "").strip()[:255]
     release_seat_after = request.form.get("release_seat_after") in ("1", "true", "on")
 
-    is_admin = actor_membership.role == "admin"
+    is_admin = actor_membership.is_admin_role
     if not is_admin and from_user_id != current_user.id:
         flash(
             _(
@@ -1523,7 +1636,7 @@ def transfer_library(school_id: int):
     if (
         release_seat_after
         and is_admin
-        and not (from_member.role == "admin" and school.admins_count <= 1)
+        and not (from_member.is_admin_role and school.admins_count <= 1)
     ):
         db.session.delete(from_member)
         seat_released = True

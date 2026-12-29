@@ -107,6 +107,32 @@
                     <span class="is-block is-size-7 has-text-grey" id="orderSubline">10 {{ _("classes") }} × 25.00 € / {{ _("an") }}</span>
                 </div>
             </div>
+
+            {% if not existing_school %}
+            <div class="mt-4 pt-3" style="border-top: 1px solid #dbeafe;">
+                <label class="label is-small mb-2">{{ _("3. Votre profil dans l'établissement") }}</label>
+                <div class="columns is-variable is-3 mb-0">
+                    <div class="column is-6 py-1">
+                        <label class="radio is-size-7 has-text-weight-semibold" style="display: flex; align-items: flex-start; gap: 0.5rem;">
+                            <input type="radio" name="global_buyer_role" value="manager" onchange="syncOrderForms()" style="margin-top: 3px;">
+                            <span>
+                                {{ _("Direction / Mairie / Secrétariat sans classe (0 licence utilisée)") }}
+                                <span class="is-block has-text-weight-normal has-text-grey">{{ _("Vous pilotez les licences et les statistiques sans consommer de siège enseignant.") }}</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="column is-6 py-1">
+                        <label class="radio is-size-7 has-text-weight-semibold" style="display: flex; align-items: flex-start; gap: 0.5rem;">
+                            <input type="radio" name="global_buyer_role" value="admin" checked onchange="syncOrderForms()" style="margin-top: 3px;">
+                            <span>
+                                {{ _("Directeur / Référent avec ma propre classe (1 licence utilisée)") }}
+                                <span class="is-block has-text-weight-normal has-text-grey">{{ _("Vous gérez l'établissement et votre propre bibliothèque de classe.") }}</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
         </div>
 
         {% if not current_user.is_authenticated %}
@@ -143,6 +169,7 @@
                         {% include 'utils/csrf.html' %}
                         <input type="hidden" name="seats" class="sync-seats" value="{{ existing_school.max_seats if existing_school else school_default_seats }}">
                         <input type="hidden" name="country_currency" class="sync-currency" value="EUR">
+                        <input type="hidden" name="buyer_role" class="sync-buyer-role" value="admin">
                         {% if existing_school %}
                         <input type="hidden" name="school_id" value="{{ existing_school.id }}">
                         {% endif %}
@@ -230,6 +257,7 @@
                         {% include 'utils/csrf.html' %}
                         <input type="hidden" name="seats" class="sync-seats" value="{{ existing_school.max_seats if existing_school else school_default_seats }}">
                         <input type="hidden" name="currency" class="sync-currency" value="EUR">
+                        <input type="hidden" name="buyer_role" class="sync-buyer-role" value="admin">
                         {% if existing_school %}
                         <input type="hidden" name="school_id" value="{{ existing_school.id }}">
                         {% endif %}
@@ -332,6 +360,10 @@ function syncOrderForms() {
 
     document.querySelectorAll('.sync-seats').forEach(function (el) { el.value = seats; });
     document.querySelectorAll('.sync-currency').forEach(function (el) { el.value = curr; });
+    var selectedRole = document.querySelector('input[name="global_buyer_role"]:checked');
+    if (selectedRole) {
+        document.querySelectorAll('.sync-buyer-role').forEach(function (el) { el.value = selectedRole.value; });
+    }
 }
 document.addEventListener('DOMContentLoaded', syncOrderForms);
 </script>

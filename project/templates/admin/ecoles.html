@@ -1,0 +1,202 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin_title %}Écoles B2B - Administration{% endblock %}
+{% block admin_header_title %}Établissements scolaires (Pack B2B){% endblock %}
+{% block admin_header_subtitle %}Pilotage des organisations multi-classes, licences, périodes de grâce et créations manuelles.{% endblock %}
+
+{% block admin_content %}
+<style>
+  .admin-table th {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    font-weight: 600;
+    text-transform: uppercase;
+    border-bottom: 1px solid #f1f5f9 !important;
+    padding: 0.75rem 1rem !important;
+  }
+  .admin-table td {
+    padding: 0.75rem 1rem !important;
+    border-bottom: 1px solid #f8fafc !important;
+    vertical-align: middle;
+  }
+</style>
+
+<!-- KPI B2B -->
+<div class="columns is-variable is-3 mb-4">
+  <div class="column is-3">
+    <div class="stat-card">
+      <div class="stat-card-header"><span class="stat-card-label">Écoles actives</span></div>
+      <div class="title is-3 mb-0" style="color: #10b981;">{{ active_schools_count }}</div>
+      <div class="is-size-7 has-text-grey">Abonnements payés en cours</div>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="stat-card">
+      <div class="stat-card-header"><span class="stat-card-label">Accès anticipé (30j)</span></div>
+      <div class="title is-3 mb-0" style="color: #d97706;">{{ trial_schools_count }}</div>
+      <div class="is-size-7 has-text-grey">En attente de règlement mandat</div>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="stat-card">
+      <div class="stat-card-header"><span class="stat-card-label">Sièges actifs / ouverts</span></div>
+      <div class="title is-3 mb-0" style="color: #2563eb;">{{ total_seats_active }}</div>
+      <div class="is-size-7 has-text-grey">Licences classes provisionnées</div>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="stat-card">
+      <div class="stat-card-header"><span class="stat-card-label">ARR B2B estimé</span></div>
+      <div class="title is-3 mb-0" style="color: #0f172a;">{{ "%.0f"|format(estimated_arr) }} CHF/€</div>
+      <div class="is-size-7 has-text-grey">Base 25 CHF/€ × sièges actifs</div>
+    </div>
+  </div>
+</div>
+
+<!-- Filtres & Création manuelle -->
+<div class="admin-card mb-4">
+  <div class="columns is-vcentered is-variable is-3">
+    <div class="column is-8">
+      <form method="GET" action="{{ url_for('admin.ecoles') }}" class="is-flex is-flex-wrap-wrap" style="gap: 0.5rem;">
+        <input class="input is-small" type="text" name="q" value="{{ search_q }}" placeholder="Rechercher école, ville, e-mail..." style="max-width: 260px;">
+        <div class="select is-small">
+          <select name="status" onchange="this.form.submit()">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tous les statuts</option>
+            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Actives</option>
+            <option value="trial" {% if status_filter == 'trial' %}selected{% endif %}>Accès anticipé (trial)</option>
+            <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Expirées</option>
+          </select>
+        </div>
+        <button type="submit" class="button is-small is-link is-light is-rounded">Filtrer</button>
+      </form>
+    </div>
+    <div class="column is-4 has-text-right">
+      <details style="text-align: left;">
+        <summary class="button is-small is-link is-rounded has-text-weight-bold is-clickable">
+          <span class="icon"><i class="fas fa-plus"></i></span>
+          <span>Créer une école manuellement</span>
+        </summary>
+        <form method="POST" action="{{ url_for('admin.admin_create_school') }}" class="box mt-3 p-3" style="border: 1px solid #e2e8f0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <div class="field mb-2">
+            <label class="label is-small">Nom de l'établissement *</label>
+            <input class="input is-small" type="text" name="name" required placeholder="Ex : École Victor Hugo">
+          </div>
+          <div class="columns is-variable is-2 mb-0">
+            <div class="column is-7">
+              <label class="label is-small">Ville</label>
+              <input class="input is-small" type="text" name="city" placeholder="Lyon / Lausanne">
+            </div>
+            <div class="column is-5">
+              <label class="label is-small">Pays</label>
+              <input class="input is-small" type="text" name="country" value="FR">
+            </div>
+          </div>
+          <div class="columns is-variable is-2 mb-0">
+            <div class="column is-4">
+              <label class="label is-small">Sièges</label>
+              <input class="input is-small" type="number" name="max_seats" min="1" value="10">
+            </div>
+            <div class="column is-4">
+              <label class="label is-small">Durée (j)</label>
+              <input class="input is-small" type="number" name="days_valid" min="1" value="365">
+            </div>
+            <div class="column is-4">
+              <label class="label is-small">Statut</label>
+              <div class="select is-small is-fullwidth">
+                <select name="status">
+                  <option value="active">Actif</option>
+                  <option value="trial">Trial 30j</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="field mb-2">
+            <label class="label is-small">E-mail du gestionnaire / directeur (compte existant)</label>
+            <input class="input is-small" type="email" name="admin_email" placeholder="direction@ecole.fr">
+          </div>
+          <div class="field mb-3">
+            <label class="label is-small">Rôle initial</label>
+            <div class="select is-small is-fullwidth">
+              <select name="admin_role">
+                <option value="manager">Gestionnaire sans classe (0 siège)</option>
+                <option value="admin">Directeur avec classe (1 siège)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="button is-small is-link is-fullwidth is-rounded has-text-weight-bold">Créer l'établissement</button>
+        </form>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- Liste des écoles -->
+<div class="admin-card" style="padding: 0 !important;">
+  <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #f1f5f9;">
+    <h2 style="font-size: 0.88rem; font-weight: 700; color: #0f172a; margin: 0;">
+      Établissements ({{ schools|length }})
+    </h2>
+  </div>
+  {% if schools %}
+  <div class="table-container mb-0">
+    <table class="table is-fullwidth is-hoverable admin-table mb-0">
+      <thead>
+        <tr>
+          <th>Établissement</th>
+          <th>Sièges</th>
+          <th>Statut</th>
+          <th>Échéance</th>
+          <th>Factures</th>
+          <th class="has-text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in schools %}
+        <tr>
+          <td>
+            <a href="{{ url_for('admin.ecole_detail', school_id=s.id) }}" class="has-text-weight-bold" style="color: #0f172a;">
+              {{ s.name }}
+            </a>
+            <div class="is-size-7 has-text-grey">
+              {{ s.city or '-' }} ({{ s.country }})
+              {% if s.billing_email %}&bull; {{ s.billing_email }}{% endif %}
+            </div>
+          </td>
+          <td>
+            <span class="tag {% if s.is_over_seat_limit %}is-danger{% else %}is-link{% endif %} is-light is-rounded has-text-weight-bold">
+              {{ s.used_seats }} / {{ s.max_seats }}
+            </span>
+            {% if s.managers_count %}
+            <span class="is-size-7 has-text-grey ml-1">(+{{ s.managers_count }} gest.)</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if s.status == 'active' and s.is_active %}
+              <span class="tag is-success is-light is-rounded has-text-weight-bold">Actif</span>
+            {% elif s.status == 'trial' and s.is_active %}
+              <span class="tag is-warning is-light is-rounded has-text-weight-bold">Grâce 30j</span>
+            {% else %}
+              <span class="tag is-danger is-light is-rounded">Expiré</span>
+            {% endif %}
+          </td>
+          <td class="is-size-7 has-text-grey">
+            {{ s.subscription_expires_at.strftime('%d/%m/%Y') if s.subscription_expires_at else '-' }}
+            {% if s.is_active %}<div>({{ s.days_left }}j restants)</div>{% endif %}
+          </td>
+          <td class="is-size-7">{{ s.invoices|length }}</td>
+          <td class="has-text-right">
+            <a href="{{ url_for('admin.ecole_detail', school_id=s.id) }}" class="button is-small is-link is-light is-rounded">
+              Piloter →
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-5 has-text-centered has-text-grey is-size-7">Aucun établissement enregistré.</div>
+  {% endif %}
+</div>
+{% endblock %}

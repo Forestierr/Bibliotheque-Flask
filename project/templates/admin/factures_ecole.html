@@ -81,6 +81,13 @@
                 <tr>
                     <td>
                         <strong style="color: #0f172a;">{{ inv.school_name }}</strong>
+                        {% if inv.school_id %}
+                            <a href="{{ url_for('admin.ecole_detail', school_id=inv.school_id) }}" class="tag is-link is-light is-rounded ml-1" style="font-size: 0.68rem;">
+                                Pack {{ inv.seats }} classes
+                            </a>
+                        {% else %}
+                            <span class="tag is-light is-rounded ml-1" style="font-size: 0.68rem;">1 classe</span>
+                        {% endif %}
                         <div class="is-size-7 has-text-grey">
                             {{ inv.school_billing_email }}
                             {% if inv.order_reference %}&bull; Réf: {{ inv.order_reference }}{% endif %}
