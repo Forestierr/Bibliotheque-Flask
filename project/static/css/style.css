@@ -89,6 +89,13 @@ a.navbar-item,
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
+/* Evite le double chevron natif sur les <select> Bulma (Chromium/Linux) */
+.select select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+}
+
 .images img, .image img {
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.08);

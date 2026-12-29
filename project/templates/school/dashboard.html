@@ -34,7 +34,8 @@
     .seat-gauge-fill.is-full {
         background: linear-gradient(90deg, #d97706, #ef4444);
     }
-    .school-panel-card .select select {
+    .school-panel-card .select select,
+    #modalReleaseMember .select select {
         appearance: none;
         -webkit-appearance: none;
         -moz-appearance: none;
@@ -46,10 +47,34 @@
     .school-panel-card button[disabled] {
         opacity: 0.45 !important;
     }
+    .class-label-addon .input.is-small,
+    .class-label-addon .button.is-small,
+    .school-members-table .button.is-small {
+        height: 32px;
+        min-height: 32px;
+    }
+    .school-members-table .select.is-small,
+    .school-members-table .select.is-small select {
+        height: 32px;
+        font-size: 0.8125rem;
+        line-height: 1.25;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+    #modalReleaseMember .modal-card {
+        max-height: calc(100vh - 40px);
+    }
+    #modalReleaseMember .modal-card-body {
+        overflow-y: auto;
+        padding: 1.1rem 1.35rem;
+    }
+    #modalReleaseMember .modal-card-body .button.is-small {
+        min-height: 36px;
+    }
 </style>
 
 <section class="section">
-    <div class="container" style="max-width: 1040px; margin: 0 auto;">
+    <div class="container" style="max-width: 1140px; margin: 0 auto;">
 
         {% include "utils/flash_message.html" %}
 
@@ -257,17 +282,18 @@
             </h2>
 
             <div class="table-container">
-                <table class="table is-fullwidth is-hoverable is-vcentered">
+                <table class="table is-fullwidth is-hoverable is-vcentered school-members-table">
                     <thead>
                         <tr>
                             <th>{{ _("Enseignant") }}</th>
                             <th>{{ _("Classe") }}</th>
-                            <th>{{ _("E-mail") }}</th>
+                            {% if not is_admin %}
                             <th>{{ _("Rôle") }}</th>
-                            <th>{{ _("Livres") }}</th>
+                            {% endif %}
+                            <th class="has-text-centered">{{ _("Livres") }}</th>
                             {% if is_admin %}
-                            <th>{{ _("Élèves") }}</th>
-                            <th>{{ _("Prêts") }}</th>
+                            <th class="has-text-centered">{{ _("Élèves") }}</th>
+                            <th class="has-text-centered">{{ _("Prêts") }}</th>
                             {% endif %}
                             <th style="white-space: nowrap;">{{ _("Ajouté le") }}</th>
                             {% if is_admin %}
@@ -278,17 +304,20 @@
                     <tbody>
                         {% for m in school.members %}
                         <tr>
-                            <td class="has-text-weight-semibold">
-                                {{ m.user.name or _("Enseignant") }}
-                                {% if m.user_id == current_user.id %}
-                                    <span class="tag is-light is-small is-rounded ml-1">{{ _("Vous") }}</span>
-                                {% endif %}
+                            <td>
+                                <div class="has-text-weight-semibold" style="line-height: 1.25;">
+                                    {{ m.user.name or _("Enseignant") }}
+                                    {% if m.user_id == current_user.id %}
+                                        <span class="tag is-light is-small is-rounded ml-1">{{ _("Vous") }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="is-size-7 has-text-grey">{{ m.user.email }}</div>
                             </td>
                             <td>
                                 {% if is_admin or m.user_id == current_user.id %}
                                 <form method="POST" action="{{ url_for('school.update_member_class_label', school_id=school.id, member_id=m.id) }}" hx-boost="false">
                                     {% include 'utils/csrf.html' %}
-                                    <div class="field has-addons mb-0" style="min-width: 145px; max-width: 190px;">
+                                    <div class="field has-addons mb-0 class-label-addon" style="width: 145px;">
                                         <div class="control is-expanded">
                                             <input class="input is-small is-rounded" type="text" name="class_label"
                                                    value="{{ m.class_label or '' }}" maxlength="80"
@@ -310,7 +339,7 @@
                                     {% endif %}
                                 {% endif %}
                             </td>
-                            <td class="is-size-7 has-text-grey">{{ m.user.email }}</td>
+                            {% if not is_admin %}
                             <td>
                                 {% if m.role == 'manager' %}
                                     <span class="tag is-info is-light is-rounded has-text-weight-semibold">{{ _("Gestionnaire (0 siège)") }}</span>
@@ -320,18 +349,19 @@
                                     <span class="tag is-light is-rounded">{{ _("Enseignant") }}</span>
                                 {% endif %}
                             </td>
-                            <td>
+                            {% endif %}
+                            <td class="has-text-centered">
                                 <span class="tag is-light is-rounded">{{ book_counts.get(m.user_id, 0) }}</span>
                             </td>
                             {% if is_admin %}
-                            <td>
+                            <td class="has-text-centered">
                                 <span class="tag is-light is-rounded">{{ student_counts.get(m.user_id, 0) }}</span>
                             </td>
-                            <td>
+                            <td class="has-text-centered">
                                 <span class="tag is-light is-rounded">{{ loan_counts.get(m.user_id, 0) }}</span>
                             </td>
                             {% endif %}
-                            <td class="is-size-7 has-text-grey">{{ m.joined_at|format_date }}</td>
+                            <td class="is-size-7 has-text-grey" style="white-space: nowrap;">{{ m.joined_at|format_date }}</td>
                             {% if is_admin %}
                             <td class="has-text-right">
                                 <div class="buttons is-right" style="gap: 0.35rem; flex-wrap: nowrap;">
@@ -661,18 +691,18 @@
         <section class="modal-card-body">
             <!-- Cas A : le membre a des livres ET il existe au moins un successeur dans l'école -->
             <div id="releaseTransferBlock" style="display: none;">
-                <div class="notification is-info is-light is-size-7 mb-4" style="border-radius: 10px;">
+                <div class="notification is-info is-light is-size-7 p-3 mb-3" style="border-radius: 10px;">
                     <i class="fas fa-book mr-1"></i>
                     {{ _("Cet enseignant possède actuellement %(count)s livre(s) dans sa bibliothèque de classe.", count='<strong id="releaseModalBooksCount">0</strong>'|safe) }}
                     {{ _("Souhaitez-vous transférer les livres de la classe à un successeur avant de libérer la licence ?") }}
                 </div>
 
-                <div id="releaseModalActiveLoansAlert" class="notification is-warning is-light is-size-7 mb-4" style="display: none; border-radius: 10px; border-left: 4px solid #d97706;">
+                <div id="releaseModalActiveLoansAlert" class="notification is-warning is-light is-size-7 p-3 mb-3" style="display: none; border-radius: 10px; border-left: 4px solid #d97706;">
                     <i class="fas fa-exclamation-triangle mr-1"></i>
                     {{ _("Attention : %(count)s prêt(s) en cours non rendu(s) sur cette classe seront clôturés lors du transfert (les fiches élèves restent intactes).", count='<strong id="releaseModalActiveLoansCount">0</strong>'|safe) }}
                 </div>
 
-                <div class="box mb-4" style="border: 1.5px solid #bfdbfe; background: #f8fbff; border-radius: 12px;">
+                <div class="box p-3 mb-3" style="border: 1.5px solid #bfdbfe; background: #f8fbff; border-radius: 12px;">
                     <p class="is-size-7 has-text-weight-bold has-text-link mb-2">
                         <i class="fas fa-star mr-1"></i> {{ _("Option 1 (Recommandée) : Transférer la bibliothèque puis libérer la licence") }}
                     </p>
@@ -693,7 +723,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="field mb-3">
+                        <div class="field mb-2">
                             <input class="input is-small" type="text" name="note" placeholder="{{ _('Note facultative (ex : Passation classe CE1)') }}">
                         </div>
                         <button type="submit" class="button is-link is-small is-fullwidth is-rounded has-text-weight-bold">
@@ -703,11 +733,11 @@
                     </form>
                 </div>
 
-                <div class="box mb-0" style="border: 1px solid #fecaca; background: #fffafb; border-radius: 12px;">
-                    <p class="is-size-7 has-text-weight-bold has-text-danger mb-2">
+                <div class="box p-3 mb-0" style="border: 1px solid #fecaca; background: #fffafb; border-radius: 12px;">
+                    <p class="is-size-7 has-text-weight-bold has-text-danger mb-1">
                         {{ _("Option 2 : Libérer la licence uniquement") }}
                     </p>
-                    <p class="is-size-7 has-text-grey mb-3">
+                    <p class="is-size-7 has-text-grey mb-2">
                         {{ _("Aucune donnée n'est supprimée : l'enseignant conserve ses livres sur son compte personnel (qui repasse en formule gratuite) et le siège est libéré immédiatement.") }}
                     </p>
                     <form method="POST" id="releaseOnlyForm" action="" hx-boost="false">
