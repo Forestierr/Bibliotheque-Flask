@@ -103,6 +103,45 @@
         <div class="columns is-vcentered login-container">
             <!-- Colonne gauche contextuelle -->
             <div class="column is-6 left-side pr-5">
+                {% if is_school_order_flow %}
+                <span class="tag is-link is-light is-rounded mb-3 has-text-weight-bold" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
+                    <i class="fas fa-school mr-1"></i> {{ _("Pack Établissement — Espace Direction / Mairie") }}
+                </span>
+                <h1 class="title is-2 mb-3" style="font-weight: 800; color: hsl(0, 0%, 15%); line-height: 1.25;">
+                    {{ _("Équipez toutes les classes de votre école") }}
+                </h1>
+                <p class="subtitle is-5 has-text-grey mb-5" style="line-height: 1.5;">
+                    {{ _("Créez votre compte administrateur en 30 secondes pour finaliser votre commande et piloter les licences de votre équipe pédagogique.") }}
+                </p>
+
+                <div class="benefit-box mb-5">
+                    <p class="has-text-weight-bold is-size-6 mb-4" style="color: hsl(217, 71%, 45%);">
+                        <i class="fas fa-check-circle mr-1"></i> {{ _("Inclus dans votre Pack Établissement :") }}
+                    </p>
+                    <ul class="mb-0" style="list-style: none; margin: 0; padding: 0;">
+                        <li class="benefit-item">
+                            <span class="icon"><i class="fas fa-check"></i></span>
+                            <span>{{ _("25.- CHF / 25 € HT par classe et par an (dès 5 classes)") }}</span>
+                        </li>
+                        <li class="benefit-item">
+                            <span class="icon"><i class="fas fa-check"></i></span>
+                            <span>{{ _("Profil Direction / Mairie sans classe gratuit (0 licence consommée)") }}</span>
+                        </li>
+                        <li class="benefit-item">
+                            <span class="icon"><i class="fas fa-check"></i></span>
+                            <span>{{ _("Facture administrative 30 jours avec accès anticipé immédiat ou carte Stripe") }}</span>
+                        </li>
+                        <li class="benefit-item">
+                            <span class="icon"><i class="fas fa-check"></i></span>
+                            <span>{{ _("Gestion autonome des remplacements et transfert de bibliothèque en 1 clic") }}</span>
+                        </li>
+                        <li class="benefit-item">
+                            <span class="icon"><i class="fas fa-shield-alt"></i></span>
+                            <span>{{ _("Conforme RGPD & nLPD (hébergement Europe / Suisse, DPA PDF)") }}</span>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
                 <span class="tag is-link is-light is-rounded mb-3 has-text-weight-bold" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
                     {{ _("Offre Enseignants & Écoles") }}
                 </span>
@@ -162,6 +201,7 @@
                         {{ _("Conçu avec soin pour les professeurs des écoles et leurs élèves.") }}
                     </p>
                 </div>
+                {% endif %}
             </div>
 
             <!-- Colonne droite formulaire -->

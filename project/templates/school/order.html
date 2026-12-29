@@ -161,8 +161,8 @@
                     </p>
                 </div>
                 <div class="buttons mb-0">
-                    <a href="{{ url_for('auth.login', next=order_return_url) }}" class="button is-link is-rounded has-text-weight-bold js-school-auth-link" data-auth-base="{{ url_for('auth.login') }}">{{ _("Se connecter") }}</a>
-                    <a href="{{ url_for('auth.signup', next=order_return_url) }}" class="button is-light is-rounded js-school-auth-link" data-auth-base="{{ url_for('auth.signup') }}">{{ _("Créer un compte") }}</a>
+                    <a href="{{ url_for('auth.login', next=order_return_url) }}" hx-boost="false" onclick="syncOrderForms()" class="button is-link is-rounded has-text-weight-bold js-school-auth-link" data-auth-base="{{ url_for('auth.login') }}">{{ _("Se connecter") }}</a>
+                    <a href="{{ url_for('auth.signup', next=order_return_url) }}" hx-boost="false" onclick="syncOrderForms()" class="button is-light is-rounded js-school-auth-link" data-auth-base="{{ url_for('auth.signup') }}">{{ _("Créer un compte") }}</a>
                 </div>
             </div>
         </div>
@@ -250,7 +250,7 @@
                             <span class="btn-invoice-label">{{ _("Émettre la facture & Débloquer 30 jours") }}</span>
                         </button>
                         {% else %}
-                        <a href="{{ url_for('auth.login', next=order_return_url) }}" class="button is-link is-fullwidth is-rounded has-text-weight-bold mt-2 js-school-auth-link" data-auth-base="{{ url_for('auth.login') }}">
+                        <a href="{{ url_for('auth.login', next=order_return_url) }}" hx-boost="false" onclick="syncOrderForms()" class="button is-link is-fullwidth is-rounded has-text-weight-bold mt-2 js-school-auth-link" data-auth-base="{{ url_for('auth.login') }}">
                             {{ _("Se connecter pour commander sur facture") }}
                         </a>
                         {% endif %}
@@ -329,7 +329,7 @@
                             <span class="btn-cb-label">{{ _("Payer par carte via Stripe") }}</span>
                         </button>
                         {% else %}
-                        <a href="{{ url_for('auth.login', next=order_return_url) }}" class="button is-dark is-fullwidth is-rounded has-text-weight-bold js-school-auth-link" data-auth-base="{{ url_for('auth.login') }}">
+                        <a href="{{ url_for('auth.login', next=order_return_url) }}" hx-boost="false" onclick="syncOrderForms()" class="button is-dark is-fullwidth is-rounded has-text-weight-bold js-school-auth-link" data-auth-base="{{ url_for('auth.login') }}">
                             {{ _("Se connecter pour payer par carte") }}
                         </a>
                         {% endif %}

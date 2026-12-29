@@ -42,16 +42,18 @@
                 </div>
                 <form method="POST" action="{{ url_for('school.switch_account_for_invitation', token=token) }}" hx-boost="false" class="mb-3">
                     {% include 'utils/csrf.html' %}
-                    <button type="submit" class="button is-link is-medium is-fullwidth is-rounded has-text-weight-bold">
+                    <button type="submit" class="button is-link is-fullwidth is-rounded has-text-weight-bold"
+                            style="white-space: normal; height: auto; padding: 0.7rem 1.25rem; line-height: 1.35;">
                         <span class="icon"><i class="fas fa-sign-out-alt"></i></span>
-                        <span>{{ _("Se déconnecter et utiliser %(email)s", email=invitation.email) }}</span>
+                        <span style="overflow-wrap: anywhere;">{{ _("Se déconnecter et utiliser %(email)s", email=invitation.email) }}</span>
                     </button>
                 </form>
                 <form method="POST" action="{{ url_for('school.accept_invitation', token=token) }}" hx-boost="false">
                     {% include 'utils/csrf.html' %}
-                    <button type="submit" class="button is-light is-fullwidth is-rounded is-size-7 has-text-weight-semibold">
+                    <button type="submit" class="button is-light is-fullwidth is-rounded is-size-7 has-text-weight-semibold"
+                            style="white-space: normal; height: auto; padding: 0.55rem 1.1rem; line-height: 1.35;">
                         <span class="icon"><i class="fas fa-check"></i></span>
-                        <span>{{ _("Continuer malgré tout avec %(email)s", email=current_user.email) }}</span>
+                        <span style="overflow-wrap: anywhere;">{{ _("Continuer malgré tout avec %(email)s", email=current_user.email) }}</span>
                     </button>
                 </form>
                 {% else %}

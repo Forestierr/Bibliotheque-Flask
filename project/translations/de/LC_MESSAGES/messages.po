@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: My Bibliotheque 1.0\n"
 "Report-Msgid-Bugs-To: livresenclasse@gmail.com\n"
-"POT-Creation-Date: 2026-12-29 14:30+0100\n"
+"POT-Creation-Date: 2026-12-29 14:48+0100\n"
 "PO-Revision-Date: 2026-09-05 08:39+0200\n"
 "Last-Translator: Forestier Robin livresenclasse@gmail.com\n"
 "Language: de\n"
@@ -171,7 +171,7 @@ msgstr ""
 "wurden in Ihrer Klasse reaktiviert."
 
 #: project/auth.py:119 project/auth.py:215 project/main.py:483
-#: project/templates/auth/login.html:179 project/templates/auth/signup.html:294
+#: project/templates/auth/login.html:179 project/templates/auth/signup.html:334
 msgid "Veuillez compléter le CAPTCHA."
 msgstr "Bitte füllen Sie das CAPTCHA aus."
 
@@ -1767,7 +1767,7 @@ msgstr ""
 "Haben Sie eine Frage, eine Anregung oder brauchen Sie Hilfe? Schreiben "
 "Sie uns."
 
-#: project/templates/auth/signup.html:209 project/templates/contact.html:61
+#: project/templates/auth/signup.html:249 project/templates/contact.html:61
 #: project/templates/eleve/eleve_add.html:63
 msgid "Nom"
 msgstr "Name"
@@ -1778,7 +1778,7 @@ msgstr "Vorname"
 
 #: project/templates/auth/login.html:98
 #: project/templates/auth/reset_password_request.html:72
-#: project/templates/auth/signup.html:200 project/templates/contact.html:77
+#: project/templates/auth/signup.html:240 project/templates/contact.html:77
 msgid "Email"
 msgstr "E-Mail"
 
@@ -2109,7 +2109,7 @@ msgstr ""
 msgid "Version Gratuite"
 msgstr "Kostenlose Version"
 
-#: project/templates/auth/signup.html:122 project/templates/index.html:307
+#: project/templates/auth/signup.html:161 project/templates/index.html:307
 #, python-format
 msgid "100%% gratuit"
 msgstr "100%% kostenlos"
@@ -2127,7 +2127,7 @@ msgstr "lebenslang"
 msgid "élèves max"
 msgstr "Schüler max."
 
-#: project/templates/auth/signup.html:132 project/templates/index.html:325
+#: project/templates/auth/signup.html:171 project/templates/index.html:325
 msgid "livres au catalogue"
 msgstr "Bücher im Katalog"
 
@@ -2135,7 +2135,7 @@ msgstr "Bücher im Katalog"
 msgid "scans code-barres par semaine"
 msgstr "Barcode-Scans pro Woche"
 
-#: project/templates/auth/signup.html:136 project/templates/index.html:333
+#: project/templates/auth/signup.html:175 project/templates/index.html:333
 msgid "mois d'historique des prêts"
 msgstr "Monate Ausleih-Historie"
 
@@ -3968,11 +3968,11 @@ msgstr "Ihre E-Mail-Adresse"
 
 #: project/templates/auth/login.html:104
 #: project/templates/auth/reset_password.html:72
-#: project/templates/auth/signup.html:218
+#: project/templates/auth/signup.html:258
 msgid "Mot de passe"
 msgstr "Passwort"
 
-#: project/templates/auth/login.html:106 project/templates/auth/signup.html:220
+#: project/templates/auth/login.html:106 project/templates/auth/signup.html:260
 msgid "Votre mot de passe"
 msgstr "Ihr Passwort"
 
@@ -3983,7 +3983,7 @@ msgstr "Angemeldet bleiben"
 #: project/templates/auth/login.html:121
 #: project/templates/auth/reset_password.html:89
 #: project/templates/auth/reset_password_request.html:83
-#: project/templates/auth/signup.html:243
+#: project/templates/auth/signup.html:283
 #: project/templates/school/order.html:164
 #: project/templates/utils/navbar.html:618
 msgid "Se connecter"
@@ -3997,7 +3997,7 @@ msgstr "Passwort vergessen?"
 msgid "Pas encore de compte ?"
 msgstr "Noch kein Konto?"
 
-#: project/templates/auth/login.html:129 project/templates/auth/signup.html:174
+#: project/templates/auth/login.html:129 project/templates/auth/signup.html:214
 #: project/templates/school/order.html:165
 msgid "Créer un compte"
 msgstr "Konto erstellen"
@@ -4050,15 +4050,57 @@ msgstr ""
 "Erstellen Sie Ihr kostenloses Konto bei Livres en Classe, um Ihre "
 "Klassenbibliothek zu verwalten."
 
-#: project/templates/auth/signup.html:107
+#: project/templates/auth/signup.html:108
+msgid "Pack Établissement — Espace Direction / Mairie"
+msgstr "Schulpaket — Schulleitung / Gemeinde"
+
+#: project/templates/auth/signup.html:111
+msgid "Équipez toutes les classes de votre école"
+msgstr "Statten Sie alle Klassen Ihrer Schule aus"
+
+#: project/templates/auth/signup.html:114
+msgid ""
+"Créez votre compte administrateur en 30 secondes pour finaliser votre "
+"commande et piloter les licences de votre équipe pédagogique."
+msgstr ""
+"Erstellen Sie in 30 Sekunden Ihr Administratorkonto, um Ihre Bestellung "
+"abzuschliessen und die Lizenzen Ihres Kollegiums zu verwalten."
+
+#: project/templates/auth/signup.html:119
+msgid "Inclus dans votre Pack Établissement :"
+msgstr "In Ihrem Schulpaket enthalten:"
+
+#: project/templates/auth/signup.html:124
+msgid "25.- CHF / 25 € HT par classe et par an (dès 5 classes)"
+msgstr "25.– CHF / 25 € exkl. MwSt. pro Klasse und Jahr (ab 5 Klassen)"
+
+#: project/templates/auth/signup.html:128
+msgid "Profil Direction / Mairie sans classe gratuit (0 licence consommée)"
+msgstr "Kostenloses Verwaltungsprofil ohne Klasse (0 Lizenzen verbraucht)"
+
+#: project/templates/auth/signup.html:132
+msgid ""
+"Facture administrative 30 jours avec accès anticipé immédiat ou carte "
+"Stripe"
+msgstr "Verwaltungsrechnung (30 Tage) mit sofortigem Vorabzugang oder Stripe-Karte"
+
+#: project/templates/auth/signup.html:136
+msgid "Gestion autonome des remplacements et transfert de bibliothèque en 1 clic"
+msgstr "Eigenständiger Lehrpersonenwechsel und 1-Klick-Bibliotheksübergabe"
+
+#: project/templates/auth/signup.html:140
+msgid "Conforme RGPD & nLPD (hébergement Europe / Suisse, DPA PDF)"
+msgstr "DSGVO- & DSG-konform (Hosting Europa / Schweiz, AVV als PDF)"
+
+#: project/templates/auth/signup.html:146
 msgid "Offre Enseignants & Écoles"
 msgstr "Angebot für Lehrkräfte & Schulen"
 
-#: project/templates/auth/signup.html:110
+#: project/templates/auth/signup.html:149
 msgid "Simplifiez la gestion de vos livres"
 msgstr "Vereinfachen Sie Ihre Klassenbuch-Verwaltung"
 
-#: project/templates/auth/signup.html:113
+#: project/templates/auth/signup.html:152
 msgid ""
 "Gérez facilement votre bibliothèque scolaire, le catalogue et le suivi "
 "des prêts de vos élèves en toute sérénité."
@@ -4066,51 +4108,51 @@ msgstr ""
 "Verwalten Sie Ihre Schulbibliothek, Ihren Katalog und die Ausleihen Ihrer"
 " Schüler ganz entspannt."
 
-#: project/templates/auth/signup.html:120
+#: project/templates/auth/signup.html:159
 msgid "Plan Gratuit Essentiel inclus :"
 msgstr "Kostenloser Basis-Tarif beinhaltet:"
 
-#: project/templates/auth/signup.html:128
+#: project/templates/auth/signup.html:167
 msgid "élèves gérés"
 msgstr "verwaltete Schüler"
 
-#: project/templates/auth/signup.html:140
+#: project/templates/auth/signup.html:179
 msgid "scans de codes-barres par semaine"
 msgstr "Barcode-Scans pro Woche"
 
-#: project/templates/auth/signup.html:144
+#: project/templates/auth/signup.html:183
 msgid "Exports Excel & étiquettes de bacs réservés au mode Premium"
 msgstr "Excel-Exporte & Kisten-Etiketten sind dem Premium-Modus vorbehalten"
 
-#: project/templates/auth/signup.html:150
+#: project/templates/auth/signup.html:189
 msgid "Besoin d'aller plus loin ? Le mode"
 msgstr "Möchten Sie mehr? Der"
 
-#: project/templates/auth/signup.html:150
+#: project/templates/auth/signup.html:189
 msgid "Premium avec accès illimité"
 msgstr "Premium-Modus mit unbegrenztem Zugriff"
 
-#: project/templates/auth/signup.html:150
+#: project/templates/auth/signup.html:189
 msgid "(scans illimités, exports Excel, étiquettes)"
 msgstr "(unbegrenzte Scans, Excel-Exporte, Etiketten)"
 
-#: project/templates/auth/signup.html:150
+#: project/templates/auth/signup.html:189
 msgid "est disponible à tout moment."
 msgstr "ist jederzeit verfügbar."
 
-#: project/templates/auth/signup.html:158
+#: project/templates/auth/signup.html:197
 msgid "Illustration lecture"
 msgstr "Lese-Illustration"
 
-#: project/templates/auth/signup.html:162
+#: project/templates/auth/signup.html:201
 msgid "Conçu avec soin pour les professeurs des écoles et leurs élèves."
 msgstr "Mit Sorgfalt für Grundschullehrkräfte und deren Schüler entwickelt."
 
-#: project/templates/auth/signup.html:172
+#: project/templates/auth/signup.html:212
 msgid "Créer votre compte Direction"
 msgstr "Schulleitungskonto erstellen"
 
-#: project/templates/auth/signup.html:179
+#: project/templates/auth/signup.html:219
 msgid ""
 "Vous serez automatiquement ramené sur votre commande Pack Établissement "
 "dès la connexion."
@@ -4118,11 +4160,11 @@ msgstr ""
 "Nach der Anmeldung werden Sie automatisch zu Ihrer Schulpaket-Bestellung "
 "zurückgeleitet."
 
-#: project/templates/auth/signup.html:181
+#: project/templates/auth/signup.html:221
 msgid "Sans engagement • Aucune carte bancaire requise"
 msgstr "Ohne Verpflichtung • Keine Kreditkarte erforderlich"
 
-#: project/templates/auth/signup.html:188
+#: project/templates/auth/signup.html:228
 msgid ""
 "Ce compte vous permettra de finaliser la commande de votre établissement "
 "et de distribuer les licences à vos enseignants."
@@ -4130,23 +4172,23 @@ msgstr ""
 "Mit diesem Konto können Sie die Bestellung Ihrer Schule abschliessen und "
 "Lizenzen an Ihre Lehrpersonen verteilen."
 
-#: project/templates/auth/signup.html:202
+#: project/templates/auth/signup.html:242
 msgid "Votre email professionnel ou personnel"
 msgstr "Ihre dienstliche oder private E-Mail"
 
-#: project/templates/auth/signup.html:211
+#: project/templates/auth/signup.html:251
 msgid "Votre nom complet"
 msgstr "Ihr vollständiger Name"
 
-#: project/templates/auth/signup.html:234
+#: project/templates/auth/signup.html:274
 msgid "Créer mon compte et continuer la commande"
 msgstr "Konto erstellen und Bestellung fortsetzen"
 
-#: project/templates/auth/signup.html:236
+#: project/templates/auth/signup.html:276
 msgid "S'inscrire et commencer gratuitement"
 msgstr "Registrieren und kostenlos starten"
 
-#: project/templates/auth/signup.html:243
+#: project/templates/auth/signup.html:283
 msgid "Déjà un compte ?"
 msgstr "Bereits ein Konto?"
 
@@ -9752,21 +9794,21 @@ msgstr ""
 "als %(cur_email)s angemeldet (gemeinsam genutzter Computer im "
 "Lehrerzimmer?)."
 
-#: project/templates/school/accept_invitation.html:47
+#: project/templates/school/accept_invitation.html:48
 #, python-format
 msgid "Se déconnecter et utiliser %(email)s"
 msgstr "Abmelden und %(email)s verwenden"
 
-#: project/templates/school/accept_invitation.html:54
+#: project/templates/school/accept_invitation.html:56
 #, python-format
 msgid "Continuer malgré tout avec %(email)s"
 msgstr "Trotzdem mit %(email)s fortfahren"
 
-#: project/templates/school/accept_invitation.html:62
+#: project/templates/school/accept_invitation.html:64
 msgid "Accepter et activer mon accès Premium"
 msgstr "Annehmen und meinen Premium-Zugang aktivieren"
 
-#: project/templates/school/accept_invitation.html:68
+#: project/templates/school/accept_invitation.html:70
 #, python-format
 msgid ""
 "Un compte Livres en Classe existe déjà pour %(email)s. Connectez-vous "
@@ -9775,11 +9817,11 @@ msgstr ""
 "Für %(email)s existiert bereits ein Livres en Classe-Konto. Melden Sie "
 "sich an, um Ihre Klasse mit der Schule zu verknüpfen."
 
-#: project/templates/school/accept_invitation.html:72
+#: project/templates/school/accept_invitation.html:74
 msgid "Me connecter pour rejoindre l'école"
 msgstr "Anmelden, um der Schule beizutreten"
 
-#: project/templates/school/accept_invitation.html:76
+#: project/templates/school/accept_invitation.html:78
 msgid ""
 "Créez votre compte enseignant en 30 secondes pour activer immédiatement "
 "votre licence établissement."
@@ -9787,28 +9829,28 @@ msgstr ""
 "Erstellen Sie Ihr Lehrkraft-Konto in 30 Sekunden, um Ihre Schullizenz "
 "sofort zu aktivieren."
 
-#: project/templates/school/accept_invitation.html:81
+#: project/templates/school/accept_invitation.html:83
 #: project/templates/user/reglage.html:1005
 msgid "Adresse e-mail"
 msgstr "E-Mail-Adresse"
 
-#: project/templates/school/accept_invitation.html:85
+#: project/templates/school/accept_invitation.html:87
 msgid "Votre prénom et nom"
 msgstr "Ihr Vor- und Nachname"
 
-#: project/templates/school/accept_invitation.html:86
+#: project/templates/school/accept_invitation.html:88
 msgid "Ex : Sophie Bernard"
 msgstr "Z. B. Sophie Bernard"
 
-#: project/templates/school/accept_invitation.html:89
+#: project/templates/school/accept_invitation.html:91
 msgid "Choisissez un mot de passe"
 msgstr "Wählen Sie ein Passwort"
 
-#: project/templates/school/accept_invitation.html:90
+#: project/templates/school/accept_invitation.html:92
 msgid "Au moins 6 caractères"
 msgstr "Mindestens 6 Zeichen"
 
-#: project/templates/school/accept_invitation.html:94
+#: project/templates/school/accept_invitation.html:96
 msgid "Créer mon compte & Activer Premium"
 msgstr "Konto erstellen & Premium aktivieren"
 
@@ -10169,8 +10211,8 @@ msgstr "Dokumente"
 #: project/templates/school/dashboard.html:604
 #: project/templates/school/order.html:122
 #: project/templates/school/order.html:409
-#: project/templates/school/quote.html:124
-#: project/templates/school/quote.html:288
+#: project/templates/school/quote.html:125
+#: project/templates/school/quote.html:289
 msgid "classes"
 msgstr "Klassen"
 
@@ -10205,7 +10247,7 @@ msgstr "Stadt / Gemeinde"
 #: project/templates/school/dpa.html:105
 #: project/templates/school/order.html:210
 #: project/templates/school/order.html:298
-#: project/templates/school/quote.html:174
+#: project/templates/school/quote.html:175
 msgid "Pays"
 msgstr "Land"
 
@@ -10486,12 +10528,12 @@ msgid "1. Nombre de classes / licences"
 msgstr "1. Anzahl Klassen / Lizenzen"
 
 #: project/templates/school/order.html:87
-#: project/templates/school/quote.html:71
+#: project/templates/school/quote.html:72
 msgid "Diminuer le nombre de classes"
 msgstr "Anzahl der Klassen verringern"
 
 #: project/templates/school/order.html:98
-#: project/templates/school/quote.html:82
+#: project/templates/school/quote.html:83
 msgid "Augmenter le nombre de classes"
 msgstr "Anzahl der Klassen erhöhen"
 
@@ -10501,7 +10543,7 @@ msgid "Minimum %(min)d classes (ajustable à tout moment)."
 msgstr "Mindestens %(min)d Klassen (jederzeit anpassbar)."
 
 #: project/templates/school/order.html:106
-#: project/templates/school/quote.html:92
+#: project/templates/school/quote.html:93
 #, python-format
 msgid ""
 "Minimum %(min)d classes requis (max %(max)d). Pour moins de %(min)d "
@@ -10519,7 +10561,7 @@ msgid "Euros (€) — UE / France / Belgique"
 msgstr "Euro (€) — EU / Deutschland / Frankreich"
 
 #: project/templates/school/order.html:114
-#: project/templates/school/quote.html:106
+#: project/templates/school/quote.html:107
 msgid "Francs suisses (CHF) — Suisse"
 msgstr "Schweizer Franken (CHF) — Schweiz"
 
@@ -10533,8 +10575,8 @@ msgstr "Jährlicher Gesamtbetrag netto"
 
 #: project/templates/school/order.html:122
 #: project/templates/school/order.html:409
-#: project/templates/school/quote.html:124
-#: project/templates/school/quote.html:288
+#: project/templates/school/quote.html:125
+#: project/templates/school/quote.html:289
 #: project/templates/subscription/paiement.html:231
 #: project/templates/subscription/tarifs.html:368
 #: project/templates/subscription/tarifs.html:485
@@ -10722,7 +10764,7 @@ msgid "Accord DPA RGPD / nLPD"
 msgstr "DSGVO / DSG AVV-Vertrag"
 
 #: project/templates/school/order.html:416
-#: project/templates/school/quote.html:294
+#: project/templates/school/quote.html:295
 #, python-format
 msgid "Saisissez entre %(min)d et %(max)d classes"
 msgstr "Zwischen %(min)d und %(max)d Klassen eingeben"
@@ -10745,15 +10787,15 @@ msgstr ""
 msgid "Devis École"
 msgstr "Schulangebot"
 
-#: project/templates/school/quote.html:48
+#: project/templates/school/quote.html:49
 msgid "Document officiel prêt à faire signer"
 msgstr "Offizielles Dokument zur Unterschrift bereit"
 
-#: project/templates/school/quote.html:51
+#: project/templates/school/quote.html:52
 msgid "Faire financer par mon école ou ma mairie"
 msgstr "Von meiner Schule oder Gemeinde finanzieren lassen"
 
-#: project/templates/school/quote.html:54
+#: project/templates/school/quote.html:55
 msgid ""
 "Générez instantanément un Devis / Bon de commande officiel PDF au tarif "
 "établissement (25.- CHF ou 25 € / classe / an dès 5 classes) à "
@@ -10763,108 +10805,108 @@ msgstr ""
 "zum Schultarif (25 CHF oder 25 € / Klasse / Jahr ab 5 Klassen) für Ihre "
 "Schulleitung oder Gemeinde."
 
-#: project/templates/school/quote.html:67
+#: project/templates/school/quote.html:68
 msgid "Nombre de classes / enseignants"
 msgstr "Anzahl Klassen / Lehrkräfte"
 
-#: project/templates/school/quote.html:88
+#: project/templates/school/quote.html:89
 #, python-format
 msgid "Minimum %(min)d classes • 25.- CHF ou 25 € HT / classe / an."
 msgstr "Mindestens %(min)d Klassen • 25 CHF oder 25 € netto / Klasse / Jahr."
 
-#: project/templates/school/quote.html:98
+#: project/templates/school/quote.html:99
 msgid "Devise de facturation"
 msgstr "Rechnungswährung"
 
-#: project/templates/school/quote.html:103
+#: project/templates/school/quote.html:104
 msgid "Euros (€) — France, Belgique, UE"
 msgstr "Euro (€) — Deutschland, Frankreich, EU"
 
-#: project/templates/school/quote.html:121
+#: project/templates/school/quote.html:122
 msgid "Pack Établissement — Licence annuelle (12 mois)"
 msgstr "Schulpaket — Jahreslizenz (12 Monate)"
 
-#: project/templates/school/quote.html:129
+#: project/templates/school/quote.html:130
 msgid "Exonéré de TVA — Net à payer"
 msgstr "MwSt.-befreit — Nettozahlbetrag"
 
-#: project/templates/school/quote.html:137
+#: project/templates/school/quote.html:138
 msgid "Nom officiel de l'école, mairie ou coopérative"
 msgstr "Offizieller Name der Schule, Gemeinde oder des Schulträgers"
 
-#: project/templates/school/quote.html:141
+#: project/templates/school/quote.html:142
 msgid "Ex : École primaire Victor Hugo / Mairie de Lausanne / OCCE"
 msgstr "Z. B. Primarschule Sonnenberg / Gemeinde Bern"
 
-#: project/templates/school/quote.html:150
+#: project/templates/school/quote.html:151
 msgid "Adresse postale"
 msgstr "Postanschrift"
 
-#: project/templates/school/quote.html:153
+#: project/templates/school/quote.html:154
 msgid "Numéro et nom de rue"
 msgstr "Straße und Hausnummer"
 
-#: project/templates/school/quote.html:161
+#: project/templates/school/quote.html:162
 msgid "Code postal & Ville"
 msgstr "PLZ & Ort"
 
-#: project/templates/school/quote.html:164
+#: project/templates/school/quote.html:165
 msgid "Ex : 69001 Lyon"
 msgstr "Z. B. 8001 Zürich"
 
-#: project/templates/school/quote.html:182
+#: project/templates/school/quote.html:183
 msgid "Autre"
 msgstr "Andere"
 
-#: project/templates/school/quote.html:189
+#: project/templates/school/quote.html:190
 msgid "SIRET / IDE / N° TVA"
 msgstr "UID / Steuernummer / USt-IdNr."
 
-#: project/templates/school/quote.html:189
-#: project/templates/school/quote.html:197
-#: project/templates/school/quote.html:208
-#: project/templates/school/quote.html:216
+#: project/templates/school/quote.html:190
+#: project/templates/school/quote.html:198
+#: project/templates/school/quote.html:209
+#: project/templates/school/quote.html:217
 #: project/templates/subscription/facture_ecole.html:216
 msgid "Facultatif"
 msgstr "Optional"
 
-#: project/templates/school/quote.html:191
+#: project/templates/school/quote.html:192
 msgid "Ex : 21690123400010 ou CHE-..."
 msgstr "Z. B. DE123456789 oder CHE-..."
 
-#: project/templates/school/quote.html:197
+#: project/templates/school/quote.html:198
 msgid "Réf. interne / Chorus"
 msgstr "Interne Ref. / Bestellnr."
 
-#: project/templates/school/quote.html:199
+#: project/templates/school/quote.html:200
 msgid "Ex : BC-2026-01"
 msgstr "Z. B. BN-2026-01"
 
-#: project/templates/school/quote.html:208
+#: project/templates/school/quote.html:209
 msgid "Nom du directeur / référent"
 msgstr "Name der Schulleitung / Koordination"
 
-#: project/templates/school/quote.html:210
+#: project/templates/school/quote.html:211
 msgid "Ex : Mme Claire Martin"
 msgstr "Z. B. Frau Klara Weber"
 
-#: project/templates/school/quote.html:216
+#: project/templates/school/quote.html:217
 msgid "E-mail du secrétariat / direction"
 msgstr "E-Mail Sekretariat / Schulleitung"
 
-#: project/templates/school/quote.html:218
+#: project/templates/school/quote.html:219
 msgid "direction@ecole.fr"
 msgstr "leitung@schule.ch"
 
-#: project/templates/school/quote.html:226
+#: project/templates/school/quote.html:227
 msgid "Télécharger le Devis / Bon de commande officiel (PDF)"
 msgstr "Offizielles Angebot / Bestellschein herunterladen (PDF)"
 
-#: project/templates/school/quote.html:235
+#: project/templates/school/quote.html:236
 msgid "Télécharger le DPA RGPD / nLPD (PDF)"
 msgstr "DSGVO / DSG AVV herunterladen (PDF)"
 
-#: project/templates/school/quote.html:239
+#: project/templates/school/quote.html:240
 msgid "Prêt à commander ? Activer le Pack Établissement →"
 msgstr "Bereit zur Bestellung? Schulpaket aktivieren →"
 
@@ -15646,4 +15688,7 @@ msgstr "Ausgeliehen von:"
 #~ "Sie werden automatisch als Administrator "
 #~ "des Schulbereichs eingerichtet, um Ihre "
 #~ "Kolleginnen und Kollegen einzuladen."
+
+#~ msgid "100 % conforme RGPD & nLPD (hébergement Europe / Suisse, DPA PDF)"
+#~ msgstr "100 % DSGVO- & DSG-konform (Hosting Europa / Schweiz, AVV als PDF)"
 
