@@ -82,21 +82,36 @@
             <div class="columns is-vcentered">
                 <div class="column is-4">
                     <label class="label mb-1" for="globalSeats">{{ _("1. Nombre de classes / licences") }}</label>
-                    <div class="control has-icons-left">
-                        <input class="input is-medium has-text-weight-bold" type="number" id="globalSeats"
-                               min="{{ school_min_seats }}" max="{{ school_max_seats }}"
-                               value="{{ existing_school.max_seats if existing_school else school_default_seats }}"
-                               oninput="syncOrderForms()">
-                        <span class="icon is-left"><i class="fas fa-users"></i></span>
+                    <div class="field has-addons mb-1">
+                        <div class="control">
+                            <button type="button" class="button is-medium is-light" id="seatsDecBtn" onclick="stepOrderSeats(-1)" aria-label="{{ _('Diminuer le nombre de classes') }}">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                        </div>
+                        <div class="control is-expanded">
+                            <input class="input is-medium has-text-centered has-text-weight-bold" type="number" id="globalSeats"
+                                   min="{{ school_min_seats }}" max="{{ school_max_seats }}" step="1" inputmode="numeric"
+                                   value="{{ existing_school.max_seats if existing_school else school_default_seats }}"
+                                   oninput="syncOrderForms()" onchange="syncOrderForms()">
+                        </div>
+                        <div class="control">
+                            <button type="button" class="button is-medium is-light" id="seatsIncBtn" onclick="stepOrderSeats(1)" aria-label="{{ _('Augmenter le nombre de classes') }}">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
                     </div>
-                    <p class="help has-text-grey">{{ _("Minimum %(min)d classes (ajustable à tout moment).", min=school_min_seats) }}</p>
+                    <p class="help has-text-grey" id="seatsHelpText">{{ _("Minimum %(min)d classes (ajustable à tout moment).", min=school_min_seats) }}</p>
+                    <p class="help is-danger has-text-weight-semibold" id="seatsErrorText" style="display: none;">
+                        <i class="fas fa-exclamation-circle mr-1"></i>
+                        {{ _("Minimum %(min)d classes requis (max %(max)d). Pour moins de %(min)d classes, utilisez la formule individuelle sur les Tarifs.", min=school_min_seats, max=school_max_seats) }}
+                    </p>
                 </div>
                 <div class="column is-4">
                     <label class="label mb-1" for="globalCurrency">{{ _("2. Devise") }}</label>
                     <div class="select is-medium is-fullwidth">
                         <select id="globalCurrency" onchange="syncOrderForms()">
-                            <option value="EUR" selected>{{ _("Euros (€) — UE / France / Belgique") }}</option>
-                            <option value="CHF">{{ _("Francs suisses (CHF) — Suisse") }}</option>
+                            <option value="EUR" {% if selected_currency != 'CHF' %}selected{% endif %}>{{ _("Euros (€) — UE / France / Belgique") }}</option>
+                            <option value="CHF" {% if selected_currency == 'CHF' %}selected{% endif %}>{{ _("Francs suisses (CHF) — Suisse") }}</option>
                         </select>
                     </div>
                     <p class="help has-text-grey">{{ _("25.00 € ou 25.00 CHF HT / classe / an.") }}</p>
@@ -114,7 +129,7 @@
                 <div class="columns is-variable is-3 mb-0">
                     <div class="column is-6 py-1">
                         <label class="radio is-size-7 has-text-weight-semibold" style="display: flex; align-items: flex-start; gap: 0.5rem;">
-                            <input type="radio" name="global_buyer_role" value="manager" onchange="syncOrderForms()" style="margin-top: 3px;">
+                            <input type="radio" name="global_buyer_role" value="manager" {% if selected_buyer_role == 'manager' %}checked{% endif %} onchange="syncOrderForms()" style="margin-top: 3px;">
                             <span>
                                 {{ _("Direction / Mairie / Secrétariat sans classe (0 licence utilisée)") }}
                                 <span class="is-block has-text-weight-normal has-text-grey">{{ _("Vous pilotez les licences et les statistiques sans consommer de siège enseignant.") }}</span>
@@ -123,7 +138,7 @@
                     </div>
                     <div class="column is-6 py-1">
                         <label class="radio is-size-7 has-text-weight-semibold" style="display: flex; align-items: flex-start; gap: 0.5rem;">
-                            <input type="radio" name="global_buyer_role" value="admin" checked onchange="syncOrderForms()" style="margin-top: 3px;">
+                            <input type="radio" name="global_buyer_role" value="admin" {% if selected_buyer_role != 'manager' %}checked{% endif %} onchange="syncOrderForms()" style="margin-top: 3px;">
                             <span>
                                 {{ _("Directeur / Référent avec ma propre classe (1 licence utilisée)") }}
                                 <span class="is-block has-text-weight-normal has-text-grey">{{ _("Vous gérez l'établissement et votre propre bibliothèque de classe.") }}</span>
@@ -136,17 +151,18 @@
         </div>
 
         {% if not current_user.is_authenticated %}
+        {% set order_return_url = url_for('school.order', seats=school_default_seats, currency=selected_currency, buyer_role=selected_buyer_role) %}
         <div class="notification is-warning is-light mb-5" style="border-radius: 14px;">
             <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 1rem;">
                 <div>
                     <p class="has-text-weight-bold mb-1">{{ _("Connectez-vous ou créez votre compte directeur / référent") }}</p>
                     <p class="is-size-6">
-                        {{ _("Vous serez automatiquement désigné(e) administrateur de l'espace École pour inviter vos collègues.") }}
+                        {{ _("Vous serez automatiquement ramené sur cette commande et désigné(e) administrateur de l'espace École.") }}
                     </p>
                 </div>
                 <div class="buttons mb-0">
-                    <a href="{{ url_for('auth.login') }}" class="button is-link is-rounded has-text-weight-bold">{{ _("Se connecter") }}</a>
-                    <a href="{{ url_for('auth.signup') }}" class="button is-light is-rounded">{{ _("Créer un compte") }}</a>
+                    <a href="{{ url_for('auth.login', next=order_return_url) }}" class="button is-link is-rounded has-text-weight-bold js-school-auth-link" data-auth-base="{{ url_for('auth.login') }}">{{ _("Se connecter") }}</a>
+                    <a href="{{ url_for('auth.signup', next=order_return_url) }}" class="button is-light is-rounded js-school-auth-link" data-auth-base="{{ url_for('auth.signup') }}">{{ _("Créer un compte") }}</a>
                 </div>
             </div>
         </div>
@@ -229,12 +245,12 @@
                         </div>
 
                         {% if current_user.is_authenticated %}
-                        <button type="submit" class="button is-link is-fullwidth is-rounded has-text-weight-bold mt-2">
+                        <button type="submit" class="button is-link is-fullwidth is-rounded has-text-weight-bold mt-2 js-order-submit-btn">
                             <span class="icon"><i class="fas fa-bolt"></i></span>
                             <span class="btn-invoice-label">{{ _("Émettre la facture & Débloquer 30 jours") }}</span>
                         </button>
                         {% else %}
-                        <a href="{{ url_for('auth.login') }}" class="button is-link is-fullwidth is-rounded has-text-weight-bold mt-2">
+                        <a href="{{ url_for('auth.login', next=order_return_url) }}" class="button is-link is-fullwidth is-rounded has-text-weight-bold mt-2 js-school-auth-link" data-auth-base="{{ url_for('auth.login') }}">
                             {{ _("Se connecter pour commander sur facture") }}
                         </a>
                         {% endif %}
@@ -308,12 +324,12 @@
                         </div>
 
                         {% if current_user.is_authenticated %}
-                        <button type="submit" class="button is-dark is-fullwidth is-rounded has-text-weight-bold">
+                        <button type="submit" class="button is-dark is-fullwidth is-rounded has-text-weight-bold js-order-submit-btn">
                             <span class="icon"><i class="fas fa-lock"></i></span>
                             <span class="btn-cb-label">{{ _("Payer par carte via Stripe") }}</span>
                         </button>
                         {% else %}
-                        <a href="{{ url_for('auth.login') }}" class="button is-dark is-fullwidth is-rounded has-text-weight-bold">
+                        <a href="{{ url_for('auth.login', next=order_return_url) }}" class="button is-dark is-fullwidth is-rounded has-text-weight-bold js-school-auth-link" data-auth-base="{{ url_for('auth.login') }}">
                             {{ _("Se connecter pour payer par carte") }}
                         </a>
                         {% endif %}
@@ -345,25 +361,79 @@
 </section>
 
 <script>
+var ORDER_MIN_SEATS = {{ school_min_seats }};
+var ORDER_MAX_SEATS = {{ school_max_seats }};
+var ORDER_PAGE_BASE = "{{ url_for('school.order') }}";
+
+function stepOrderSeats(delta) {
+    var seatsInput = document.getElementById('globalSeats');
+    if (!seatsInput) return;
+    var cur = parseInt(seatsInput.value, 10);
+    if (isNaN(cur)) cur = ORDER_MIN_SEATS;
+    var nextVal = Math.max(ORDER_MIN_SEATS, Math.min(ORDER_MAX_SEATS, cur + delta));
+    seatsInput.value = String(nextVal);
+    syncOrderForms();
+}
+
 function syncOrderForms() {
     var seatsInput = document.getElementById('globalSeats');
     var currSelect = document.getElementById('globalCurrency');
     if (!seatsInput || !currSelect) return;
-    var seats = Math.max({{ school_min_seats }}, parseInt(seatsInput.value || {{ school_default_seats }}, 10) || {{ school_default_seats }});
+
+    var rawStr = (seatsInput.value || '').trim();
+    var parsed = parseInt(rawStr, 10);
+    var isValid = /^\d+$/.test(rawStr) && !isNaN(parsed) && parsed >= ORDER_MIN_SEATS && parsed <= ORDER_MAX_SEATS;
+
     var curr = currSelect.value === 'CHF' ? 'CHF' : 'EUR';
     var symbol = curr === 'EUR' ? '€' : 'CHF';
     var unitPrice = curr === 'EUR' ? {{ seat_price_eur }} : {{ seat_price_chf }};
-    var total = (seats * unitPrice).toFixed(2);
-
-    document.getElementById('orderTotalDisplay').textContent = total + ' ' + symbol;
-    document.getElementById('orderSubline').textContent = seats + " {{ _('classes') }} × " + unitPrice.toFixed(2) + " " + symbol + " / {{ _('an') }}";
-
-    document.querySelectorAll('.sync-seats').forEach(function (el) { el.value = seats; });
-    document.querySelectorAll('.sync-currency').forEach(function (el) { el.value = curr; });
     var selectedRole = document.querySelector('input[name="global_buyer_role"]:checked');
-    if (selectedRole) {
-        document.querySelectorAll('.sync-buyer-role').forEach(function (el) { el.value = selectedRole.value; });
+    var buyerRole = selectedRole ? selectedRole.value : '{{ selected_buyer_role }}';
+
+    var helpEl = document.getElementById('seatsHelpText');
+    var errEl = document.getElementById('seatsErrorText');
+    var decBtn = document.getElementById('seatsDecBtn');
+    var incBtn = document.getElementById('seatsIncBtn');
+    var totalEl = document.getElementById('orderTotalDisplay');
+    var sublineEl = document.getElementById('orderSubline');
+
+    if (decBtn) decBtn.disabled = isNaN(parsed) || parsed <= ORDER_MIN_SEATS;
+    if (incBtn) incBtn.disabled = !isNaN(parsed) && parsed >= ORDER_MAX_SEATS;
+
+    if (isValid) {
+        seatsInput.classList.remove('is-danger');
+        if (helpEl) helpEl.style.display = 'block';
+        if (errEl) errEl.style.display = 'none';
+        var total = (parsed * unitPrice).toFixed(2);
+        totalEl.textContent = total + ' ' + symbol;
+        sublineEl.textContent = parsed + " {{ _('classes') }} × " + unitPrice.toFixed(2) + " " + symbol + " / {{ _('an') }}";
+        document.querySelectorAll('.sync-seats').forEach(function (el) { el.value = parsed; });
+    } else {
+        seatsInput.classList.add('is-danger');
+        if (helpEl) helpEl.style.display = 'none';
+        if (errEl) errEl.style.display = 'block';
+        totalEl.textContent = '—';
+        sublineEl.textContent = "{{ _('Saisissez entre %(min)d et %(max)d classes', min=school_min_seats, max=school_max_seats) }}";
+        document.querySelectorAll('.sync-seats').forEach(function (el) { el.value = rawStr; });
     }
+
+    document.querySelectorAll('.js-order-submit-btn').forEach(function (btn) {
+        btn.disabled = !isValid;
+    });
+    document.querySelectorAll('.sync-currency').forEach(function (el) { el.value = curr; });
+    document.querySelectorAll('.sync-buyer-role').forEach(function (el) { el.value = buyerRole; });
+
+    // Synchroniser les liens Connexion / Inscription pour revenir exactement sur cette commande
+    var safeSeatsForReturn = isValid ? parsed : ORDER_MIN_SEATS;
+    var returnTarget = ORDER_PAGE_BASE + '?seats=' + encodeURIComponent(safeSeatsForReturn)
+        + '&currency=' + encodeURIComponent(curr)
+        + '&buyer_role=' + encodeURIComponent(buyerRole);
+    document.querySelectorAll('.js-school-auth-link').forEach(function (link) {
+        var base = link.getAttribute('data-auth-base');
+        if (base) {
+            link.href = base + '?next=' + encodeURIComponent(returnTarget);
+        }
+    });
 }
 document.addEventListener('DOMContentLoaded', syncOrderForms);
 </script>

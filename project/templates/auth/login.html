@@ -76,10 +76,24 @@
             <div class="box login-card">
                 <h2 class="title is-4 has-text-centered">{{ _("Connexion") }}</h2>
 
+                {% if is_school_order_flow %}
+                <div class="notification is-info is-light is-size-7 mb-4" style="border-radius: 10px; border-left: 4px solid #2563eb;">
+                    <p class="has-text-weight-bold mb-1" style="color: #1e3a8a;">
+                        <i class="fas fa-school mr-1"></i> {{ _("Commande Pack Établissement") }}
+                    </p>
+                    <p class="mb-0" style="color: #1e40af;">
+                        {{ _("Connectez-vous à votre compte direction / référent : vous serez automatiquement ramené sur votre commande de licences.") }}
+                    </p>
+                </div>
+                {% endif %}
+
                 {% include "utils/flash_message.html" %}
 
                 <form method="POST" action="{{ url_for('auth.login_post') }}" id="loginForm" hx-boost="false">
                     {% include 'utils/csrf.html' %}
+                    {% if next_url %}
+                    <input type="hidden" name="next" value="{{ next_url }}">
+                    {% endif %}
                     <div class="field">
                         <label class="label">{{ _("Email") }}</label>
                         <div class="control">
@@ -109,6 +123,10 @@
                 </form>
                 <p class="has-text-centered mt-3">
                     <a href="{{ url_for('auth.reset_password_request') }}">{{ _("Mot de passe oublié ?") }}</a>
+                </p>
+                <p class="has-text-centered is-size-7 has-text-grey mt-3 pt-3" style="border-top: 1px solid #f1f5f9;">
+                    {{ _("Pas encore de compte ?") }}
+                    <a href="{{ url_for('auth.signup', next=next_url) if next_url else url_for('auth.signup') }}" class="has-text-weight-semibold has-text-link">{{ _("Créer un compte") }}</a>
                 </p>
             </div>
         </div>

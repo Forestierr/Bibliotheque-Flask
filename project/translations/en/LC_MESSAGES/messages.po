@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: My Bibliotheque 1.0\n"
 "Report-Msgid-Bugs-To: livresenclasse@gmail.com\n"
-"POT-Creation-Date: 2026-12-29 14:15+0100\n"
+"POT-Creation-Date: 2026-12-29 14:30+0100\n"
 "PO-Revision-Date: 2026-09-05 08:39+0200\n"
 "Last-Translator: Forestier Robin livresenclasse@gmail.com\n"
 "Language: en\n"
@@ -33,64 +33,68 @@ msgstr "School created, but no user account was found for %(email)s."
 msgid "Établissement « %(name)s » créé avec %(seats)d licences."
 msgstr "School \"%(name)s\" created with %(seats)d licenses."
 
-#: project/admin.py:1354 project/admin.py:1407 project/admin.py:1446
-#: project/school.py:1067 project/school.py:1579 project/school.py:1800
+#: project/admin.py:1354 project/admin.py:1407 project/admin.py:1460
+#: project/school.py:1135 project/school.py:1647 project/school.py:1868
 msgid "Établissement introuvable."
 msgstr "School not found."
 
-#: project/admin.py:1437
+#: project/admin.py:1431
+msgid "Format de date d'échéance invalide (attendu AAAA-MM-JJ)."
+msgstr "Invalid expiration date format (expected YYYY-MM-DD)."
+
+#: project/admin.py:1451
 msgid "Établissement mis à jour avec succès."
 msgstr "School updated successfully."
 
-#: project/admin.py:1456
+#: project/admin.py:1470
 #, python-format
 msgid "Aucun compte utilisateur trouvé pour %(email)s."
 msgstr "No user account found for %(email)s."
 
-#: project/admin.py:1474
+#: project/admin.py:1488
 #, python-format
 msgid "%(email)s rattaché(e) à %(school)s."
 msgstr "%(email)s linked to %(school)s."
 
-#: project/admin.py:1498 project/admin.py:1539 project/subscription.py:677
+#: project/admin.py:1512 project/admin.py:1553 project/subscription.py:677
 msgid "Facture école introuvable."
 msgstr "School invoice not found."
 
-#: project/admin.py:1503
+#: project/admin.py:1517
 msgid "Clé Stripe non configurée."
 msgstr "Stripe key not configured."
 
-#: project/admin.py:1515
+#: project/admin.py:1529
 msgid "Facture synchronisée : marquée comme payée et compte prolongé."
 msgstr "Invoice synced: marked as paid and account extended."
 
-#: project/admin.py:1520
+#: project/admin.py:1534
 msgid "Facture synchronisée : annulée dans Stripe."
 msgstr "Invoice synced: voided in Stripe."
 
-#: project/admin.py:1524
+#: project/admin.py:1538
 #, python-format
 msgid "Facture toujours en attente sur Stripe (statut: %(status)s)."
 msgstr "Invoice still pending on Stripe (status: %(status)s)."
 
-#: project/admin.py:1530
+#: project/admin.py:1544
 #, python-format
 msgid "Erreur synchronisation Stripe : %(err)s"
 msgstr "Stripe sync error: %(err)s"
 
-#: project/admin.py:1560
+#: project/admin.py:1574
 msgid "Facture école validée et compte utilisateur prolongé pour 365 jours !"
 msgstr "School invoice validated and user account extended for 365 days!"
 
-#: project/admin.py:1793
+#: project/admin.py:1807
 msgid "Pour vous désabonner :"
 msgstr "To unsubscribe:"
 
-#: project/admin.py:1794
+#: project/admin.py:1808
 msgid "Donner votre avis :"
 msgstr "Give your feedback:"
 
-#: project/admin.py:1795
+#: project/admin.py:1809
 msgid "Signaler un problème :"
 msgstr "Report an issue:"
 
@@ -164,56 +168,56 @@ msgstr ""
 "The archive for school year %(year)s was deleted and students were "
 "reactivated in your class."
 
-#: project/auth.py:80 project/auth.py:158 project/main.py:483
-#: project/templates/auth/login.html:161 project/templates/auth/signup.html:272
+#: project/auth.py:119 project/auth.py:215 project/main.py:483
+#: project/templates/auth/login.html:179 project/templates/auth/signup.html:294
 msgid "Veuillez compléter le CAPTCHA."
 msgstr "Please complete the CAPTCHA."
 
-#: project/auth.py:89 project/auth.py:168 project/main.py:492
+#: project/auth.py:128 project/auth.py:225 project/main.py:492
 msgid "CAPTCHA invalide. Veuillez réessayer."
 msgstr "Invalid CAPTCHA. Please try again."
 
-#: project/auth.py:98
+#: project/auth.py:137
 msgid "Vérifier si votre email et votre mot de passe sont correcte."
 msgstr "Please check that your email address and password are correct."
 
-#: project/auth.py:105
+#: project/auth.py:144
 msgid "Veuillez vérifier votre adresse e-mail avant de vous connecter."
 msgstr "Please verify your email address before logging in."
 
-#: project/auth.py:178
+#: project/auth.py:235
 msgid "Cette email est déjà utilisé."
 msgstr "This email address is already in use."
 
-#: project/auth.py:224
+#: project/auth.py:281
 msgid ""
 "Un e-mail de vérification vous a été envoyé. Veuillez vérifier votre "
 "boîte de réception."
 msgstr "A verification email has been sent to you. Please check your inbox."
 
-#: project/auth.py:235
+#: project/auth.py:295
 msgid "Le lien de vérification est invalide ou a expiré."
 msgstr "The verification link is invalid or has expired."
 
-#: project/auth.py:239
+#: project/auth.py:299
 msgid "Votre compte est déjà vérifié."
 msgstr "Your account has already been verified."
 
-#: project/auth.py:246
+#: project/auth.py:306
 msgid ""
 "Votre adresse e-mail a été vérifiée avec succès. Vous pouvez maintenant "
 "vous connecter."
 msgstr "Your email address has been successfully verified. You can now log in."
 
-#: project/auth.py:265 project/auth.py:375
+#: project/auth.py:325 project/auth.py:435
 msgid "Vous devez indiquer votre email."
 msgstr "You must enter your email address."
 
-#: project/auth.py:271
+#: project/auth.py:331
 msgid "Aucun utilisateur trouvé avec cet email."
 msgstr "No user found with this email address."
 
-#: project/auth.py:276
+#: project/auth.py:336
 msgid ""
 "Un email avec les instructions de réinitialisation de mot de passe a été "
 "envoyé."
@@ -221,23 +225,23 @@ msgstr ""
 "An email containing instructions on how to reset your password has been "
 "sent."
 
-#: project/auth.py:292
+#: project/auth.py:352
 msgid "Le lien de réinitialisation de mot de passe est invalide ou a expiré."
 msgstr "The password reset link is invalid or has expired."
 
-#: project/auth.py:302 project/auth.py:416
+#: project/auth.py:362 project/auth.py:476
 msgid "Vous devez indiquer un nouveau mot de passe."
 msgstr "You must enter a new password."
 
-#: project/auth.py:308
+#: project/auth.py:368
 msgid "Les mots de passe ne correspondent pas."
 msgstr "The passwords do not match."
 
-#: project/auth.py:315
+#: project/auth.py:375
 msgid "Votre mot de passe a été réinitialisé avec succès."
 msgstr "Your password has been successfully reset."
 
-#: project/auth.py:339
+#: project/auth.py:399
 #, python-format
 msgid ""
 "Impossible de supprimer votre compte : vous êtes le seul administrateur "
@@ -248,31 +252,31 @@ msgstr ""
 "\"%(school)s\". Please appoint another principal or manager in My School "
 "first."
 
-#: project/auth.py:352
+#: project/auth.py:412
 msgid "Votre compte et vos données personnelles ont été supprimés avec succès."
 msgstr "Your account and personal data have been successfully deleted."
 
-#: project/auth.py:371
+#: project/auth.py:431
 msgid "Vous devez indiquer votre nom."
 msgstr "You must enter your name."
 
-#: project/auth.py:381
+#: project/auth.py:441
 msgid "Cette adresse email est déjà utilisée."
 msgstr "This email address is already in use."
 
-#: project/auth.py:387
+#: project/auth.py:447
 msgid "Un e-mail de vérification a été envoyé à votre nouvelle adresse."
 msgstr "A verification email has been sent to your new email address."
 
-#: project/auth.py:413
+#: project/auth.py:473
 msgid "Votre mot de passe est incorrect."
 msgstr "Your password is incorrect."
 
-#: project/auth.py:421
+#: project/auth.py:481
 msgid "Vous devez indiquer votre mot de passe actuel."
 msgstr "You must enter your current password."
 
-#: project/auth.py:425
+#: project/auth.py:485
 msgid "Vos informations ont été mises à jour."
 msgstr "Your information has been updated."
 
@@ -539,15 +543,42 @@ msgstr "Guide not found"
 msgid "Ressource non trouvée"
 msgstr "Resource not found"
 
-#: project/school.py:297
+#: project/school.py:99
+#, python-format
+msgid ""
+"Veuillez saisir un nombre entier de classes compris entre %(min)d et "
+"%(max)d."
+msgstr "Please enter a whole number of classes between %(min)d and %(max)d."
+
+#: project/school.py:105
+#, python-format
+msgid ""
+"Le Pack Établissement nécessite au minimum %(min)d classes (vous avez "
+"saisi %(val)d). Pour moins de %(min)d classes, utilisez la formule "
+"individuelle sur la page Tarifs."
+msgstr ""
+"The School Pack requires a minimum of %(min)d classes (you entered "
+"%(val)d). For fewer than %(min)d classes, please use the individual plan "
+"on the Pricing page."
+
+#: project/school.py:111
+#, python-format
+msgid ""
+"Le maximum en ligne est de %(max)d classes. Contactez-nous pour un "
+"déploiement académique sur mesure."
+msgstr ""
+"The online maximum is %(max)d classes. Please contact us for a custom "
+"district-wide deployment."
+
+#: project/school.py:333
 msgid "Veuillez renseigner le nom de votre établissement ou mairie."
 msgstr "Please enter the name of your school or municipality."
 
-#: project/school.py:445
+#: project/school.py:502
 msgid "Veuillez renseigner le nom de votre établissement."
 msgstr "Please enter the name of your school."
 
-#: project/school.py:453 project/subscription.py:122
+#: project/school.py:510 project/subscription.py:122
 msgid ""
 "Le service de paiement Stripe est en cours de configuration. Contactez "
 "l'administrateur."
@@ -555,17 +586,17 @@ msgstr ""
 "The Stripe payment service is currently being configured. Please contact "
 "the administrator."
 
-#: project/school.py:563
+#: project/school.py:620
 msgid ""
 "Une erreur est survenue lors de l'accès au paiement Stripe. Veuillez "
 "réessayer."
 msgstr "An error occurred while accessing Stripe checkout. Please try again."
 
-#: project/school.py:589 project/subscription.py:292
+#: project/school.py:646 project/subscription.py:292
 msgid "Session de paiement invalide ou expirée."
 msgstr "Invalid or expired checkout session."
 
-#: project/school.py:602
+#: project/school.py:659
 #, python-format
 msgid ""
 "Félicitations ! Votre Pack Établissement « %(name)s » (%(seats)d "
@@ -574,25 +605,25 @@ msgstr ""
 "Congratulations! Your School Pack \"%(name)s\" (%(seats)d licenses) is "
 "now active."
 
-#: project/school.py:645
+#: project/school.py:713
 msgid ""
 "Veuillez renseigner le nom de l'établissement, son adresse complète et "
 "l'e-mail de facturation."
 msgstr "Please provide the school name, full address, and billing email."
 
-#: project/school.py:670
+#: project/school.py:738
 msgid ""
 "Une facture administrative est déjà en attente de règlement pour cet "
 "établissement."
 msgstr "An administrative invoice is already pending payment for this school."
 
-#: project/school.py:684
+#: project/school.py:752
 msgid ""
 "Une facture Pack Établissement est déjà en cours de règlement pour votre "
 "compte."
 msgstr "A School Pack invoice is already pending payment for your account."
 
-#: project/school.py:697 project/subscription.py:470
+#: project/school.py:765 project/subscription.py:470
 msgid ""
 "Le service de facturation Stripe est en cours de configuration. Contactez"
 " l'administrateur."
@@ -600,7 +631,7 @@ msgstr ""
 "The Stripe invoicing service is currently being configured. Please "
 "contact the administrator."
 
-#: project/school.py:878
+#: project/school.py:946
 #, python-format
 msgid ""
 "Facture administrative générée ! Votre établissement « %(name)s » et ses "
@@ -609,36 +640,36 @@ msgstr ""
 "Administrative invoice generated! Your school \"%(name)s\" and its "
 "%(seats)d licenses are unlocked immediately for 30 days."
 
-#: project/school.py:894
+#: project/school.py:962
 msgid ""
 "Une erreur est survenue lors de la génération de la facture "
 "établissement. Veuillez réessayer."
 msgstr "An error occurred while generating the school invoice. Please try again."
 
-#: project/school.py:908
+#: project/school.py:976
 msgid "Accès réservé au directeur ou référent de l'établissement."
 msgstr "Access restricted to the school principal or administrator."
 
-#: project/school.py:915
+#: project/school.py:983
 msgid "Aucun portail de facturation Stripe n'est associé à cet établissement."
 msgstr "No Stripe billing portal is associated with this school."
 
-#: project/school.py:930
+#: project/school.py:998
 msgid "Impossible d'ouvrir le portail de facturation pour le moment."
 msgstr "Unable to open the billing portal at the moment."
 
-#: project/school.py:951
+#: project/school.py:1019
 msgid ""
 "Vous n'êtes rattaché(e) à aucun établissement pour le moment. Découvrez "
 "le Pack Établissement !"
 msgstr "You are not currently linked to any school. Discover the School Pack!"
 
-#: project/school.py:1062 project/school.py:1383 project/school.py:1424
-#: project/school.py:1503 project/school.py:1534 project/school.py:1574
+#: project/school.py:1130 project/school.py:1451 project/school.py:1492
+#: project/school.py:1571 project/school.py:1602 project/school.py:1642
 msgid "Action réservée au directeur ou référent de l'établissement."
 msgstr "Action restricted to the school principal or administrator."
 
-#: project/school.py:1073
+#: project/school.py:1141
 msgid ""
 "La licence de l'établissement a expiré. Renouvelez votre abonnement pour "
 "attribuer de nouveaux sièges."
@@ -646,15 +677,15 @@ msgstr ""
 "The school's license has expired. Renew your subscription to assign new "
 "seats."
 
-#: project/school.py:1090 project/school.py:1097
+#: project/school.py:1158 project/school.py:1165
 msgid "Veuillez saisir une adresse e-mail valide."
 msgstr "Please enter a valid email address."
 
-#: project/school.py:1107
+#: project/school.py:1175
 msgid "Cet enseignant fait déjà partie de votre établissement."
 msgstr "This teacher is already a member of your school."
 
-#: project/school.py:1134
+#: project/school.py:1202
 #, python-format
 msgid ""
 "Toutes les licences disponibles (%(used)d/%(max)d) sont utilisées ou "
@@ -664,7 +695,7 @@ msgstr ""
 "All available licenses (%(used)d/%(max)d) are in use or reserved by "
 "pending invitations. Release a seat or add classes."
 
-#: project/school.py:1145 project/school.py:1448
+#: project/school.py:1213 project/school.py:1516
 #, python-format
 msgid ""
 "Aucun siège libre disponible (%(used)d/%(max)d). Libérez une licence ou "
@@ -673,7 +704,7 @@ msgstr ""
 "No free seats available (%(used)d/%(max)d). Release a license or add "
 "classes."
 
-#: project/school.py:1174
+#: project/school.py:1242
 #, python-format
 msgid ""
 "%(email)s a été rattaché(e) à %(school)s et bénéficie immédiatement du "
@@ -682,7 +713,7 @@ msgstr ""
 "%(email)s has been linked to %(school)s and now has instant Premium "
 "access!"
 
-#: project/school.py:1189
+#: project/school.py:1257
 #, python-format
 msgid ""
 "Une invitation est déjà en attente pour %(email)s. Vous pouvez la "
@@ -691,7 +722,7 @@ msgstr ""
 "An invitation is already pending for %(email)s. You can resend it from "
 "the list below."
 
-#: project/school.py:1199
+#: project/school.py:1267
 #, python-format
 msgid ""
 "Toutes vos licences (%(max)d) sont occupées ou réservées par des "
@@ -701,7 +732,7 @@ msgstr ""
 "All %(max)d of your licenses are occupied or reserved by pending "
 "invitations. Release a seat, cancel an invitation, or add classes."
 
-#: project/school.py:1231
+#: project/school.py:1299
 #, python-format
 msgid ""
 "Invitation envoyée à %(email)s. Son compte passera automatiquement en "
@@ -710,46 +741,46 @@ msgstr ""
 "Invitation sent to %(email)s. Their account will automatically upgrade to"
 " Premium upon sign-up."
 
-#: project/school.py:1353
+#: project/school.py:1421
 #, python-format
 msgid "%(n)d compte(s) existant(s) rattaché(s)"
 msgstr "%(n)d existing account(s) linked"
 
-#: project/school.py:1357
+#: project/school.py:1425
 #, python-format
 msgid "%(n)d invitation(s) envoyée(s)"
 msgstr "%(n)d invitation(s) sent"
 
-#: project/school.py:1360
+#: project/school.py:1428
 #, python-format
 msgid "%(n)d déjà membre(s)"
 msgstr "%(n)d already member(s)"
 
-#: project/school.py:1362
+#: project/school.py:1430
 #, python-format
 msgid "%(n)d déjà invité(s)"
 msgstr "%(n)d already invited"
 
-#: project/school.py:1364
+#: project/school.py:1432
 #, python-format
 msgid "%(n)d ignoré(s) faute de siège"
 msgstr "%(n)d skipped (no seats left)"
 
-#: project/school.py:1366
+#: project/school.py:1434
 #, python-format
 msgid "%(n)d adresse(s) invalide(s)"
 msgstr "%(n)d invalid address(es)"
 
-#: project/school.py:1370
+#: project/school.py:1438
 #, python-format
 msgid "Import d'invitations terminé : %(summary)s."
 msgstr "Bulk invitation complete: %(summary)s."
 
-#: project/school.py:1389 project/school.py:1475
+#: project/school.py:1457 project/school.py:1543
 msgid "Membre introuvable dans cet établissement."
 msgstr "Member not found in this school."
 
-#: project/school.py:1395
+#: project/school.py:1463
 msgid ""
 "Impossible de libérer la licence du dernier administrateur de "
 "l'établissement. Nommez d'abord un autre directeur/référent."
@@ -757,7 +788,7 @@ msgstr ""
 "Cannot release the license of the last school administrator. Assign "
 "another principal/administrator first."
 
-#: project/school.py:1407
+#: project/school.py:1475
 #, python-format
 msgid ""
 "La licence de %(email)s a été libérée. Ses livres et élèves personnels "
@@ -766,63 +797,63 @@ msgstr ""
 "%(email)s's license has been released. Their personal books and students "
 "remain intact and the seat is immediately reusable."
 
-#: project/school.py:1432
+#: project/school.py:1500
 msgid "Paramètres invalides."
 msgstr "Invalid parameters."
 
-#: project/school.py:1438
+#: project/school.py:1506
 msgid ""
 "L'établissement doit conserver au moins un administrateur "
 "(directeur/référent)."
 msgstr "The school must keep at least one administrator (principal/coordinator)."
 
-#: project/school.py:1459
+#: project/school.py:1527
 msgid "Le rôle du membre a été mis à jour."
 msgstr "Member role updated."
 
-#: project/school.py:1480
+#: project/school.py:1548
 msgid "Vous ne pouvez modifier que le nom de votre propre classe."
 msgstr "You can only edit the name of your own class."
 
-#: project/school.py:1488
+#: project/school.py:1556
 msgid "Le nom de la classe a été enregistré."
 msgstr "Class name saved."
 
-#: project/school.py:1510
+#: project/school.py:1578
 msgid "Invitation introuvable."
 msgstr "Invitation not found."
 
-#: project/school.py:1517
+#: project/school.py:1585
 #, python-format
 msgid "L'invitation envoyée à %(email)s a été annulée."
 msgstr "The invitation sent to %(email)s has been canceled."
 
-#: project/school.py:1542
+#: project/school.py:1610
 msgid "Invitation introuvable ou déjà acceptée."
 msgstr "Invitation not found or already accepted."
 
-#: project/school.py:1561
+#: project/school.py:1629
 #, python-format
 msgid "Invitation renvoyée à %(email)s."
 msgstr "Invitation resent to %(email)s."
 
-#: project/school.py:1584
+#: project/school.py:1652
 msgid "Le nom de l'établissement ne peut pas être vide."
 msgstr "The school name cannot be empty."
 
-#: project/school.py:1595
+#: project/school.py:1663
 msgid "Les informations de l'établissement ont été enregistrées."
 msgstr "School information has been saved."
 
-#: project/school.py:1621
+#: project/school.py:1689
 msgid "Ce lien d'invitation est invalide ou a expiré."
 msgstr "This invitation link is invalid or has expired."
 
-#: project/school.py:1625
+#: project/school.py:1693
 msgid "Cette invitation a déjà été acceptée."
 msgstr "This invitation has already been accepted."
 
-#: project/school.py:1633
+#: project/school.py:1701
 msgid ""
 "Cette invitation a expiré. Demandez au directeur de votre établissement "
 "de vous en renvoyer une nouvelle."
@@ -830,11 +861,11 @@ msgstr ""
 "This invitation has expired. Please ask your school principal to send you"
 " a new one."
 
-#: project/school.py:1642
+#: project/school.py:1710
 msgid "La licence de cet établissement n'est actuellement pas active."
 msgstr "This school's license is not currently active."
 
-#: project/school.py:1651
+#: project/school.py:1719
 #, python-format
 msgid ""
 "Toutes les licences de l'établissement %(name)s sont actuellement "
@@ -843,21 +874,21 @@ msgstr ""
 "All licenses for %(name)s are currently occupied. Please contact the "
 "school administration."
 
-#: project/school.py:1684
+#: project/school.py:1752
 #, python-format
 msgid ""
 "Bienvenue dans l'établissement « %(name)s » ! Votre accès Premium est "
 "désormais actif."
 msgstr "Welcome to \"%(name)s\"! Your Premium access is now active."
 
-#: project/school.py:1698
+#: project/school.py:1766
 #, python-format
 msgid ""
 "Un compte existe déjà pour %(email)s. Connectez-vous pour rejoindre "
 "l'établissement."
 msgstr "An account already exists for %(email)s. Log in to join the school."
 
-#: project/school.py:1710
+#: project/school.py:1778
 msgid ""
 "Veuillez indiquer votre nom complet et choisir un mot de passe d'au moins"
 " 6 caractères."
@@ -865,7 +896,7 @@ msgstr ""
 "Please enter your full name and choose a password of at least 6 "
 "characters."
 
-#: project/school.py:1751
+#: project/school.py:1819
 #, python-format
 msgid ""
 "Votre compte a été créé et rattaché à « %(name)s » avec accès Premium "
@@ -874,30 +905,30 @@ msgstr ""
 "Your account has been created and linked to \"%(name)s\" with unlimited "
 "Premium access!"
 
-#: project/school.py:1795
+#: project/school.py:1863
 msgid "Vous n'appartenez pas à cet établissement."
 msgstr "You do not belong to this school."
 
-#: project/school.py:1812
+#: project/school.py:1880
 msgid "Vous ne pouvez transférer que votre propre bibliothèque de classe."
 msgstr "You can only transfer your own classroom library."
 
-#: project/school.py:1821
+#: project/school.py:1889
 msgid ""
 "Veuillez sélectionner un collègue destinataire différent de l'enseignant "
 "d'origine."
 msgstr "Please select a recipient colleague different from the source teacher."
 
-#: project/school.py:1832
+#: project/school.py:1900
 msgid "Les deux enseignants doivent être membres actifs du même établissement."
 msgstr "Both teachers must be active members of the same school."
 
-#: project/school.py:1853
+#: project/school.py:1921
 #, python-format
 msgid "Aucun livre à transférer dans la bibliothèque de %(email)s."
 msgstr "No books to transfer from %(email)s's library."
 
-#: project/school.py:1874
+#: project/school.py:1942
 #, python-format
 msgid ""
 "%(books)d livre(s) et %(tags)d étiquette(s) transférés de %(src)s vers "
@@ -906,7 +937,7 @@ msgstr ""
 "%(books)d book(s) and %(tags)d label(s) transferred from %(src)s to "
 "%(dst)s, and the license has been released."
 
-#: project/school.py:1885
+#: project/school.py:1953
 #, python-format
 msgid ""
 "%(books)d livre(s) et %(tags)d étiquette(s) transférés avec succès de "
@@ -1676,7 +1707,7 @@ msgstr "Contact"
 msgid "Une question, une suggestion ou besoin d'aide ? Écrivez-nous."
 msgstr "A question, suggestion, or need help? Write to us."
 
-#: project/templates/auth/signup.html:191 project/templates/contact.html:61
+#: project/templates/auth/signup.html:209 project/templates/contact.html:61
 #: project/templates/eleve/eleve_add.html:63
 msgid "Nom"
 msgstr "Name"
@@ -1685,9 +1716,9 @@ msgstr "Name"
 msgid "Prénom"
 msgstr "First name"
 
-#: project/templates/auth/login.html:84
+#: project/templates/auth/login.html:98
 #: project/templates/auth/reset_password_request.html:72
-#: project/templates/auth/signup.html:182 project/templates/contact.html:77
+#: project/templates/auth/signup.html:200 project/templates/contact.html:77
 msgid "Email"
 msgstr "Email"
 
@@ -3811,37 +3842,58 @@ msgstr "Manage your books with ease."
 msgid "Connexion"
 msgstr "Log In"
 
-#: project/templates/auth/login.html:86
+#: project/templates/auth/login.html:82
+msgid "Commande Pack Établissement"
+msgstr "School Pack Order"
+
+#: project/templates/auth/login.html:85
+msgid ""
+"Connectez-vous à votre compte direction / référent : vous serez "
+"automatiquement ramené sur votre commande de licences."
+msgstr ""
+"Sign in to your principal / coordinator account: you will be "
+"automatically returned to your license order."
+
+#: project/templates/auth/login.html:100
 #: project/templates/auth/reset_password_request.html:74
 msgid "Votre email"
 msgstr "Your email"
 
-#: project/templates/auth/login.html:90
+#: project/templates/auth/login.html:104
 #: project/templates/auth/reset_password.html:72
-#: project/templates/auth/signup.html:200
+#: project/templates/auth/signup.html:218
 msgid "Mot de passe"
 msgstr "Password"
 
-#: project/templates/auth/login.html:92 project/templates/auth/signup.html:202
+#: project/templates/auth/login.html:106 project/templates/auth/signup.html:220
 msgid "Votre mot de passe"
 msgstr "Your password"
 
-#: project/templates/auth/login.html:98
+#: project/templates/auth/login.html:112
 msgid "Se souvenir de moi"
 msgstr "Remember me"
 
-#: project/templates/auth/login.html:107
+#: project/templates/auth/login.html:121
 #: project/templates/auth/reset_password.html:89
 #: project/templates/auth/reset_password_request.html:83
-#: project/templates/auth/signup.html:221
-#: project/templates/school/order.html:148
+#: project/templates/auth/signup.html:243
+#: project/templates/school/order.html:164
 #: project/templates/utils/navbar.html:618
 msgid "Se connecter"
 msgstr "Log In"
 
-#: project/templates/auth/login.html:111
+#: project/templates/auth/login.html:125
 msgid "Mot de passe oublié ?"
 msgstr "Forgot password?"
+
+#: project/templates/auth/login.html:128
+msgid "Pas encore de compte ?"
+msgstr "Don't have an account yet?"
+
+#: project/templates/auth/login.html:129 project/templates/auth/signup.html:174
+#: project/templates/school/order.html:165
+msgid "Créer un compte"
+msgstr "Create an account"
 
 #: project/templates/auth/reset_password.html:7
 msgid "Modifier votre mot de passe | Livres en Classe"
@@ -3947,28 +3999,47 @@ msgstr "Reading illustration"
 msgid "Conçu avec soin pour les professeurs des écoles et leurs élèves."
 msgstr "Carefully crafted for primary school teachers and their students."
 
-#: project/templates/auth/signup.html:171
-#: project/templates/school/order.html:149
-msgid "Créer un compte"
-msgstr "Create an account"
+#: project/templates/auth/signup.html:172
+msgid "Créer votre compte Direction"
+msgstr "Create your Principal / Admin account"
 
-#: project/templates/auth/signup.html:174
+#: project/templates/auth/signup.html:179
+msgid ""
+"Vous serez automatiquement ramené sur votre commande Pack Établissement "
+"dès la connexion."
+msgstr ""
+"You will be automatically returned to your School Pack order right after "
+"signing in."
+
+#: project/templates/auth/signup.html:181
 msgid "Sans engagement • Aucune carte bancaire requise"
 msgstr "No commitment • No credit card required"
 
-#: project/templates/auth/signup.html:184
+#: project/templates/auth/signup.html:188
+msgid ""
+"Ce compte vous permettra de finaliser la commande de votre établissement "
+"et de distribuer les licences à vos enseignants."
+msgstr ""
+"This account will let you complete your school's order and assign "
+"licenses to your teachers."
+
+#: project/templates/auth/signup.html:202
 msgid "Votre email professionnel ou personnel"
 msgstr "Your school or personal email"
 
-#: project/templates/auth/signup.html:193
+#: project/templates/auth/signup.html:211
 msgid "Votre nom complet"
 msgstr "Your full name"
 
-#: project/templates/auth/signup.html:215
+#: project/templates/auth/signup.html:234
+msgid "Créer mon compte et continuer la commande"
+msgstr "Create my account and continue order"
+
+#: project/templates/auth/signup.html:236
 msgid "S'inscrire et commencer gratuitement"
 msgstr "Sign up and get started for free"
 
-#: project/templates/auth/signup.html:221
+#: project/templates/auth/signup.html:243
 msgid "Déjà un compte ?"
 msgstr "Already have an account?"
 
@@ -9942,10 +10013,10 @@ msgid "Documents"
 msgstr "Documents"
 
 #: project/templates/school/dashboard.html:604
-#: project/templates/school/order.html:107
-#: project/templates/school/order.html:359
-#: project/templates/school/quote.html:109
-#: project/templates/school/quote.html:243
+#: project/templates/school/order.html:122
+#: project/templates/school/order.html:409
+#: project/templates/school/quote.html:124
+#: project/templates/school/quote.html:288
 msgid "classes"
 msgstr "classes"
 
@@ -9968,7 +10039,7 @@ msgid "Modifier les coordonnées de l'établissement"
 msgstr "Edit school details"
 
 #: project/templates/school/dashboard.html:646
-#: project/templates/school/order.html:266
+#: project/templates/school/order.html:282
 msgid "Nom de l'établissement"
 msgstr "School name"
 
@@ -9978,9 +10049,9 @@ msgstr "City / Municipality"
 
 #: project/templates/school/dashboard.html:654
 #: project/templates/school/dpa.html:105
-#: project/templates/school/order.html:194
-#: project/templates/school/order.html:282
-#: project/templates/school/quote.html:159
+#: project/templates/school/order.html:210
+#: project/templates/school/order.html:298
+#: project/templates/school/quote.html:174
 msgid "Pays"
 msgstr "Country"
 
@@ -9993,7 +10064,7 @@ msgid "E-mail facturation"
 msgstr "Billing email"
 
 #: project/templates/school/dashboard.html:666
-#: project/templates/school/order.html:220
+#: project/templates/school/order.html:236
 msgid "SIRET / IDE / TVA"
 msgstr "Tax ID / VAT / UID"
 
@@ -10253,85 +10324,105 @@ msgstr "My School space"
 msgid "1. Nombre de classes / licences"
 msgstr "1. Number of classes / licenses"
 
-#: project/templates/school/order.html:92
+#: project/templates/school/order.html:87
+#: project/templates/school/quote.html:71
+msgid "Diminuer le nombre de classes"
+msgstr "Decrease number of classes"
+
+#: project/templates/school/order.html:98
+#: project/templates/school/quote.html:82
+msgid "Augmenter le nombre de classes"
+msgstr "Increase number of classes"
+
+#: project/templates/school/order.html:103
 #, python-format
 msgid "Minimum %(min)d classes (ajustable à tout moment)."
 msgstr "Minimum %(min)d classes (adjustable anytime)."
 
-#: project/templates/school/order.html:95
+#: project/templates/school/order.html:106
+#: project/templates/school/quote.html:92
+#, python-format
+msgid ""
+"Minimum %(min)d classes requis (max %(max)d). Pour moins de %(min)d "
+"classes, utilisez la formule individuelle sur les Tarifs."
+msgstr ""
+"Minimum %(min)d classes required (max %(max)d). For fewer than %(min)d "
+"classes, use the individual plan on Pricing."
+
+#: project/templates/school/order.html:110
 msgid "2. Devise"
 msgstr "2. Currency"
 
-#: project/templates/school/order.html:98
+#: project/templates/school/order.html:113
 msgid "Euros (€) — UE / France / Belgique"
 msgstr "Euros (€) — EU / France / Belgium"
 
-#: project/templates/school/order.html:99
-#: project/templates/school/quote.html:91
+#: project/templates/school/order.html:114
+#: project/templates/school/quote.html:106
 msgid "Francs suisses (CHF) — Suisse"
 msgstr "Swiss Francs (CHF) — Switzerland"
 
-#: project/templates/school/order.html:102
+#: project/templates/school/order.html:117
 msgid "25.00 € ou 25.00 CHF HT / classe / an."
 msgstr "25.00 € or 25.00 CHF net / class / year."
 
-#: project/templates/school/order.html:105
+#: project/templates/school/order.html:120
 msgid "Montant annuel total net HT"
 msgstr "Total annual net amount"
 
-#: project/templates/school/order.html:107
-#: project/templates/school/order.html:359
-#: project/templates/school/quote.html:109
-#: project/templates/school/quote.html:243
+#: project/templates/school/order.html:122
+#: project/templates/school/order.html:409
+#: project/templates/school/quote.html:124
+#: project/templates/school/quote.html:288
 #: project/templates/subscription/paiement.html:231
 #: project/templates/subscription/tarifs.html:368
 #: project/templates/subscription/tarifs.html:485
 msgid "an"
 msgstr "year"
 
-#: project/templates/school/order.html:113
+#: project/templates/school/order.html:128
 msgid "3. Votre profil dans l'établissement"
 msgstr "3. Your role in the school"
 
-#: project/templates/school/order.html:119
+#: project/templates/school/order.html:134
 msgid "Direction / Mairie / Secrétariat sans classe (0 licence utilisée)"
 msgstr "Principal / Municipality / Office without classroom (0 licenses used)"
 
-#: project/templates/school/order.html:120
+#: project/templates/school/order.html:135
 msgid ""
 "Vous pilotez les licences et les statistiques sans consommer de siège "
 "enseignant."
 msgstr "Manage licenses and school statistics without consuming a teacher seat."
 
-#: project/templates/school/order.html:128
+#: project/templates/school/order.html:143
 msgid "Directeur / Référent avec ma propre classe (1 licence utilisée)"
 msgstr "Principal / Coordinator with my own classroom (1 license used)"
 
-#: project/templates/school/order.html:129
+#: project/templates/school/order.html:144
 msgid "Vous gérez l'établissement et votre propre bibliothèque de classe."
 msgstr "Manage the school and your own classroom library."
 
-#: project/templates/school/order.html:142
+#: project/templates/school/order.html:158
 msgid "Connectez-vous ou créez votre compte directeur / référent"
 msgstr "Log in or create your principal / coordinator account"
 
-#: project/templates/school/order.html:144
+#: project/templates/school/order.html:160
 msgid ""
-"Vous serez automatiquement désigné(e) administrateur de l'espace École "
-"pour inviter vos collègues."
+"Vous serez automatiquement ramené sur cette commande et désigné(e) "
+"administrateur de l'espace École."
 msgstr ""
-"You will automatically be assigned as administrator of the School space "
-"to invite your colleagues."
+"You will be automatically returned to this order and designated as "
+"administrator of your School space."
 
-#: project/templates/school/order.html:161
+#: project/templates/school/order.html:177
 msgid "Recommandé — Mairies, OCCE, Secrétariats"
 msgstr "Recommended — Municipalities, School Boards, Offices"
 
-#: project/templates/school/order.html:163
+#: project/templates/school/order.html:179
 msgid "Facture administrative / Virement (30j)"
 msgstr "Administrative invoice / Bank transfer (30 days)"
 
-#: project/templates/school/order.html:165
+#: project/templates/school/order.html:181
 #, python-format
 msgid ""
 "Débloquez immédiatement votre établissement et toutes ses licences "
@@ -10343,65 +10434,65 @@ msgstr ""
 "(early access) while the municipality or office settles the invoice by "
 "SEPA transfer or purchase order. No automatic renewal."
 
-#: project/templates/school/order.html:178
+#: project/templates/school/order.html:194
 msgid "Nom de l'école / mairie / coopérative"
 msgstr "School / municipality / cooperative name"
 
-#: project/templates/school/order.html:181
+#: project/templates/school/order.html:197
 msgid "Ex : Groupe scolaire Jules Ferry"
 msgstr "E.g. Jules Ferry School District"
 
-#: project/templates/school/order.html:186
-#: project/templates/school/order.html:274
+#: project/templates/school/order.html:202
+#: project/templates/school/order.html:290
 msgid "Commune / Ville"
 msgstr "City / Municipality"
 
-#: project/templates/school/order.html:189
+#: project/templates/school/order.html:205
 msgid "Ex : Lyon / Lausanne"
 msgstr "E.g. Lyon / Lausanne"
 
-#: project/templates/school/order.html:208
+#: project/templates/school/order.html:224
 msgid "Adresse complète de facturation"
 msgstr "Full billing address"
 
-#: project/templates/school/order.html:210
+#: project/templates/school/order.html:226
 msgid "Numéro, rue, code postal, ville"
 msgstr "Number, street, postal code, city"
 
-#: project/templates/school/order.html:213
+#: project/templates/school/order.html:229
 msgid "E-mail de facturation (Secrétariat / Mairie)"
 msgstr "Billing email (School office / Municipality)"
 
-#: project/templates/school/order.html:216
+#: project/templates/school/order.html:232
 msgid "comptabilite@mairie.fr"
 msgstr "billing@school-district.org"
 
-#: project/templates/school/order.html:223
-#: project/templates/school/order.html:227
+#: project/templates/school/order.html:239
+#: project/templates/school/order.html:243
 msgid "Optionnel"
 msgstr "Optional"
 
-#: project/templates/school/order.html:226
+#: project/templates/school/order.html:242
 msgid "Réf. Bon de commande / Chorus"
 msgstr "PO Reference / Order No."
 
-#: project/templates/school/order.html:234
+#: project/templates/school/order.html:250
 msgid "Émettre la facture & Débloquer 30 jours"
 msgstr "Issue invoice & Unlock 30 days"
 
-#: project/templates/school/order.html:238
+#: project/templates/school/order.html:254
 msgid "Se connecter pour commander sur facture"
 msgstr "Log in to order by invoice"
 
-#: project/templates/school/order.html:249
+#: project/templates/school/order.html:265
 msgid "Paiement immédiat par carte"
 msgstr "Instant card payment"
 
-#: project/templates/school/order.html:251
+#: project/templates/school/order.html:267
 msgid "Carte bancaire d'établissement"
 msgstr "School credit/debit card"
 
-#: project/templates/school/order.html:253
+#: project/templates/school/order.html:269
 msgid ""
 "Réglez immédiatement via Stripe Checkout avec quantités ajustables "
 "(minimum 5 classes). Vous pourrez ajouter ou retirer des classes à tout "
@@ -10410,59 +10501,65 @@ msgstr ""
 "Pay immediately via Stripe Checkout with adjustable quantities (minimum 5"
 " classes). You can add or remove classes anytime from the billing portal."
 
-#: project/templates/school/order.html:269
+#: project/templates/school/order.html:285
 msgid "Ex : École primaire Saint-Exupéry"
 msgstr "E.g. Saint-Exupéry Primary School"
 
-#: project/templates/school/order.html:277
+#: project/templates/school/order.html:293
 msgid "Ex : Genève / Nantes"
 msgstr "E.g. Geneva / Nantes"
 
-#: project/templates/school/order.html:296
+#: project/templates/school/order.html:312
 msgid "Adresse (facultatif)"
 msgstr "Address (optional)"
 
-#: project/templates/school/order.html:299
+#: project/templates/school/order.html:315
 msgid "Adresse de l'école"
 msgstr "School address"
 
-#: project/templates/school/order.html:304
+#: project/templates/school/order.html:320
 msgid "Activation immédiate de l'espace Directeur & des licences"
 msgstr "Instant activation of the Principal space & licenses"
 
-#: project/templates/school/order.html:305
+#: project/templates/school/order.html:321
 msgid "Facture acquittée PDF avec SIRET / IDE disponible instantanément"
 msgstr "Paid PDF invoice with Tax ID / VAT available immediately"
 
-#: project/templates/school/order.html:306
+#: project/templates/school/order.html:322
 msgid "Ajout de classes supplémentaires possible en cours d'année"
 msgstr "Add extra classes anytime during the school year"
 
-#: project/templates/school/order.html:313
+#: project/templates/school/order.html:329
 msgid "Payer par carte via Stripe"
 msgstr "Pay by card via Stripe"
 
-#: project/templates/school/order.html:317
+#: project/templates/school/order.html:333
 msgid "Se connecter pour payer par carte"
 msgstr "Log in to pay by card"
 
-#: project/templates/school/order.html:329
+#: project/templates/school/order.html:345
 msgid "Besoin de faire valider le projet avant commande ?"
 msgstr "Need approval before placing an order?"
 
-#: project/templates/school/order.html:330
+#: project/templates/school/order.html:346
 msgid ""
 "Téléchargez nos documents institutionnels officiels au format PDF en 1 "
 "clic."
 msgstr "Download our official institutional PDF documents in 1 click."
 
-#: project/templates/school/order.html:335
+#: project/templates/school/order.html:351
 msgid "Devis / Bon de commande PDF"
 msgstr "Quote / Purchase Order PDF"
 
-#: project/templates/school/order.html:339
+#: project/templates/school/order.html:355
 msgid "Accord DPA RGPD / nLPD"
 msgstr "GDPR / FADP DPA Agreement"
+
+#: project/templates/school/order.html:416
+#: project/templates/school/quote.html:294
+#, python-format
+msgid "Saisissez entre %(min)d et %(max)d classes"
+msgstr "Enter between %(min)d and %(max)d classes"
 
 #: project/templates/school/quote.html:5
 msgid "Devis & Bon de commande Pack Établissement (PDF) | Livres en Classe"
@@ -10504,104 +10601,104 @@ msgstr ""
 msgid "Nombre de classes / enseignants"
 msgstr "Number of classes / teachers"
 
-#: project/templates/school/quote.html:77
+#: project/templates/school/quote.html:88
 #, python-format
 msgid "Minimum %(min)d classes • 25.- CHF ou 25 € HT / classe / an."
 msgstr "Minimum %(min)d classes • 25 CHF or 25 € net / class / year."
 
-#: project/templates/school/quote.html:83
+#: project/templates/school/quote.html:98
 msgid "Devise de facturation"
 msgstr "Billing currency"
 
-#: project/templates/school/quote.html:88
+#: project/templates/school/quote.html:103
 msgid "Euros (€) — France, Belgique, UE"
 msgstr "Euros (€) — France, Belgium, EU"
 
-#: project/templates/school/quote.html:106
+#: project/templates/school/quote.html:121
 msgid "Pack Établissement — Licence annuelle (12 mois)"
 msgstr "School Pack — Annual license (12 months)"
 
-#: project/templates/school/quote.html:114
+#: project/templates/school/quote.html:129
 msgid "Exonéré de TVA — Net à payer"
 msgstr "VAT-exempt — Net payable"
 
-#: project/templates/school/quote.html:122
+#: project/templates/school/quote.html:137
 msgid "Nom officiel de l'école, mairie ou coopérative"
 msgstr "Official name of the school, municipality, or school fund"
 
-#: project/templates/school/quote.html:126
+#: project/templates/school/quote.html:141
 msgid "Ex : École primaire Victor Hugo / Mairie de Lausanne / OCCE"
 msgstr "E.g. Victor Hugo Primary School / City of Lausanne"
 
-#: project/templates/school/quote.html:135
+#: project/templates/school/quote.html:150
 msgid "Adresse postale"
 msgstr "Postal address"
 
-#: project/templates/school/quote.html:138
+#: project/templates/school/quote.html:153
 msgid "Numéro et nom de rue"
 msgstr "Street number and name"
 
-#: project/templates/school/quote.html:146
+#: project/templates/school/quote.html:161
 msgid "Code postal & Ville"
 msgstr "Postal code & City"
 
-#: project/templates/school/quote.html:149
+#: project/templates/school/quote.html:164
 msgid "Ex : 69001 Lyon"
 msgstr "E.g. 69001 Lyon"
 
-#: project/templates/school/quote.html:167
+#: project/templates/school/quote.html:182
 msgid "Autre"
 msgstr "Other"
 
-#: project/templates/school/quote.html:174
+#: project/templates/school/quote.html:189
 msgid "SIRET / IDE / N° TVA"
 msgstr "Tax ID / VAT / UID No."
 
-#: project/templates/school/quote.html:174
-#: project/templates/school/quote.html:182
-#: project/templates/school/quote.html:193
-#: project/templates/school/quote.html:201
+#: project/templates/school/quote.html:189
+#: project/templates/school/quote.html:197
+#: project/templates/school/quote.html:208
+#: project/templates/school/quote.html:216
 #: project/templates/subscription/facture_ecole.html:216
 msgid "Facultatif"
 msgstr "Optional"
 
-#: project/templates/school/quote.html:176
+#: project/templates/school/quote.html:191
 msgid "Ex : 21690123400010 ou CHE-..."
 msgstr "E.g. FR12345678901 or CHE-..."
 
-#: project/templates/school/quote.html:182
+#: project/templates/school/quote.html:197
 msgid "Réf. interne / Chorus"
 msgstr "Internal Ref. / PO No."
 
-#: project/templates/school/quote.html:184
+#: project/templates/school/quote.html:199
 msgid "Ex : BC-2026-01"
 msgstr "E.g. PO-2026-01"
 
-#: project/templates/school/quote.html:193
+#: project/templates/school/quote.html:208
 msgid "Nom du directeur / référent"
 msgstr "Principal / coordinator name"
 
-#: project/templates/school/quote.html:195
+#: project/templates/school/quote.html:210
 msgid "Ex : Mme Claire Martin"
 msgstr "E.g. Ms. Claire Martin"
 
-#: project/templates/school/quote.html:201
+#: project/templates/school/quote.html:216
 msgid "E-mail du secrétariat / direction"
 msgstr "School office / principal email"
 
-#: project/templates/school/quote.html:203
+#: project/templates/school/quote.html:218
 msgid "direction@ecole.fr"
 msgstr "principal@school.org"
 
-#: project/templates/school/quote.html:211
+#: project/templates/school/quote.html:226
 msgid "Télécharger le Devis / Bon de commande officiel (PDF)"
 msgstr "Download official Quote / Purchase Order (PDF)"
 
-#: project/templates/school/quote.html:220
+#: project/templates/school/quote.html:235
 msgid "Télécharger le DPA RGPD / nLPD (PDF)"
 msgstr "Download GDPR / FADP DPA (PDF)"
 
-#: project/templates/school/quote.html:224
+#: project/templates/school/quote.html:239
 msgid "Prêt à commander ? Activer le Pack Établissement →"
 msgstr "Ready to order? Activate the School Pack →"
 
@@ -15302,4 +15399,13 @@ msgstr "Borrowed by:"
 
 #~ msgid "E-mail"
 #~ msgstr "Email"
+
+#~ msgid ""
+#~ "Vous serez automatiquement désigné(e) "
+#~ "administrateur de l'espace École pour "
+#~ "inviter vos collègues."
+#~ msgstr ""
+#~ "You will automatically be assigned as"
+#~ " administrator of the School space to"
+#~ " invite your colleagues."
 

@@ -66,15 +66,30 @@
                             <label class="label" for="seats">
                                 {{ _("Nombre de classes / enseignants") }} <span class="has-text-danger">*</span>
                             </label>
-                            <div class="control has-icons-left">
-                                <input class="input is-medium" type="number" id="seats" name="seats"
-                                       min="{{ school_min_seats }}" max="{{ school_max_seats }}"
-                                       value="{{ form_data.get('seats', school_default_seats) }}"
-                                       required oninput="updateQuoteTotal()">
-                                <span class="icon is-left"><i class="fas fa-chalkboard-teacher"></i></span>
+                            <div class="field has-addons mb-1">
+                                <div class="control">
+                                    <button type="button" class="button is-medium is-light" id="quoteSeatsDecBtn" onclick="stepQuoteSeats(-1)" aria-label="{{ _('Diminuer le nombre de classes') }}">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                </div>
+                                <div class="control is-expanded">
+                                    <input class="input is-medium has-text-centered has-text-weight-bold" type="number" id="seats" name="seats"
+                                           min="{{ school_min_seats }}" max="{{ school_max_seats }}" step="1" inputmode="numeric"
+                                           value="{{ form_data.get('seats', school_default_seats) }}"
+                                           required oninput="updateQuoteTotal()" onchange="updateQuoteTotal()">
+                                </div>
+                                <div class="control">
+                                    <button type="button" class="button is-medium is-light" id="quoteSeatsIncBtn" onclick="stepQuoteSeats(1)" aria-label="{{ _('Augmenter le nombre de classes') }}">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <p class="help has-text-grey">
+                            <p class="help has-text-grey" id="quoteSeatsHelp">
                                 {{ _("Minimum %(min)d classes • 25.- CHF ou 25 € HT / classe / an.", min=school_min_seats) }}
+                            </p>
+                            <p class="help is-danger has-text-weight-semibold" id="quoteSeatsError" style="display: none;">
+                                <i class="fas fa-exclamation-circle mr-1"></i>
+                                {{ _("Minimum %(min)d classes requis (max %(max)d). Pour moins de %(min)d classes, utilisez la formule individuelle sur les Tarifs.", min=school_min_seats, max=school_max_seats) }}
                             </p>
                         </div>
                     </div>
@@ -206,7 +221,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="button is-link is-medium is-fullwidth is-rounded has-text-weight-bold">
+                <button type="submit" id="quoteSubmitBtn" class="button is-link is-medium is-fullwidth is-rounded has-text-weight-bold">
                     <span class="icon"><i class="fas fa-file-download"></i></span>
                     <span>{{ _("Télécharger le Devis / Bon de commande officiel (PDF)") }}</span>
                 </button>
@@ -229,19 +244,57 @@
 </section>
 
 <script>
+var QUOTE_MIN_SEATS = {{ school_min_seats }};
+var QUOTE_MAX_SEATS = {{ school_max_seats }};
+
+function stepQuoteSeats(delta) {
+    var seatsEl = document.getElementById('seats');
+    if (!seatsEl) return;
+    var cur = parseInt(seatsEl.value, 10);
+    if (isNaN(cur)) cur = QUOTE_MIN_SEATS;
+    var nextVal = Math.max(QUOTE_MIN_SEATS, Math.min(QUOTE_MAX_SEATS, cur + delta));
+    seatsEl.value = String(nextVal);
+    updateQuoteTotal();
+}
+
 function updateQuoteTotal() {
     var seatsEl = document.getElementById('seats');
     var currEl = document.getElementById('currency');
     var detailEl = document.getElementById('quoteDetailLine');
     var totalEl = document.getElementById('quoteTotalDisplay');
+    var helpEl = document.getElementById('quoteSeatsHelp');
+    var errEl = document.getElementById('quoteSeatsError');
+    var submitBtn = document.getElementById('quoteSubmitBtn');
+    var decBtn = document.getElementById('quoteSeatsDecBtn');
+    var incBtn = document.getElementById('quoteSeatsIncBtn');
     if (!seatsEl || !currEl) return;
-    var seats = Math.max({{ school_min_seats }}, parseInt(seatsEl.value || {{ school_default_seats }}, 10) || {{ school_default_seats }});
+
+    var rawStr = (seatsEl.value || '').trim();
+    var parsed = parseInt(rawStr, 10);
+    var isValid = /^\d+$/.test(rawStr) && !isNaN(parsed) && parsed >= QUOTE_MIN_SEATS && parsed <= QUOTE_MAX_SEATS;
+
     var curr = currEl.value === 'CHF' ? 'CHF' : 'EUR';
     var symbol = curr === 'EUR' ? '€' : 'CHF';
     var unitPrice = curr === 'EUR' ? {{ seat_price_eur }} : {{ seat_price_chf }};
-    var total = (seats * unitPrice).toFixed(2);
-    detailEl.textContent = seats + " {{ _('classes') }} × " + unitPrice.toFixed(2) + " " + symbol + " HT / {{ _('an') }}";
-    totalEl.textContent = total + " " + symbol + " HT";
+
+    if (decBtn) decBtn.disabled = isNaN(parsed) || parsed <= QUOTE_MIN_SEATS;
+    if (incBtn) incBtn.disabled = !isNaN(parsed) && parsed >= QUOTE_MAX_SEATS;
+
+    if (isValid) {
+        seatsEl.classList.remove('is-danger');
+        if (helpEl) helpEl.style.display = 'block';
+        if (errEl) errEl.style.display = 'none';
+        var total = (parsed * unitPrice).toFixed(2);
+        detailEl.textContent = parsed + " {{ _('classes') }} × " + unitPrice.toFixed(2) + " " + symbol + " HT / {{ _('an') }}";
+        totalEl.textContent = total + " " + symbol + " HT";
+    } else {
+        seatsEl.classList.add('is-danger');
+        if (helpEl) helpEl.style.display = 'none';
+        if (errEl) errEl.style.display = 'block';
+        detailEl.textContent = "{{ _('Saisissez entre %(min)d et %(max)d classes', min=school_min_seats, max=school_max_seats) }}";
+        totalEl.textContent = "—";
+    }
+    if (submitBtn) submitBtn.disabled = !isValid;
 }
 document.addEventListener('DOMContentLoaded', updateQuoteTotal);
 </script>

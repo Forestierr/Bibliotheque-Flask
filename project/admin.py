@@ -1415,8 +1415,22 @@ def admin_update_school(school_id):
     if new_max_seats is not None and new_max_seats >= 1:
         school.max_seats = new_max_seats
 
+    custom_expires_raw = (request.form.get("custom_expires_at") or "").strip()
     extend_days = request.form.get("extend_days", type=int)
-    if extend_days and extend_days > 0:
+    if custom_expires_raw:
+        try:
+            parsed_dt = datetime.strptime(custom_expires_raw, "%Y-%m-%d").replace(
+                hour=23, minute=59, second=59, tzinfo=UTC
+            )
+            school.subscription_expires_at = parsed_dt
+            school.grace_reminder_sent = False
+            school.renewal_reminder_sent = False
+            if parsed_dt > datetime.now(UTC) and school.status == "expired":
+                school.status = "active"
+        except ValueError:
+            flash(_("Format de date d'échéance invalide (attendu AAAA-MM-JJ)."), "error")
+            return redirect(url_for("admin.ecole_detail", school_id=school.id))
+    elif extend_days and extend_days > 0:
         now = datetime.now(UTC)
         base = now
         if school.subscription_expires_at:

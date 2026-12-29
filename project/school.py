@@ -90,6 +90,30 @@ def _parse_seats(raw_value, default=SCHOOL_DEFAULT_SEATS) -> int:
     return max(SCHOOL_MIN_SEATS, min(SCHOOL_MAX_SEATS, val))
 
 
+def _validate_seats_strict(raw_value) -> tuple[int | None, str | None]:
+    """Valide strictement le nombre de classes demandé (entre SCHOOL_MIN_SEATS et SCHOOL_MAX_SEATS)."""
+    try:
+        val = int(str(raw_value).strip())
+    except (TypeError, ValueError):
+        return None, _(
+            "Veuillez saisir un nombre entier de classes compris entre %(min)d et %(max)d.",
+            min=SCHOOL_MIN_SEATS,
+            max=SCHOOL_MAX_SEATS,
+        )
+    if val < SCHOOL_MIN_SEATS:
+        return None, _(
+            "Le Pack Établissement nécessite au minimum %(min)d classes (vous avez saisi %(val)d). Pour moins de %(min)d classes, utilisez la formule individuelle sur la page Tarifs.",
+            min=SCHOOL_MIN_SEATS,
+            val=val,
+        )
+    if val > SCHOOL_MAX_SEATS:
+        return None, _(
+            "Le maximum en ligne est de %(max)d classes. Contactez-nous pour un déploiement académique sur mesure.",
+            max=SCHOOL_MAX_SEATS,
+        )
+    return val, None
+
+
 def _get_user_membership_for_school(user_id: int, school_id: int) -> SchoolMember | None:
     return SchoolMember.query.filter_by(school_id=school_id, user_id=user_id).first()
 
@@ -290,8 +314,20 @@ def quote():
         contact_email = (request.form.get("contact_email") or "").strip()
         siret_or_tax_id = (request.form.get("siret_or_tax_id") or "").strip()
         order_reference = (request.form.get("order_reference") or "").strip()
-        seats = _parse_seats(request.form.get("seats"), SCHOOL_DEFAULT_SEATS)
+        seats, seats_error = _validate_seats_strict(request.form.get("seats"))
         currency = "EUR" if (request.form.get("currency") or "EUR").upper() == "EUR" else "CHF"
+
+        if seats_error:
+            flash(seats_error, "error")
+            return render_template(
+                "school/quote.html",
+                school_min_seats=SCHOOL_MIN_SEATS,
+                school_default_seats=SCHOOL_DEFAULT_SEATS,
+                school_max_seats=SCHOOL_MAX_SEATS,
+                seat_price_chf=SCHOOL_PRICE_PER_SEAT_CHF,
+                seat_price_eur=SCHOOL_PRICE_PER_SEAT_EUR,
+                form_data=request.form,
+            )
 
         if not school_name:
             flash(_("Veuillez renseigner le nom de votre établissement ou mairie."), "error")
@@ -404,6 +440,14 @@ def dpa_pdf():
 def order():
     """Page de commande Pack Établissement : Mode A (CB) ou Mode B (Facture administrative 30j)."""
     default_seats = _parse_seats(request.args.get("seats"), SCHOOL_DEFAULT_SEATS)
+    selected_currency = (
+        "CHF" if (request.args.get("currency") or "").upper() == "CHF" else "EUR"
+    )
+    selected_buyer_role = (
+        "manager"
+        if (request.args.get("buyer_role") or "").strip().lower() == "manager"
+        else "admin"
+    )
     existing_school = None
     if current_user.is_authenticated:
         membership = current_user.primary_school_membership
@@ -415,6 +459,8 @@ def order():
         school_min_seats=SCHOOL_MIN_SEATS,
         school_default_seats=default_seats,
         school_max_seats=SCHOOL_MAX_SEATS,
+        selected_currency=selected_currency,
+        selected_buyer_role=selected_buyer_role,
         seat_price_chf=SCHOOL_PRICE_PER_SEAT_CHF,
         seat_price_eur=SCHOOL_PRICE_PER_SEAT_EUR,
         grace_days=SCHOOL_GRACE_PERIOD_DAYS,
@@ -431,7 +477,7 @@ def checkout():
     city = (request.form.get("city") or "").strip()
     country = (request.form.get("country") or "FR").strip().upper()[:10]
     school_address = (request.form.get("school_address") or "").strip()
-    seats = _parse_seats(request.form.get("seats"), SCHOOL_DEFAULT_SEATS)
+    seats, seats_error = _validate_seats_strict(request.form.get("seats"))
     currency = (
         "eur"
         if (request.form.get("currency") or DEFAULT_CURRENCY).upper() == "EUR"
@@ -440,6 +486,17 @@ def checkout():
     buyer_role_choice = (request.form.get("buyer_role") or "admin").strip().lower()
     buyer_has_class = buyer_role_choice != "manager"
     school_id_raw = request.form.get("school_id")
+
+    if seats_error:
+        flash(seats_error, "error")
+        return redirect(
+            url_for(
+                "school.order",
+                seats=SCHOOL_MIN_SEATS,
+                currency=currency.upper(),
+                buyer_role=buyer_role_choice,
+            )
+        )
 
     if not school_name:
         flash(_("Veuillez renseigner le nom de votre établissement."), "error")
@@ -628,7 +685,7 @@ def create_invoice():
     school_billing_email = (request.form.get("school_billing_email") or "").strip()
     siret_or_tax_id = (request.form.get("siret_or_tax_id") or "").strip()
     order_reference = (request.form.get("order_reference") or "").strip()
-    seats = _parse_seats(request.form.get("seats"), SCHOOL_DEFAULT_SEATS)
+    seats, seats_error = _validate_seats_strict(request.form.get("seats"))
     currency_upper = (
         "EUR"
         if (request.form.get("country_currency") or "EUR").upper() == "EUR"
@@ -638,6 +695,17 @@ def create_invoice():
     buyer_role_choice = (request.form.get("buyer_role") or "admin").strip().lower()
     buyer_has_class = buyer_role_choice != "manager"
     school_id_raw = request.form.get("school_id")
+
+    if seats_error:
+        flash(seats_error, "error")
+        return redirect(
+            url_for(
+                "school.order",
+                seats=SCHOOL_MIN_SEATS,
+                currency=currency_upper,
+                buyer_role=buyer_role_choice,
+            )
+        )
 
     if not school_name or not school_address or not school_billing_email:
         flash(

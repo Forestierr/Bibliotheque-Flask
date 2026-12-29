@@ -50,8 +50,8 @@
       <h3 class="title is-6 mb-3">Pilotage licences, statut & prolongation</h3>
       <form method="POST" action="{{ url_for('admin.admin_update_school', school_id=school.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-        <div class="columns is-variable is-2">
-          <div class="column is-4">
+        <div class="columns is-variable is-2 is-multiline">
+          <div class="column is-3">
             <label class="label is-small">Statut</label>
             <div class="select is-small is-fullwidth">
               <select name="status">
@@ -62,12 +62,12 @@
               </select>
             </div>
           </div>
-          <div class="column is-4">
-            <label class="label is-small">Nombre max de sièges</label>
+          <div class="column is-3">
+            <label class="label is-small">Max sièges</label>
             <input class="input is-small" type="number" name="max_seats" min="1" value="{{ school.max_seats }}">
           </div>
-          <div class="column is-4">
-            <label class="label is-small">Prolonger l'échéance</label>
+          <div class="column is-3">
+            <label class="label is-small">Prolonger</label>
             <div class="select is-small is-fullwidth">
               <select name="extend_days">
                 <option value="">Ne pas prolonger</option>
@@ -76,6 +76,10 @@
                 <option value="365">+ 365 jours (1 an)</option>
               </select>
             </div>
+          </div>
+          <div class="column is-3">
+            <label class="label is-small">Ou date libre</label>
+            <input class="input is-small" type="date" name="custom_expires_at" value="">
           </div>
         </div>
         <button type="submit" class="button is-small is-link is-rounded has-text-weight-bold">Enregistrer les modifications</button>
@@ -149,6 +153,33 @@
   </div>
 </div>
 
+<!-- Invitations en attente -->
+{% if school.pending_invitations %}
+<div class="admin-card">
+  <h3 class="title is-6 mb-3">Invitations en attente ({{ school.pending_invitations|length }})</h3>
+  <table class="table is-fullwidth is-narrow is-size-7 mb-0">
+    <thead>
+      <tr>
+        <th>E-mail</th>
+        <th>Rôle</th>
+        <th>Créée le</th>
+        <th>Expire le</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in school.pending_invitations %}
+      <tr>
+        <td class="has-text-weight-semibold">{{ inv.email }}</td>
+        <td>{{ inv.role }}</td>
+        <td>{{ inv.created_at.strftime('%d/%m/%Y') }}</td>
+        <td>{{ inv.expires_at.strftime('%d/%m/%Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
 <!-- Factures -->
 {% if school.invoices %}
 <div class="admin-card">
@@ -180,6 +211,35 @@
           </form>
           {% endif %}
         </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Journal des transferts de bibliothèque -->
+{% if school.transfer_logs %}
+<div class="admin-card">
+  <h3 class="title is-6 mb-3">Journal des transferts de bibliothèque ({{ school.transfer_logs|length }})</h3>
+  <table class="table is-fullwidth is-narrow is-size-7 mb-0">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>De</th>
+        <th>Vers</th>
+        <th>Volume</th>
+        <th>Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in school.transfer_logs[:20] %}
+      <tr>
+        <td>{{ log.transferred_at.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td>{{ log.from_user_email }}</td>
+        <td class="has-text-weight-semibold">{{ log.to_user_email }}</td>
+        <td>{{ log.books_transferred }} livres, {{ log.tags_transferred }} étiquettes</td>
+        <td class="has-text-grey">{{ log.note or '—' }}</td>
       </tr>
       {% endfor %}
     </tbody>

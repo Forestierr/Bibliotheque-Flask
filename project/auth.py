@@ -2,6 +2,7 @@
 
 import os
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlsplit
 
 import requests
 import stripe
@@ -43,6 +44,29 @@ from .query import delete_user_account, get_students_count
 
 auth = Blueprint("auth", __name__)
 
+_SCHOOL_ORDER_PATHS = ("/ecole/commander", "/school/order", "/schule/bestellen")
+
+
+def _safe_next_url(target: str | None) -> str | None:
+    """Valide une URL de redirection interne (anti open-redirect)."""
+    if not target:
+        return None
+    cleaned = str(target).strip()
+    if not cleaned or not cleaned.startswith("/") or cleaned.startswith("//"):
+        return None
+    if "\\" in cleaned or any(ord(c) < 32 for c in cleaned):
+        return None
+    parsed = urlsplit(cleaned)
+    if parsed.scheme or parsed.netloc:
+        return None
+    return cleaned
+
+
+def _is_school_order_next(next_url: str | None) -> bool:
+    if not next_url:
+        return False
+    return any(p in next_url for p in _SCHOOL_ORDER_PATHS)
+
 
 @user_loaded_from_cookie.connect
 def on_user_loaded_from_cookie(sender, user):
@@ -51,7 +75,15 @@ def on_user_loaded_from_cookie(sender, user):
 
 @auth.route("/login")
 def login():
+    next_arg = _safe_next_url(request.args.get("next"))
+    if next_arg:
+        session["post_auth_next"] = next_arg
+    next_url = _safe_next_url(session.get("post_auth_next"))
+
     if current_user.is_authenticated:
+        if next_url:
+            session.pop("post_auth_next", None)
+            return redirect(next_url)
         if getattr(current_user, "is_school_manager_only", False) is True:
             return redirect(url_for("school.dashboard"))
         return redirect(url_for("main.dashboard"))
@@ -59,14 +91,21 @@ def login():
     return render_template(
         "auth/login.html",
         email=email,
+        next_url=next_url or "",
+        is_school_order_flow=_is_school_order_next(next_url),
         hcaptcha_site_key=os.getenv("HCAPTCHA_SITE_KEY", ""),
     )
 
 
 @auth.route("/login", methods=["POST"])
 def login_post():
+    form_next = _safe_next_url(request.form.get("next"))
+    if form_next:
+        session["post_auth_next"] = form_next
+
     if current_user.is_authenticated:
-        return redirect(url_for("main.dashboard"))
+        target = _safe_next_url(session.pop("post_auth_next", None))
+        return redirect(target or url_for("main.dashboard"))
 
     email = request.form.get("email", "")
     password = request.form.get("password", "")
@@ -118,6 +157,9 @@ def login_post():
         return redirect(
             url_for("school.accept_invitation", token=pending_school_token)
         )
+    post_auth_next = _safe_next_url(session.pop("post_auth_next", None))
+    if post_auth_next:
+        return redirect(post_auth_next)
     if getattr(user, "is_school_manager_only", False) is True:
         return redirect(url_for("school.dashboard"))
     return redirect(url_for("main.dashboard"))
@@ -125,7 +167,15 @@ def login_post():
 
 @auth.route("/signup")
 def signup():
+    next_arg = _safe_next_url(request.args.get("next"))
+    if next_arg:
+        session["post_auth_next"] = next_arg
+    next_url = _safe_next_url(session.get("post_auth_next"))
+
     if current_user.is_authenticated:
+        if next_url:
+            session.pop("post_auth_next", None)
+            return redirect(next_url)
         return redirect(url_for("main.dashboard"))
     email = session.pop("signup_email", "")
     name = session.pop("signup_name", "")
@@ -133,6 +183,8 @@ def signup():
         "auth/signup.html",
         email=email,
         name=name,
+        next_url=next_url or "",
+        is_school_order_flow=_is_school_order_next(next_url),
         hcaptcha_site_key=os.getenv("HCAPTCHA_SITE_KEY", ""),
         max_students=MAX_FREE_STUDENTS,
         max_books=MAX_FREE_BOOKS,
@@ -143,8 +195,13 @@ def signup():
 
 @auth.route("/signup", methods=["POST"])
 def signup_post():
+    form_next = _safe_next_url(request.form.get("next"))
+    if form_next:
+        session["post_auth_next"] = form_next
+
     if current_user.is_authenticated:
-        return redirect(url_for("main.dashboard"))
+        target = _safe_next_url(session.pop("post_auth_next", None))
+        return redirect(target or url_for("main.dashboard"))
 
     email = request.form.get("email", "")
     name = request.form.get("name", "")
@@ -225,6 +282,9 @@ def signup_post():
         ),
         "success",
     )
+    post_auth_next = _safe_next_url(session.get("post_auth_next"))
+    if post_auth_next:
+        return redirect(url_for("auth.login", registered=1, next=post_auth_next))
     return redirect(url_for("auth.login", registered=1))
 
 

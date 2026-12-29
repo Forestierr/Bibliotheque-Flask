@@ -88,7 +88,20 @@ def test_school_quote_page_and_pdf_download(client):
     assert b"Pack" in resp_get.data
     assert b"25" in resp_get.data
 
-    # Téléchargement PDF valide (avec seats < 5 ramené au min 5)
+    # Saisie < 5 classes -> refusée explicitement (pas de clamp silencieux)
+    resp_too_few = client.post(
+        "/ecole/devis",
+        data={
+            "school_name": "École Primaire Victor Hugo",
+            "seats": "3",
+            "currency": "EUR",
+        },
+    )
+    assert resp_too_few.status_code == 200
+    assert resp_too_few.mimetype != "application/pdf"
+    assert b"minimum 5 classes" in resp_too_few.data
+
+    # Téléchargement PDF valide (>= 5 classes)
     resp_pdf = client.post(
         "/ecole/devis",
         data={
@@ -99,7 +112,7 @@ def test_school_quote_page_and_pdf_download(client):
             "contact_name": "Mme Claire Martin",
             "contact_email": "direction@ecole-hugo.fr",
             "siret_or_tax_id": "21690123400010",
-            "seats": "2",
+            "seats": "5",
             "currency": "EUR",
         },
     )
@@ -1956,6 +1969,180 @@ def test_school_dashboard_year_loans_and_mobile_chrome_hidden_on_guest_and_invit
     assert r_dash.status_code == 200
     assert "1 cette année scolaire".encode() in r_dash.data
     assert "1 prêt(s) en cours".encode() in r_dash.data
+
+
+def test_director_auth_next_redirect_back_to_school_order_and_open_redirect_blocked(
+    client, app
+):
+    """Un directeur qui se connecte ou s'inscrit depuis /ecole/commander revient directement sur sa commande (jamais dans l'onboarding classe)."""
+    with app.app_context():
+        _create_user("dir_next@ecole.fr", name="Dir Next")
+        db.session.commit()
+
+    target_order = "/ecole/commander?seats=12&currency=CHF&buyer_role=manager"
+
+    # 1. /ecole/commander non connecté expose les liens login/signup avec next=...
+    r_order = client.get(target_order)
+    assert r_order.status_code == 200
+    assert b"next=" in r_order.data
+
+    # 2. Ouverture de /login?next=... -> affiche le bandeau Commande Pack Établissement
+    r_login_get = client.get(f"/login?next={target_order}")
+    assert r_login_get.status_code == 200
+    assert "Commande Pack Établissement".encode() in r_login_get.data
+
+    # 3. Connexion -> redirigé directement sur /ecole/commander?seats=12&currency=CHF&buyer_role=manager !
+    r_login_post = client.post(
+        "/login",
+        data={
+            "email": "dir_next@ecole.fr",
+            "password": "password123",
+            "next": target_order,
+        },
+        follow_redirects=False,
+    )
+    assert r_login_post.status_code == 302
+    assert r_login_post.headers["Location"].endswith(target_order)
+
+    # 4. Vérification anti open-redirect : //evil.com est ignoré
+    client.get("/logout")
+    r_evil = client.post(
+        "/login",
+        data={
+            "email": "dir_next@ecole.fr",
+            "password": "password123",
+            "next": "//evil.example.com/phish",
+        },
+        follow_redirects=False,
+    )
+    assert r_evil.status_code == 302
+    assert "evil.example.com" not in r_evil.headers["Location"]
+
+    # 5. Inscription depuis /ecole/commander conserve next en session jusqu'au login post-vérification
+    client.get("/logout")
+    r_signup_get = client.get(f"/signup?next={target_order}")
+    assert r_signup_get.status_code == 200
+    assert "Créer votre compte Direction".encode() in r_signup_get.data
+
+    with patch("project.auth.send_email_verification"):
+        r_signup_post = client.post(
+            "/signup",
+            data={
+                "email": "nouveau_dir_flow@ecole.fr",
+                "name": "Nouveau Dir",
+                "password": "Password123!",
+                "next": target_order,
+            },
+            follow_redirects=False,
+        )
+        assert r_signup_post.status_code == 302
+        assert "next=" in r_signup_post.headers["Location"]
+
+    with app.app_context():
+        u = User.query.filter_by(email="nouveau_dir_flow@ecole.fr").first()
+        verify_token = u.get_verification_token()
+        verify_uid = u.id
+
+    r_verify = client.get(
+        f"/verify_email/{verify_token}/{verify_uid}", follow_redirects=False
+    )
+    assert r_verify.status_code == 302
+
+    r_after_verify_login = client.post(
+        "/login",
+        data={"email": "nouveau_dir_flow@ecole.fr", "password": "Password123!"},
+        follow_redirects=False,
+    )
+    assert r_after_verify_login.status_code == 302
+    assert r_after_verify_login.headers["Location"].endswith(target_order)
+
+
+def test_strict_min_5_seats_rejected_on_checkout_and_invoice_and_admin_custom_expiry(
+    client, app, monkeypatch
+):
+    """POST /ecole/checkout et /ecole/facture refusent seats < 5 ; /admin/ecoles/<id> supporte date libre, invitations et transferts."""
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_fake")
+    with app.app_context():
+        now = datetime.now(UTC)
+        director = _create_user("strict_seats@ecole.fr", name="Dir Strict")
+        school = School(
+            name="École Strict",
+            max_seats=6,
+            status="trial",
+            subscription_expires_at=now + timedelta(days=20),
+        )
+        db.session.add(school)
+        db.session.flush()
+        db.session.add(SchoolMember(school_id=school.id, user_id=director.id, role="admin"))
+        db.session.add(
+            SchoolInvitation(
+                school_id=school.id,
+                email="attente_admin@ecole.fr",
+                token=SchoolInvitation.generate_token(
+                    school.id, "attente_admin@ecole.fr", secret_key=app.config["SECRET_KEY"]
+                ),
+                role="teacher",
+                expires_at=now + timedelta(days=30),
+            )
+        )
+        db.session.add(
+            LibraryTransferLog(
+                school_id=school.id,
+                from_user_email="old@ecole.fr",
+                to_user_email="new@ecole.fr",
+                books_transferred=12,
+                tags_transferred=3,
+                note="Passation CE2",
+            )
+        )
+        db.session.commit()
+        school_id = school.id
+
+    _login(client, "strict_seats@ecole.fr")
+
+    # 1. Checkout avec 3 classes refusé (Stripe non appelé)
+    with patch("stripe.checkout.Session.create") as mock_checkout:
+        r_chk = client.post(
+            "/ecole/checkout",
+            data={"school_name": "École 3", "seats": "3", "currency": "EUR"},
+            follow_redirects=True,
+        )
+        assert r_chk.status_code == 200
+        assert b"minimum 5 classes" in r_chk.data
+        mock_checkout.assert_not_called()
+
+    # 2. Facture administrative avec 3 classes refusée (Stripe non appelé)
+    with patch("stripe.Invoice.create") as mock_inv:
+        r_inv = client.post(
+            "/ecole/facture",
+            data={
+                "school_name": "École 3",
+                "school_address": "1 rue Test",
+                "school_billing_email": "compta@test.fr",
+                "seats": "3",
+                "country_currency": "EUR",
+            },
+            follow_redirects=True,
+        )
+        assert r_inv.status_code == 200
+        assert b"minimum 5 classes" in r_inv.data
+        mock_inv.assert_not_called()
+
+    # 3. Back-office /admin/ecoles/<id> : date d'échéance libre + invitations en attente + journal des transferts
+    client.post(
+        f"/admin/ecoles/{school_id}/update",
+        data={"status": "active", "max_seats": "8", "custom_expires_at": "2028-08-31"},
+    )
+    with app.app_context():
+        s_db = db.session.get(School, school_id)
+        assert s_db.subscription_expires_at.strftime("%Y-%m-%d") == "2028-08-31"
+        assert s_db.max_seats == 8
+
+    r_admin = client.get(f"/admin/ecoles/{school_id}")
+    assert r_admin.status_code == 200
+    assert b"attente_admin@ecole.fr" in r_admin.data
+    assert b"Passation CE2" in r_admin.data
+
 
 
 
